@@ -3,9 +3,10 @@ import * as D from './data.js';
 import * as M from './sim.js';
 import * as SV from './save.js';
 import * as B from './monetization.js';
-import { World, PLOT, LOCAT } from './world.js';
+import { World, PLOT, LOCAT, quality } from './world.js';
 import { T } from './art.js';
 import { Show } from './show.js';
+import { Ride } from './ride.js';
 import { ic } from './icons.js';
 import { sfx, wake, setSound, ambient, buzz } from './audio.js';
 import { G, open, close, drawSheet, modal, unmodal, hud, bubbles, evening, eventBox, result, away, news, testAd, toast, pop, esc, btn, $ } from './ui.js';
@@ -17,18 +18,18 @@ const save = (cloud) => { if (G.S && !title) SV.save(G.S, 'auto', cloud); };
 
 function start() {
   const cv = $('#gl'); try { gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { $('#load').innerHTML = 'Lovarda Tycoon<p>Ehhez a játékhoz 3D grafika (WebGL) kell, és ez a böngésző most nem adja. Próbáld meg Safariban vagy Chrome-ban.</p>'; return; }
-  pr = Math.min(devicePixelRatio || 1, 2); gl.setPixelRatio(pr); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; world = G.world = new World(gl); window.__lt = { G, M, SV, B, get show() { return show; }, world }; size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 200)); input(cv);
+  pr = Math.min(devicePixelRatio || 1, 2); gl.setPixelRatio(pr); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; world = G.world = new World(gl); window.__lt = { G, M, SV, B, get show() { return show; }, world }; setQ(G.set.gfx === 2 ? 3 : 0); size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 200)); input(cv);
   const go = d => { const s = d?.save && M.valid(d.save) ? d.save : null; if (s) { begin(s, true); } else demo(); $('#load').remove(); requestAnimationFrame(loop); B.boot((k, x) => { if (title) return; if (k === 'grant') { if (B.starter(G.S)) { world.sync(); save(true); } toast(B.PRODUCTS[x].n + ' jóváírva. Köszönjük!', 'good'); sfx('win'); } if (G.sheet?.k === 'shop' || G.sheet?.k === 'day') drawSheet(); hud(); }); SV.boot((slot, p) => { if (slot !== 'auto') return; if (title) titleBox(); else if (p.day > G.S.day || p.day === G.S.day && p.at > sess) modal(`<h2>Frissebb mentés</h2><p>A fiókodban van egy újabb állás: <b>${esc(p.name)}, ${p.day}. nap</b>.</p><div class="btns">${btn('cont', 'Azt folytatom')}${btn('unm', 'Maradok ennél', 'sec')}</div>`); }).then(() => { if (title) titleBox(); }); };
   document.fonts?.load?.('900 40px Sansita').finally?.(() => world.S && world.sign()); const h = window.claude?.hot; if (h?.snapshot) h.snapshot(() => ({ save: title ? null : G.S })); if (h?.ready) h.ready(go); else go(h?.data);
 }
 let sess = Date.now();
-function demo() { title = true; world.low = true; const p = SV.load('auto'); G.S = p || M.newGame('GP Lovarda'); if (!p) { G.S.t = 560; } world.setState(G.S); world.focus(-4, 0, 46); $('#hud').hidden = true; titleBox(); }
+function demo() { title = true; world.low = true; const p = SV.load('auto'); G.S = p || M.newGame('GP Lovarda'); if (!p) { G.S.t = 560; } world.setState(G.S); world.star(p ? p.horses.find(h => h.own !== false && h.age > 3) || p.horses[0] : { id: 5, b: 'sport', age: 9, g: { E: 'EE', A: 'AA', C: 'nn', G: 'nn', T: 'nn', R: 'nn' }, sock: 13, blaze: 1 }); world.goal = null; world.t.x = 1; world.t.z = 6.3; world.dist = 10.5; world.yaw = .5; $('#hud').hidden = true; titleBox(); }
 function titleBox(f) {
   const p = SV.info('auto'), o = !p && SV.old(), L = $('#title'); L.innerHTML = `<div class="title"><div><h1>Lovarda <span>Tycoon</span></h1><p class="p">${f ? '' : 'Egy öreg ló, három box és egy üres rét. A többi rajtad múlik.'}</p></div>${f === 'new' ? `<form class="menu" id="nf"><label>Mi legyen a lovarda neve?<input type="text" id="nm" maxlength="22" value="GP Lovarda" autocomplete="off"></label><button class="btn big">Kapunyitás</button>${btn('tback', 'Vissza', 'sec')}${p ? '<p class="sml" style="color:#fff">Az automatikus mentés helyére kerül. A mentési helyeid megmaradnak.</p>' : ''}</form>` : `<div class="menu">${p ? btn('cont', `Folytatom<span class="sml" style="font:500 15px Asap">${esc(p.name)}, ${p.day}. nap</span>`, 'big') : ''}${o ? btn('conv', 'Régi lovardám átköltöztetése', 'big') : ''}${btn('new', 'Új lovarda', p || o ? 'sec' : 'big')}<label class="btn sec">Mentés betöltése fájlból<input type="file" id="imp" accept=".json,application/json,text/plain" hidden></label></div>`}</div>`;
   const nf = $('#nf'); if (nf) nf.onsubmit = e => { e.preventDefault(); wake(); begin(M.newGame($('#nm').value.trim())); };
 }
 function begin(S, quiet, at) {
-  M.upgrade(S); G.S = S; title = false; world.low = false; sess = Date.now(); $('#title').innerHTML = ''; $('#hud').hidden = false; close(); unmodal(); world.setState(S); G.paused = false; G.speed = 1; world.yaw = .42; world.t.x = 0; world.t.z = 10; world.dist = 90; const h = S.horses[0]; world.focus(S.day === 1 ? 0 : -4, S.day === 1 ? -3 : 2, S.day === 1 ? 40 : 52); M.dailyRoll(S); B.starter(S); if (S.news) { S.news = 0; boxes.push(news); } const o = at ? M.offline(S, Date.now() - at, B.vip()) : null; if (o) { off = o; boxes.push(() => away(o)); } if (!quiet) save(true); boxes.push(pending); nextBox(); hud(); if (S.day === 1 && S.t < 370) S.t = 372;
+  M.upgrade(S); G.S = S; title = false; world.low = false; world.star(null); sess = Date.now(); $('#title').innerHTML = ''; $('#hud').hidden = false; close(); unmodal(); world.setState(S); G.paused = false; G.speed = 1; world.yaw = .42; world.t.x = 0; world.t.z = 10; world.dist = 90; const h = S.horses[0]; world.focus(S.day === 1 ? 0 : -4, S.day === 1 ? -3 : 2, S.day === 1 ? 40 : 52); M.dailyRoll(S); B.starter(S); if (S.news) { const n = S.news; S.news = 0; boxes.push(() => news(n)); } const o = at ? M.offline(S, Date.now() - at, B.vip()) : null; if (o) { off = o; boxes.push(() => away(o)); } if (!quiet) save(true); boxes.push(pending); nextBox(); hud(); if (S.day === 1 && S.t < 370) S.t = 372;
 }
 // egymás után jövő ablakok: újdonságok, távolléti bevétel, aztán ami a mentésben nyitva maradt
 const boxes = []; let off = null, hid = 0, tie = null; const pending = () => { const S = G.S; if (S.phase === 'eve') evening(); else if (S.ev?.on) eventBox(); }, nextBox = () => { const f = boxes.shift(); if (f) { f(); if (!G.modal) nextBox(); } };
@@ -62,10 +63,10 @@ const ACT = {
   jump: () => { unmodal(); tie(); },
   build: k => { if (M.build(G.S, k)) { close(); world.sync(); const [x, z, , , , d] = PLOT[k]; world.focus(x, z, d); buzz('HEAVY'); toast(D.BUILD[k].n + ' elkészült', 'good'); save(true); } },
   place: k => { close(); G.place = { k, x: world.t.x, z: world.t.z, r: 0 }; world.setGhost(k); world.focus(world.t.x, world.t.z, Math.min(world.dist, 42)); placer(); }, prot: () => { G.place.r += Math.PI / 4; moveG(); }, pno: () => endPlace(), pok: () => { const p = G.place; if (!p.ok) return no('Ide nem fér el'); if (M.placeDeco(G.S, p.k, p.x, p.z, p.r)) { sfx('build'); world.sync(); const q = D.DECO[p.k]; if (q.g ? !G.S.free[p.k] : G.S.money < q.c) endPlace(); else { p.x += 3; moveG(); } } else no('Nincs rá elég pénz'); }, ddel: i => { unmodal(); M.removeDeco(G.S, +i); world.sync(); sfx('coin'); },
-  er: (r, h) => { G.er = +r; open('enter', h); }, ride: (id, watch) => compete(H(id), !!watch), prac: (id, a) => practice(H(id), +a), home: () => { unmodal(); leaveShow(); },
+  er: (r, h) => { G.er = +r; open('enter', h); }, ride: (id, watch) => compete(H(id), !!watch), prac: (id, a) => practice(H(id), +a), tour: id => tour(H(id)), home: () => { unmodal(); leaveShow(); },
   ans: i => { const S = G.S; M.answerEvent(S, +i); unmodal(); sfx('tap'); world.sync(); hud(); }, next: () => { unmodal(); M.startDay(G.S); M.dailyRoll(G.S); lead.clear(); world.sync(); G.paused = false; const b = G.S.born; if (b) { G.S.born = 0; if (H(b)) open('horse', b); } else if (G.S.guests.length && !M.on(G.S, 'boss')) open('plan'); save(true); hud(); },
   spd: s => { sfx('tap'); if (s === 'skip') return skip(); if (s === '0') G.paused = !G.paused; else { G.paused = false; G.speed = +s; } hud(); }, map: () => { sfx('tap'); const on = !world.planOn; close(); world.planOn = on; if (on) { ACT.d0 = world.dist; world.focus(2, 5, innerWidth < innerHeight ? 250 : 116); } else world.focus(0, 2, ACT.d0 || 54); hud(); },
-  goals: () => open('goals'), snd: v => { G.set.snd = v === '1'; setSound(G.set.snd); keepSet(); re(); }, sname: () => { const v = $('#sname').value.trim(); if (v) { G.S.name = v.slice(0, 22); world.sync(); world.name = G.S.name; world.sign(); toast('Új név a kapun: ' + G.S.name, 'good'); } },
+  goals: () => open('goals'), gfx: v => { G.set.gfx = +v; slow = 0; setQ(+v === 2 ? 3 : 0); keepSet(); re(); }, snd: v => { G.set.snd = v === '1'; setSound(G.set.snd); keepSet(); re(); }, sname: () => { const v = $('#sname').value.trim(); if (v) { G.S.name = v.slice(0, 22); world.sync(); world.name = G.S.name; world.sign(); toast('Új név a kapun: ' + G.S.name, 'good'); } },
   ssave: s => { SV.save(G.S, s); sfx('ok'); toast('Elmentve', 'good'); re(); }, sload: s => { const x = SV.load(s); if (x) { begin(x); toast('Betöltve', 'good'); } }, file: async () => { const r = await SV.toFile(G.S); if (r === 'ok') toast('Mentés fájlban', 'good'); else if (r === 'err') no('A fájl itt nem menthető, használd a kódot'); }, code: async () => { const c = SV.encode(G.S), t = $('#codeb'); try { await navigator.clipboard.writeText(c); toast('Kód a vágólapon', 'good'); } catch { t.value = c; t.focus(); t.select(); toast('Jelöld ki és másold a kódot'); } }, uncode: () => load($('#codeb').value),
 };
 function load(text) { try { const s = SV.parse(text); begin(s); toast('Mentés betöltve', 'good'); } catch { no('Ez nem lovarda-mentés, vagy hiányos'); } }
@@ -83,10 +84,10 @@ function endPlace() { G.place = null; world.setGhost(null); $('#place').innerHTM
 
 /* ---------- verseny ---------- */
 function launch(o) { $('#toast').innerHTML = $('#pops').innerHTML = ''; close(); world.sel = null; $('#hud').hidden = true; $('#needs').hidden = true; show = new Show(gl, { S: G.S, box: $('#show'), ...o }); show.resize(innerWidth, innerHeight); }
-function leaveShow() { if (show) { show.close(); show = null; } $('#hud').hidden = false; $('#needs').hidden = false; world.sync(); world.resize(innerWidth, innerHeight); hud(); save(true); }
+function leaveShow() { if (show) { show.close(); show = null; world.fresh(); } $('#hud').hidden = false; $('#needs').hidden = false; world.sync(); world.resize(innerWidth, innerHeight); hud(); save(true); }
 function compete(h, watch) {
   const S = G.S, o = M.showOn(S, S.day), T0 = D.TIERS[S.league.tier], r = S.riders.find(x => x.id === G.er) || null; if (S.money < T0.fee || M.showProblem(S, h) || M.nextShow(S) !== S.day) return no('Most nem indulhat'); M.payFee(S); S.ent = { d: S.day, n: (S.ent?.d === S.day ? S.ent.n : 0) + 1 }; S.guests.forEach(g => { if (g.h === h.id && g.s === 'wait') g.h = null; });
-  const T0n = T0.n + (o.fin ? ', évadzáró, ' : ', ') + D.DISC[o.disc].n, end = (out, field) => { const R = M.finishShow(S, o.disc, h, r, out, field); result(R, o.disc, T0n); save(true); };
+  const T0n = T0.n + (o.fin ? ', évadzáró, ' : ', ') + D.DISC[o.disc].n, end = (out, field) => { const R = M.finishShow(S, o.disc, h, r, out, field); result(R, o.disc, T0n, out.marks); save(true); };
   launch({ h, r, disc: o.disc, tier: S.league.tier, watch, done: res => {
     const base = o.disc === 1 ? 0 : show.L / show.pace, field = M.makeField(S, o.disc, base * .985, show.f?.length), out = res || (o.disc === 1 ? { pct: 0 } : { f: 99, t: 999 }), riv = field.filter(x => x.f === 0).length;
     if (o.disc !== 0 || S.league.tier < 4 || !res || res.f || !riv) return end(out, field);
@@ -95,6 +96,12 @@ function compete(h, watch) {
   } });
 }
 function practice(h, a) { const S = G.S; if (h.prac || h.en < 25 || h.busy) return; const r = S.riders.find(x => x.id === h.plan?.r) || null; launch({ h, r, disc: a, tier: Math.min(2, S.league.tier), train: true, done: res => { if (!res) { leaveShow(); return; } h.prac = 1; h.en = M.clamp(h.en - 18); h.clean = M.clamp(h.clean - 6); const g = M.gain(S, h, a, .5 + res.q * 1.7, r); sfx('ok'); modal(`<h2>${res.q > .8 ? 'Remek edzés' : res.q > .5 ? 'Jó munka' : 'Döcögős kezdet'}</h2><p><b>${esc(h.n)}</b> ${D.ATTR[a].toLowerCase()} képessége <b class="good">+${g.toFixed(1).replace('.', ',')}</b>, most ${Math.floor(h.v[a])}.</p>${g < .15 ? '<p class="sml mut">Ebben már elérte a plafonját.</p>' : ''}<div class="btns">${btn('home', 'Vissza a tanyára', 'big')}</div>`); } }); }
+
+// kilovaglás: a világ áll, amíg kint vagy
+function tour(h) {
+  const S = G.S, p = M.rideProblem(S, h); if (p) return no(p); const r = S.riders.find(x => x.id === h.plan?.r) || null; $('#toast').innerHTML = $('#pops').innerHTML = ''; close(); $('#hud').hidden = true; $('#needs').hidden = true; world.planOn = false; world.plan = 0;
+  show = new Ride(world, { S, h, r, box: $('#show'), done: res => { if (!res || res.km < .02) { leaveShow(); return; } const g = M.rideHome(S, h, r, res.km, res.jumps, res.perf), n = S.ride.got.filter(Boolean).length; sfx('ok'); save(true); modal(`<h2>Szép kör volt</h2><p><b>${esc(h.n)}</b> jókedvűen ért haza ${res.km.toFixed(2).replace('.', ',')} km után${res.jumps ? `, ${res.jumps} ugrással` : ''}.</p>${g > .05 ? `<p>Terep képessége <b class="good">+${g.toFixed(1).replace('.', ',')}</b>, most ${Math.floor(h.v[2])}.</p>` : ''}<p>${n < 5 ? `Ma ${n} patkó van meg az ötből. Másik lóval még kimehetsz a többiért.` : 'Ma mind az öt patkót megtaláltad, holnap új helyeken lesznek.'}</p><div class="btns">${btn('home', 'Vissza a tanyára', 'big')}</div>`); } }); show.resize(innerWidth, innerHeight);
+}
 
 /* ---------- érintés: húzás, nagyítás, koppintás ---------- */
 function input(cv) {
@@ -105,12 +112,14 @@ function input(cv) {
   cv.addEventListener('wheel', e => { e.preventDefault(); if (show || title) return; world.goal = null; if (e.shiftKey) world.yaw += e.deltaY * .002; else world.dist *= Math.exp(e.deltaY * .0011); }, { passive: false }); cv.addEventListener('contextmenu', e => e.preventDefault());
 }
 function tap(x, y) { if (G.place) { const g = world.ground(x, y); if (g) { G.place.x = g.x; G.place.z = g.z; moveG(); } return; } if (G.sheet) { close(); return; } const p = world.pick(x, y); if (!p) return; sfx('tap'); if (p.horse) { open('horse', p.horse); world.sel = p.horse; } else if (p.plot) open('bld', p.plot); else if (p.deco != null) { const d = G.S.deco[p.deco], q = D.DECO[d.k]; modal(`<h2>${q.n}</h2><p>Szépség: +${q.b}</p><div class="btns">${btn('ddel|' + p.deco, q.g ? 'Elteszem a raktárba' : `Elbontom, ${M.ft(q.c * .5)} visszajár`, 'sec')}${btn('unm', 'Marad')}</div>`); } }
+// 0 szép … 4 legtakarékosabb; magától lép lejjebb, ha akadozik a kép
+let lv = 0; function setQ(l) { lv = l; const m = Math.min(devicePixelRatio || 1, 2); pr = Math.max(1, Math.min(m, [2, 1.75, 1.5, 1.25, 1][l])); gl.setPixelRatio(pr); quality([0, 1, 1, 2, 3][l], world.sun); if (show?.sun && show.sun !== world.sun) quality([0, 1, 1, 2, 3][l], show.sun); size(); }
 function size() { const w = innerWidth, h = innerHeight; gl.setSize(w, h, false); world.resize(w, h); show?.resize(w, h); }
 
 /* ---------- hurok ---------- */
 function loop(t) {
   requestAnimationFrame(loop); const dt = Math.min(.1, last ? (t - last) / 1000 : .016); last = t; if (document.hidden) return; const S = G.S;
-  if (dt > .034) { if ((slow += dt) > 4 && pr > 1) { pr = Math.max(1, pr - .5); gl.setPixelRatio(pr); size(); slow = 0; } } else slow = Math.max(0, slow - dt * .5);
+  if (!G.set.gfx) { if (dt > .036) { if ((slow += dt) > 3.2 && lv < 4) { setQ(lv + 1); slow = 0; } } else slow = Math.max(0, slow - dt * .5); }
   if (show) { show.update(dt); if (show) show.render(); return; }
   const stop = title || G.paused || G.sheet || G.modal || G.place || world.planOn; if (!stop && S.phase === 'day') { M.tick(S, dt * PACE * G.speed); for (const g of S.guests) if (g.s === 'wait' && g.h && g.t - S.t < 42 && !lead.has(g.id)) { lead.add(g.id); world.visitor(g, false); } }
   if (sync) { sync = false; world.sync(); } if (title) { world.yaw += dt * .035; } world.update(dt, stop ? 1 : G.speed); if (!title) { hud(); bubbles(); ambient(dt, S.t < 1100 && S.wx !== 'rain'); if ((saveT += dt) > 12 && !stop) { saveT = 0; save(false); } } world.render();

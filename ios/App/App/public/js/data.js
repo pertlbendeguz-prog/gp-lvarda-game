@@ -214,6 +214,7 @@ export const QUESTS = {
   lesson: ['Tarts meg {n} foglalkozást', s => s.st.lessons, [10, 18, 30]],
   five:   ['Szerezz {n} ötcsillagos értékelést', s => s.st.five, [2, 5, 9]],
   train:  ['Fejezz be {n} edzést', s => s.st.trained, [4, 10, 18], s => s.b.sand + s.b.jump + s.b.trail > 0],
+  patko:  ['Szedj össze {n} elveszett patkót kilovagláson', s => s.st.shoes || 0, [2, 3, 5]],
   prac:   ['Tarts {n} kézi edzést', s => s.st.prac, [1, 2, 3], s => s.b.sand + s.b.jump + s.b.trail > 0],
   ride:   ['Lovagolj le {n} versenyt te magad', s => s.st.rides, [1, 1, 2], s => s.league.tier === 0 || s.b.truck > 0],
   podium: ['Állj dobogóra {n} alkalommal', s => s.st.podium, [1, 1, 2], s => s.st.podium > 0],
