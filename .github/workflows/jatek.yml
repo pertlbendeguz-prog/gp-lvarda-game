@@ -15,9 +15,8 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q "$(ls *.zip | head -1)"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: lovarda-tycoon/www
+          path: www
       - id: d
         uses: actions/deploy-pages@v4
