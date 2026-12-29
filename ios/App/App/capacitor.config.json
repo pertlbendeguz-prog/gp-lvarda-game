@@ -1,0 +1,22 @@
+{
+	"appId": "hu.gplovarda.tycoon",
+	"appName": "Lovarda Tycoon",
+	"webDir": "www",
+	"backgroundColor": "#47214f",
+	"ios": {
+		"contentInset": "never",
+		"scrollEnabled": false,
+		"allowsLinkPreview": false
+	},
+	"plugins": {
+		"NativePurchases": {
+			"autoFinishTransactions": false
+		}
+	},
+	"packageClassList": [
+		"AdMobPlugin",
+		"HapticsPlugin",
+		"PreferencesPlugin",
+		"NativePurchasesPlugin"
+	]
+}
