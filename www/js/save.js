@@ -12,16 +12,20 @@ export function old() { if (!st.local) return null; for (const k of ['lovardaTyc
 let db = null, uid = null, writing = false, queue = {};
 async function flush() { if (writing || !db) return; writing = true; try { for (const s in queue) { const p = queue[s]; delete queue[s]; await db.doc('data/users/' + uid + '/' + s).set(p); st.last = Date.now(); } } catch (e) { if (e?.code === 'invalid_argument' || e?.code === 'revoked' || e?.code === 'quota_exceeded') { st.cloud = false; db = null; } } writing = false; if (db && Object.keys(queue).length) setTimeout(flush, 1500); }
 export function save(S, slot = 'auto', cloud = slot !== 'auto') { const p = pack(S); put(slot, p); if (db && cloud) { queue[slot] = p; flush(); } return st.local || !!db || !!nat(); }
-export const load = slot => { const p = take(slot); return p ? JSON.parse(p.json) : null; };
+export const load = slot => { const p = take(slot); return p ? M.upgrade(JSON.parse(p.json)) : null; };
 // a fiókhoz kötött és a natív tárhely beolvasása; ha frissebbet talál, szól
 export async function boot(onNewer) {
   if (nat()) for (const s of SLOTS) try { const r = await window.Capacitor.nativePromise('Preferences', 'get', { key: K + s }), p = okp(JSON.parse(r?.value || 'null')), l = take(s); if (p && (!l || p.at > l.at)) { mem[s] = p; onNewer(s, p); } } catch {}
   try { if (!window.claude?.use) return; const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); const id = u && await u.id(); if (!d || !id) return; const snaps = await Promise.all(SLOTS.map(s => d.doc('data/users/' + id + '/' + s).get())); db = d; uid = id; st.cloud = true; snaps.forEach((n, i) => { const s = SLOTS[i], p = n.exists ? okp({ ...n.data() }) : null, l = take(s); if (p && (!l || p.at > l.at + 1500)) { put(s, p); onNewer(s, p); } else if (l && (!p || l.at > p.at + 1500)) queue[s] = l; }); flush(); } catch {} finally { st.cloudKnown = true; }
 }
+/* a tárca (vásárolt patkó, jogosultságok) nem része a mentéseknek: külön kulcson él, és a mentés átadásával nem másolható */
+const shopP = s => { try { const o = JSON.parse(s); return o && Array.isArray(o.tx) ? o : null; } catch { return null; } };
+export async function getShop() { let a = null, b = null; if (st.local) try { a = shopP(localStorage.getItem(K + 'shop')); } catch {} if (nat()) try { b = shopP((await window.Capacitor.nativePromise('Preferences', 'get', { key: K + 'shop' }))?.value); } catch {} return a && b ? (a.at > b.at ? a : b) : a || b; }
+export async function putShop(o) { o.at = Math.max(Date.now(), (o.at || 0) + 1); const s = JSON.stringify(o); let ok = false; if (st.local) try { localStorage.setItem(K + 'shop', s); ok = true; } catch {} if (nat()) { await window.Capacitor.nativePromise('Preferences', 'set', { key: K + 'shop', value: s }); ok = true; } if (!ok) throw new Error('nincs tárhely'); }
 /* fájl és kód */
 export const encode = S => 'LT2:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 export function parse(text) { // új mentés, régi mentés vagy bármelyik kód
-  let t = String(text).replace(/^[\s\u200b\ufeff]+|[\s\u200b\ufeff]+$/g, ''), o; const m = t.match(/LT[12]:([A-Za-z0-9+/=\s\u200b]+)/); if (m) t = decodeURIComponent(escape(atob(m[1].replace(/[^A-Za-z0-9+/=]/g, '')))); o = JSON.parse(t); if (o?.json) o = JSON.parse(o.json); if (o?.data?.horses) o = o.data; if (M.valid(o)) return o; if (o && Array.isArray(o.horses) && o.facility) return M.importV1(o); throw new Error('nem mentés');
+  let t = String(text).replace(/^[\s\u200b\ufeff]+|[\s\u200b\ufeff]+$/g, ''), o; const m = t.match(/LT[12]:([A-Za-z0-9+/=\s\u200b]+)/); if (m) t = decodeURIComponent(escape(atob(m[1].replace(/[^A-Za-z0-9+/=]/g, '')))); o = JSON.parse(t); if (o?.json) o = JSON.parse(o.json); if (o?.data?.horses) o = o.data; if (M.valid(o)) return M.upgrade(o); if (o && Array.isArray(o.horses) && o.facility) return M.importV1(o); throw new Error('nem mentés');
 }
 export async function toFile(S) {
   const name = 'lovarda-' + S.name.replace(/[^\p{L}\d -]/gu, '').trim().replace(/\s+/g, '-') + '-' + S.day + '-nap.json', data = JSON.stringify(S);

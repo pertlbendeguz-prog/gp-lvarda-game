@@ -25,12 +25,13 @@ npx cap sync ios
 open ios/App/App.xcodeproj
 ```
 Xcode-ban a Signing & Capabilities fülön válaszd ki a saját Apple ID-dat, válaszd ki a telefont, és Run.
-App Store-hoz fizetős Apple Developer-tagság kell, és feltöltés előtt egy adatvédelmi manifest (PrivacyInfo.xcprivacy, UserDefaults használat, CA92.1 ok).
+Az App Store-hoz szükséges lépések (termékek, AdMob, adatlap): `APP_STORE.md`.
 
 ## Amit tudni érdemes
 
 - Az Xcode-projekt és a két GitHub-folyamat itt nem futott le, mert nem volt hozzájuk Mac és repó. A játék maga böngészőben tesztelt.
-- Fejlesztéshez: a játék a `www` mappában van, build lépés nélkül. A számok hangolása: `www/js/data.js`. Szabályok: `sim.js`, 3D modellek: `art.js`, tanya: `world.js`, versenyek: `show.js`, felület: `ui.js`.
+- Fejlesztéshez: a játék a `www` mappában van, build lépés nélkül. A számok hangolása: `www/js/data.js`. Szabályok: `sim.js`, 3D modellek: `art.js`, tanya: `world.js`, versenyek: `show.js`, felület: `ui.js`, bolt és reklám: `monetization.js`.
+- Az `ios/App/App/public` a `www` másolata. Módosítás után `npm run sync`, ellenőrzés: `npm run check`.
 - Helyi próba: `npx serve www`.
 - Új verziónál növeld a `www/sw.js` elején a verziószámot.
 - Android később: `npm i @capacitor/android@8.7.2 && npx cap add android`.

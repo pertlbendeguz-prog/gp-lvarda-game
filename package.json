@@ -1,17 +1,20 @@
 {
   "name": "lovarda",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "",
   "scripts": {
     "sync": "cap sync ios",
+    "check": "diff -r -x cordova.js -x cordova_plugins.js www ios/App/App/public && echo 'A www és az ios/App/App/public egyezik.'",
     "start": "npx --yes serve www"
   },
   "type": "module",
   "dependencies": {
+    "@capacitor-community/admob": "8.3.0",
     "@capacitor/core": "^8.7.2",
     "@capacitor/haptics": "^8.0.3",
     "@capacitor/ios": "^8.7.2",
-    "@capacitor/preferences": "^8.0.2"
+    "@capacitor/preferences": "^8.0.2",
+    "@capgo/native-purchases": "8.11.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2"
