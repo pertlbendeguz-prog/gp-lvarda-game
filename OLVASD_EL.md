@@ -1,0 +1,38 @@
+# Lovarda Tycoon 2, iPhone
+
+Háromféleképpen kerülhet fel a telefonodra. Az első a leggyorsabb, és nem kell hozzá Mac.
+
+## 1. Kezdőképernyős app (ajánlott, ingyenes, nem jár le)
+
+A játék minden `main` ágra kerülő módosítás után magától frissül (Actions fül, „Lovarda”).
+
+Nyisd meg iPhone-on, **Safariban**: https://pertlbendeguz-prog.github.io/gp-lvarda-game/ , majd Megosztás, **Főképernyőhöz adás**.
+
+Saját ikonnal, teljes képernyőn, internet nélkül is indul. A mentés a telefonon marad. A címet a barátaidnak is elküldheted.
+
+## 2. Valódi app Mac nélkül (IPA)
+
+1. Ugyanebben a repóban: **Actions, „iPhone telepítőfájl (IPA) Mac nélkül”, Run workflow**. Egy GitHub-os Mac lefordítja az appot.
+2. Töltsd le az elkészült `LovardaTycoon.ipa` fájlt.
+3. Windowsról a Sideloadly vagy az AltStore programmal, a saját Apple ID-ddal telepítheted. Ingyenes Apple ID-val 7 naponta újra kell telepíteni.
+4. A telefonon: Beállítások, Általános, VPN és eszközkezelés, ott bízz meg a saját fiókodban.
+
+## 3. Valódi app Mackel
+
+```
+npm install
+npx cap sync ios
+open ios/App/App.xcodeproj
+```
+Xcode-ban a Signing & Capabilities fülön válaszd ki a saját Apple ID-dat, válaszd ki a telefont, és Run.
+App Store-hoz fizetős Apple Developer-tagság kell, és feltöltés előtt egy adatvédelmi manifest (PrivacyInfo.xcprivacy, UserDefaults használat, CA92.1 ok).
+
+## Amit tudni érdemes
+
+- Az Xcode-projekt és a két GitHub-folyamat itt nem futott le, mert nem volt hozzájuk Mac és repó. A játék maga böngészőben tesztelt.
+- Fejlesztéshez: a játék a `www` mappában van, build lépés nélkül. A számok hangolása: `www/js/data.js`. Szabályok: `sim.js`, 3D modellek: `art.js`, tanya: `world.js`, versenyek: `show.js`, felület: `ui.js`.
+- Helyi próba: `npx serve www`.
+- Új verziónál növeld a `www/sw.js` elején a verziószámot.
+- Android később: `npm i @capacitor/android@8.7.2 && npx cap add android`.
+
+A three.js (MIT), valamint a Sansita és az Asap betűtípus (SIL OFL) szabadon terjeszthető.
