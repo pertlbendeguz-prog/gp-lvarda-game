@@ -213,6 +213,6 @@ export function treeKit(kind, sd = 1, far = 0) {
 }
 // erdő példányosítva; ami messze van, abból egyszerűbb változat készül. spots: [fajta, x, y, z, méret, forgás]
 export function forest(s, spots, near = 105) {
-  setSeason(s); const G = new T.Group(), by = {}, m4 = new T.Matrix4(), q = new T.Quaternion(), up = V(0, 1, 0), tint = C(0xffffff); for (const t of spots) (by[t[0] + '|' + (Math.hypot(t[1], t[3]) > near ? 1 : 0)] ||= []).push(t);
+  setSeason(s); const G = new T.Group(), by = {}, m4 = new T.Matrix4(), q = new T.Quaternion(), up = V(0, 1, 0), tint = C(0xffffff); for (const t of spots) (by[t[0] + '|' + (Math.hypot(t[1], t[3]) > near ? 1 : 0)] ||= []).push(t); // near: 1e9 mind részletes, 0 mind egyszerű
   for (const k in by) { const [nm, far] = k.split('|'), [kind, sd] = nm.split(':'), src = treeKit(kind, +sd || 1, +far), n = by[k].length; for (const c of src.children) { const lf = c.material !== M.flat, I = lf ? leafMesh(c.geometry, n) : new T.InstancedMesh(c.geometry, M.flat, n); by[k].forEach((t, i) => { m4.compose(V(t[1], t[2], t[3]), q.setFromAxisAngle(up, t[5]), V(t[4], t[4] * (.9 + (i % 5) * .06), t[4])); I.setMatrixAt(i, m4); if (lf && s < 3) I.setColorAt(i, tint.setRGB(.86 + (i * 37 % 10) * .028, .88 + (i * 53 % 10) * .024, .84 + (i * 71 % 10) * .03)); }); I.castShadow = !+far; I.receiveShadow = !+far; I.frustumCulled = false; G.add(I); } } return G;
 }

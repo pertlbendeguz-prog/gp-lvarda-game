@@ -20,9 +20,9 @@ export function upgrade5(S) {
 
 // 2.4: az 52 boxos istálló; az új célok közé csúszik a régi sorszám, a telken és az odavezető úton álló díszek ára visszajár
 export function upgrade6(S) {
-  S.b.big ??= 0; if ((S.rev || 2) >= 6) return; const was = D.GOALS.filter(g => g[6] !== 2), at = was[S.goal]; if (S.rev5) delete S.rev5; else S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1;
+  S.b.big ??= 0; if ((S.rev || 2) >= 6) return; const was = D.GOALS.filter(g => !(g[6] > 1)), at = was[S.goal]; if (!S.rev5) S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1;
   let back = 0; const [x, z, w, d] = D.SITES6.big; S.deco = S.deco.filter(o => { const e = D.DECO[o.k], hit = Math.abs(o.x - x) < w / 2 + e.r && Math.abs(o.z - z) < d / 2 + e.r || o.x > 6 && o.x < 64 && o.z > -54 && o.z < -44; if (hit) { if (e.g) S.free[o.k] = (S.free[o.k] || 0) + 1; else back += e.c; } return !hit; }); if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Kimérték az 52 boxos istálló telkét, ezért néhány díszed árát visszakaptad: ' + M.ft(back) + '.', k: '' }); M.calcBeauty(S); }
-  S.rev = 6; if (S.news !== 5) S.news = 6;
+  S.rev = 6; S.rev5 = 1; if (S.news !== 5) S.news = 6;
 }
 
 /* ---------- box és ridegszállás ---------- */
@@ -131,7 +131,7 @@ function hostNight(S, notes) { const h = S.assoc?.host; if (!h || h.d > S.day) r
 
 /* ---------- nyergek ---------- */
 export const sadN = S => Object.values(S.sad).reduce((a, b) => a + b, 0);
-export const tackCap = S => D.TACKCAP[S.b.tack || 0];
+export const tackCap = S => D.TACKCAP[S.b.tack || 0] + D.TACKH[S.b.tackh || 0];
 export const leased = (S, k) => S.lease.reduce((a, l) => a + (l.k === k && l.till >= S.day ? l.n : 0), 0);
 export const sadHave = (S, k) => S.sad[k] + leased(S, k);
 export const sadBusy = (S, k) => S.horses.reduce((a, h) => a + (h.busy?.sad === k && !h.busy.rent ? 1 : 0), 0);
