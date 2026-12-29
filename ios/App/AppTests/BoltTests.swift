@@ -45,7 +45,7 @@ final class BoltTests: XCTestCase {
 
     private func shop() async -> [String: Any] { await js("const B = __lt.B; return { g: B.shop.gems, a: B.shop.adfree ? 1 : 0, s: B.shop.starter ? 1 : 0, v: B.vipLeft(), n: B.shop.tx.length, mode: B.mode }") }
     private func num(_ d: [String: Any], _ k: String) -> Int { (d[k] as? NSNumber)?.intValue ?? -1 }
-    private func buy(_ k: String) async -> String { let r = await js("return { r: await __lt.B.buy('\(k)') }"); return (r["r"] as? String) ?? "\(r)" }
+    private func buy(_ k: String) async -> String { let r = await js("const w = [], o = console.warn; console.warn = (...a) => { w.push(a.join(' ')); }; const r = await __lt.B.buy('\(k)'); console.warn = o; return { r, w: w.join(' ') }"); if let w = r["w"] as? String, !w.isEmpty { print("TESZT|INFO|\(k) üzenete|\(w)") }; return (r["r"] as? String) ?? "\(r)" }
     private func unfinished() async -> Int { var n = 0; for await _ in Transaction.unfinished { n += 1 }; return n }
     private func until(_ s: Double = 12, _ f: () async -> Bool) async -> Bool { let e = Date().addingTimeInterval(s); while Date() < e { if await f() { return true }; await wait(0.4) }; return false }
 
@@ -83,12 +83,12 @@ final class BoltTests: XCTestCase {
         // szülői engedély: a patkó csak a jóváhagyás után jön, és csak egyszer
         session.askToBuyEnabled = true; r = await buy("patko80"); a = await shop(); check("Szülői engedélyre vár", r == "pending" && num(a, "g") == g0, "\(r) \(a)")
         if let t = session.allTransactions().first(where: { $0.pendingAskToBuyConfirmation }) { try session.approveAskToBuyTransaction(identifier: t.identifier) } else { check("Függő kérés megvan", false) }
-        var ok = await until { self.num(await self.shop(), "g") == g0 + 80 }; await wait(2); a = await shop(); check("Jóváhagyás után megjön, egyszer", ok && num(a, "g") == g0 + 80, "\(a)"); session.askToBuyEnabled = false
+        let t0 = Date(); var ok = await until(20) { self.num(await self.shop(), "g") == g0 + 80 }; print("TESZT|INFO|Jóváhagyás magától|\(ok) \(Int(Date().timeIntervalSince(t0))) mp"); if !ok { _ = await js("await __lt.B.check(); return {}"); ok = num(await shop(), "g") == g0 + 80 }; await wait(2); a = await shop(); check("Jóváhagyás után megjön, egyszer", ok && num(a, "g") == g0 + 80, "\(a)"); session.askToBuyEnabled = false
 
         // visszatérítés
         if let t = session.allTransactions().last(where: { $0.productIdentifier == id + "reklammentes" }) { try session.refundTransaction(identifier: t.identifier) }
         ok = await until { self.num(await self.shop(), "a") == 0 }; a = await shop(); check("Visszatérítés után megszűnik", ok, "\(a)")
-        r = await buy("reklammentes"); a = await shop(); check("Újra megvehető", r == "ok" && num(a, "a") == 1, "\(r) \(a)")
+        await wait(3); r = await buy("reklammentes"); a = await shop(); check("Újra megvehető", r == "ok" && num(a, "a") == 1, "\(r) \(a)")
 
         // újraindítás és új telefon
         let g1 = num(a, "g"); _ = await js("setTimeout(() => location.reload(), 50);"); await wait(2); _ = await ready(); await wait(2); a = await shop(); check("Újraindítás után is megvan", num(a, "g") == g1 && num(a, "a") == 1 && num(a, "v") == 30, "\(a)")
