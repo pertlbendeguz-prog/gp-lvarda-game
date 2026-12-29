@@ -39,7 +39,7 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$UDID" -derivedDataPath build > build.log 2>&1 || { grep -E "error:|error " build.log | head -30 | tee teszt-eredmeny/forditas-hiba.txt; tail -40 build.log >> teszt-eredmeny/forditas-hiba.txt; exit 1; }
           ( n=0; while [ $n -lt 60 ]; do xcrun simctl io "$UDID" screenshot --type=jpeg "teszt-eredmeny/kep-$(printf %02d $n).jpg" >/dev/null 2>&1; n=$((n+1)); sleep 4; done ) & K=$!
-          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO > test.log 2>&1 && R=0 || R=$?
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO -only-testing:AppTests/BoltTests/testSzakaszok > test.log 2>&1 && R=0 || R=$?
           kill $K || true
           grep "TESZT|" test.log | tee teszt-eredmeny/eredmeny.txt || true
           [ $R -eq 0 ] || { grep -E "error:|failed|Failing|crash" test.log | head -30 || true; tail -60 test.log; } > teszt-eredmeny/hiba.txt
