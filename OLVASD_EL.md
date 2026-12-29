@@ -30,7 +30,8 @@ Az App Store-hoz szükséges lépések (termékek, AdMob, adatlap): `APP_STORE.m
 ## Amit tudni érdemes
 
 - Az iPhone-app a GitHub Macjén lefordul. A vásárlást és a reklámot valódi iPhone-on, App Store-tesztfiókkal még ki kell próbálni, lásd `APP_STORE.md`.
-- Fejlesztéshez: a játék a `www` mappában van, build lépés nélkül. A számok hangolása: `www/js/data.js`. Szabályok: `sim.js`, 3D modellek: `art.js`, tanya: `world.js`, versenyek: `show.js`, felület: `ui.js`, bolt és reklám: `monetization.js`.
+- Fejlesztéshez: a játék a `www` mappában van, build lépés nélkül. A számok hangolása: `www/js/data.js`. Szabályok: `sim.js`, épületek és tárgyak: `art.js`, anyagok, talaj, fű és ég: `look.js`, ló és járásmódok: `horse.js`, emberek: `person.js`, tanya: `world.js`, versenyek: `show.js`, kilovaglás: `ride.js`, felület: `ui.js`, bolt és reklám: `monetization.js`.
+- A ló és az ember testét a `tools/gen-horse.mjs` és a `tools/gen-person.mjs` állítja elő (`npm i meshoptimizer`, majd `MESHOPT=<az index.js útja> node tools/gen-horse.mjs`), az eredmény a `horse-data.js` és a `person-data.js`.
 - Az `ios/App/App/public` a `www` másolata. Módosítás után `npm run sync`, ellenőrzés: `npm run check`.
 - Helyi próba: `npx serve www`.
 - Új verziónál növeld a `www/sw.js` elején a verziószámot.
