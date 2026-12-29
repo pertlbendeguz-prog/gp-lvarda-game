@@ -1,0 +1,108 @@
+{
+  "identifier": "7F3A91C2",
+  "nonRenewingSubscriptions": [
+    {
+      "displayPrice": "1990",
+      "familyShareable": false,
+      "internalID": "91000006",
+      "localizations": [
+        {
+          "description": "30 nap VIP",
+          "displayName": "VIP bérlet, 30 nap",
+          "locale": "hu"
+        }
+      ],
+      "productID": "hu.gplovarda.tycoon.vip30",
+      "referenceName": "VIP bérlet, 30 nap",
+      "type": "NonRenewingSubscription"
+    }
+  ],
+  "products": [
+    {
+      "displayPrice": "490",
+      "familyShareable": false,
+      "internalID": "91000001",
+      "localizations": [
+        {
+          "description": "80 arany patkó",
+          "displayName": "Egy marék patkó",
+          "locale": "hu"
+        }
+      ],
+      "productID": "hu.gplovarda.tycoon.patko80",
+      "referenceName": "Egy marék patkó",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "1290",
+      "familyShareable": false,
+      "internalID": "91000002",
+      "localizations": [
+        {
+          "description": "250 arany patkó",
+          "displayName": "Egy vödör patkó",
+          "locale": "hu"
+        }
+      ],
+      "productID": "hu.gplovarda.tycoon.patko250",
+      "referenceName": "Egy vödör patkó",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "2990",
+      "familyShareable": false,
+      "internalID": "91000003",
+      "localizations": [
+        {
+          "description": "700 arany patkó",
+          "displayName": "Egy láda patkó",
+          "locale": "hu"
+        }
+      ],
+      "productID": "hu.gplovarda.tycoon.patko700",
+      "referenceName": "Egy láda patkó",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "1490",
+      "familyShareable": false,
+      "internalID": "91000004",
+      "localizations": [
+        {
+          "description": "Jutalmak reklám nélkül",
+          "displayName": "Reklámmentesség",
+          "locale": "hu"
+        }
+      ],
+      "productID": "hu.gplovarda.tycoon.reklammentes",
+      "referenceName": "Reklámmentesség",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "990",
+      "familyShareable": false,
+      "internalID": "91000005",
+      "localizations": [
+        {
+          "description": "120 patkó és ajándékok",
+          "displayName": "Kezdőcsomag",
+          "locale": "hu"
+        }
+      ],
+      "productID": "hu.gplovarda.tycoon.kezdocsomag",
+      "referenceName": "Kezdőcsomag",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "hu",
+    "_storefront": "HUN",
+    "_failTransactionsEnabled": false,
+    "_askToBuyEnabled": false
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

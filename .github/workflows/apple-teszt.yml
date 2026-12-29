@@ -1,0 +1,51 @@
+name: Apple vásárlásteszt (szimulált iPhone, belépés nélkül)
+on:
+  workflow_dispatch:
+  push:
+    branches: [apple-teszt]
+    paths-ignore: ['teszt-eredmeny/**']
+permissions:
+  contents: write
+jobs:
+  teszt:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npx cap sync ios
+      - name: Szimulált iPhone kiválasztása
+        run: |
+          mkdir -p teszt-eredmeny && rm -f teszt-eredmeny/*
+          { xcodebuild -version; ls /Applications | grep Xcode; xcrun simctl list runtimes; } | tee teszt-eredmeny/gep.txt
+          # az Apple 26.5-ös szimulátorában hibás a parancssoros vásárlásteszt, ezért korábbit keresünk
+          python3 - <<'P' >> "$GITHUB_ENV"
+          import json,subprocess
+          d=json.loads(subprocess.check_output(['xcrun','simctl','list','devices','available','-j']))['devices']
+          def ver(k): return tuple(int(x) for x in k.split('iOS-')[1].split('-'))
+          c={ver(k):[x for x in v if x['name'].startswith('iPhone')] for k,v in d.items() if 'iOS-' in k}
+          c={k:v for k,v in c.items() if v}
+          for w in [(26,1),(26,2),(26,3),(26,0),(26,4),(18,6),(18,5)]+sorted(c,reverse=True):
+              m=[k for k in c if k[:2]==w[:2]]
+              if m:
+                  x=next((y for y in c[m[0]] if y['name'].endswith('Pro')),c[m[0]][0]); print('UDID='+x['udid']); print('SIM='+x['name']+' iOS '+'.'.join(map(str,m[0]))); break
+          P
+      - name: Fordítás és teszt
+        run: |
+          echo "$SIM" | tee -a teszt-eredmeny/gep.txt
+          xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID"
+          set -o pipefail
+          xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$UDID" -derivedDataPath build > build.log 2>&1 || { grep -E "error:|error " build.log | head -30 | tee teszt-eredmeny/forditas-hiba.txt; tail -40 build.log >> teszt-eredmeny/forditas-hiba.txt; exit 1; }
+          ( n=0; while [ $n -lt 60 ]; do xcrun simctl io "$UDID" screenshot --type=jpeg "teszt-eredmeny/kep-$(printf %02d $n).jpg" >/dev/null 2>&1; n=$((n+1)); sleep 4; done ) & K=$!
+          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO > test.log 2>&1 && R=0 || R=$?
+          kill $K || true
+          grep "TESZT|" test.log | tee teszt-eredmeny/eredmeny.txt || true
+          [ $R -eq 0 ] || { grep -E "error:|failed|Failing|crash" test.log | head -30 || true; tail -60 test.log; } > teszt-eredmeny/hiba.txt
+          exit $R
+      - name: Eredmény mentése ezen az ágon
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f teszt-eredmeny && git commit -qm "Teszteredmény" && git push origin HEAD:apple-teszt || true
