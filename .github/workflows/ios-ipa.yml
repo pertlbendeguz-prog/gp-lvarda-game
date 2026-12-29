@@ -10,6 +10,10 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - name: Próbaváltozat (szimulált vásárlás, Google-teszthirdetés)
+        run: |
+          sed -i '' 's/  proba: false,/  proba: true,/' www/js/monetization.js
+          grep -q 'proba: true' www/js/monetization.js
       - run: npx cap sync ios
       - name: Fordítás aláírás nélkül
         run: |

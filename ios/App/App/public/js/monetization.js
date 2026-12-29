@@ -7,6 +7,8 @@ const ID = 'hu.gplovarda.tycoon.';
 export const CFG = {
   // Kiadás előtt cseréld a saját AdMob-azonosítódra, és állítsd hamisra az adTest értékét (lásd APP_STORE.md).
   adUnit: 'ca-app-pub-3940256099942544/1712485313', adTest: true,
+  // Csak a kábelen telepíthető próbaváltozatban igaz (az ios-ipa.yml állítja át): ott a vásárlás szimulált. A repóban maradjon hamis.
+  proba: false,
   // A webes változatban nincs reklám, ezért ott a napi ajándékok reklám nélkül járnak.
   webFree: true, vipDays: 30, vipGems: 5, limit: { boost: 3, en: 3 },
 };
@@ -19,10 +21,10 @@ export const PRODUCTS = {
   patko250:      { k: 'c', n: 'Egy vödör patkó', d: '250 arany patkó', g: 250, i: 'patko' },
   patko700:      { k: 'c', n: 'Egy láda patkó', d: '700 arany patkó', g: 700, i: 'patko' },
 };
-export const shop = { gems: 0, adfree: 0, vip: 0, starter: 0, tx: [], at: 0 };
+export const shop = { gems: 0, adfree: 0, vip: 0, starter: 0, tx: [], src: {}, at: 0 };
 const app = !!window.Capacitor?.isNativePlatform?.();
 let test = false; if (!app) try { const q = new URLSearchParams(location.search).get('bolt'); if (q === 'teszt') localStorage.setItem('lovarda2_bolt', '1'); if (q === 'ki') localStorage.removeItem('lovarda2_bolt'); test = localStorage.getItem('lovarda2_bolt') === '1'; } catch {}
-export const mode = app ? 'app' : test ? 'test' : 'web'; // web: a bolt csak megmutatja, mi lesz az appban
+export const mode = app ? (CFG.proba ? 'test' : 'app') : test ? 'test' : 'web'; // web: a bolt csak megmutatja, mi lesz az appban
 export const price = {}; export let ready = mode === 'test'; let onChange = () => {}, booted = null;
 const call = (p, m, o = {}) => window.Capacitor.nativePromise(p, m, o), on = (p, e, f) => window.Capacitor.addListener(p, e, f);
 
@@ -34,9 +36,9 @@ M.wallet.n = () => shop.gems; M.wallet.take = n => { shop.gems = Math.max(0, sho
 // Minden tranzakció csak egyszer ér: előbb tartósan elmentjük a jóváírást, és csak utána zárjuk le az App Store felé.
 async function deliver(t) {
   const id = String(t.transactionId || ''), had = owned(String(t.productIdentifier || '').replace(ID, '')), key = String(t.productIdentifier || '').replace(ID, ''), P = PRODUCTS[key]; if (!id || !P) return false; let fresh = false;
-  if (t.revocationDate) { if (key === 'reklammentes') shop.adfree = 0; if (key === 'vip30') shop.vip = 0; await SV.putShop(shop); }
+  if (t.revocationDate) { if (!shop.src[key] || shop.src[key] === id) { if (key === 'reklammentes') shop.adfree = 0; if (key === 'vip30') shop.vip = 0; } if (!shop.tx.includes(id)) shop.tx.push(id); await SV.putShop(shop); onChange('price'); }
   else if (!shop.tx.includes(id)) {
-    shop.tx.push(id); if (shop.tx.length > 400) shop.tx.splice(0, shop.tx.length - 400); fresh = true;
+    shop.tx.push(id); shop.src[key] = id; if (shop.tx.length > 400) shop.tx.splice(0, shop.tx.length - 400); fresh = true;
     if (P.g && !had) shop.gems += P.g * Math.max(1, t.quantity || 1); if (key === 'reklammentes') shop.adfree = 1; if (key === 'kezdocsomag') shop.starter = 1;
     if (P.k === 'v') { const from = Date.parse(t.purchaseDate) || Date.now(); shop.vip = Math.max(shop.vip, from) + CFG.vipDays * 864e5; }
     await SV.putShop(shop);
@@ -56,13 +58,15 @@ export const boot = f => { if (f) onChange = f; return booted ||= (async () => {
     await sweep(); await prices();
   } catch {}
 })(); };
+// utólag jóváhagyott (szülői engedélyes) vagy félbeszakadt vásárlás: visszatéréskor és a bolt megnyitásakor is megnézzük
+export const check = () => mode === 'app' && booted ? booted.then(sweep).catch(() => 0) : Promise.resolve(0);
 async function sweep() { let n = 0; for (const [m, k, a] of [['getUnfinishedTransactions', 'transactions', {}], ['getPurchases', 'purchases', { onlyCurrentEntitlements: true }]]) try { for (const t of (await call('NativePurchases', m, a))[k] || []) if (await deliver(t)) n++; } catch {} return n; }
-export async function prices() { if (mode !== 'app') return; try { const r = await call('NativePurchases', 'getProducts', { productIdentifiers: Object.keys(PRODUCTS).map(k => ID + k), productType: 'inapp' }); for (const p of r.products || []) price[p.identifier.replace(ID, '')] = p.priceString; ready = Object.keys(price).length > 0; onChange('price'); } catch { ready = false; } }
+export async function prices() { if (mode !== 'app') return; try { const r = await call('NativePurchases', 'getProducts', { productIdentifiers: Object.keys(PRODUCTS).map(k => ID + k), productType: 'inapp' }); for (const p of r.products || []) price[p.identifier.replace(ID, '')] = String(p.priceString).replace(/[.,]00(?!\d)/, ''); ready = Object.keys(price).length > 0; onChange('price'); } catch { ready = false; } }
 export const owned = k => k === 'reklammentes' ? !!shop.adfree : k === 'kezdocsomag' ? !!shop.starter : false;
 export async function buy(k) { // ok | cancel | pending | err | web
   if (mode === 'web') return 'web'; if (owned(k)) return 'ok'; if (mode === 'test') { await deliver({ transactionId: 'teszt-' + Date.now(), productIdentifier: ID + k, purchaseDate: new Date().toISOString() }); return 'ok'; }
   try { await deliver(await call('NativePurchases', 'purchaseProduct', { productIdentifier: ID + k, productType: 'inapp', isConsumable: PRODUCTS[k].k === 'c', autoAcknowledgePurchases: false })); return 'ok'; }
-  catch (e) { const m = String(e?.message || e); return /cancel/i.test(m) ? 'cancel' : /pending/i.test(m) ? 'pending' : 'err'; }
+  catch (e) { const m = String(e?.message || e); if (!/cancel|pending/i.test(m)) console.warn('Bolt: ' + m); return /cancel/i.test(m) ? 'cancel' : /pending/i.test(m) ? 'pending' : 'err'; }
 }
 export async function restore() { if (mode !== 'app') return 0; await call('NativePurchases', 'restorePurchases'); return sweep(); }
 
@@ -79,7 +83,7 @@ export const privacyForm = () => call('AdMob', 'showPrivacyOptionsForm');
 export async function reward(show) {
   if (noAds()) return true; if (busy) return false; busy = true;
   try {
-    if (mode === 'test') return await show(); await adInit(); if (!loaded) await soon(load(), 15000); loaded = false;
+    if (mode === 'test' && !app) return await show(); await adInit(); if (!loaded) await soon(load(), 15000); loaded = false;
     const won = await new Promise((res, no) => { let w = false; const subs = [], end = f => { subs.forEach(s => s.remove()); f(); }; subs.push(on('AdMob', 'onRewardedVideoAdReward', () => { w = true; }), on('AdMob', 'onRewardedVideoAdDismissed', () => setTimeout(() => end(() => res(w)), 250)), on('AdMob', 'onRewardedVideoAdFailedToShow', () => end(() => no(new Error('nem indult el'))))); call('AdMob', 'showRewardVideoAd').then(() => { w = true; }).catch(e => end(() => no(e))); });
     load().catch(() => {}); return won;
   } finally { busy = false; }
