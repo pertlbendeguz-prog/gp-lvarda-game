@@ -102,4 +102,32 @@ final class BoltTests: XCTestCase {
         print("TESZT|INFO|Teszthirdetés betöltése|\(ad)")
         XCTAssertTrue(hibak.isEmpty, hibak.joined(separator: "; "))
     }
+
+    // Melyik lépés után nem enged vásárolni a szimulátor? Minden szakasz tiszta lappal indul, és rendes vásárlással végződik.
+    func testSzakaszok() async throws {
+        hibak = []
+        let url = try XCTUnwrap(Bundle(for: BoltTests.self).url(forResource: "Bolt", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: url)
+        guard await ready() else { XCTFail("nem indult el"); return }
+        func tiszta() async {
+            session.resetToDefaultState(); session.disableDialogs = true; session.clearTransactions()
+            _ = await js("localStorage.removeItem('lovarda2_shop'); await Capacitor.nativePromise('Preferences', 'remove', { key: 'lovarda2_shop' }); setTimeout(() => location.reload(), 50);"); await wait(2); _ = await ready(); await wait(2)
+            _ = await js("await __lt.B.prices(); return {}")
+        }
+        func veheto(_ nev: String, _ k: String = "patko80") async { let r = await buy(k); check(nev, r == "ok", "\(r) \(await shop())") }
+
+        await tiszta(); await veheto("A: semmi előzmény")
+        await tiszta(); await veheto("B: Reklámmentesség", "reklammentes")
+        if let t = session.allTransactions().last(where: { $0.productIdentifier == id + "reklammentes" }) { try session.refundTransaction(identifier: t.identifier) }
+        check("B: visszatérítés megérkezik", await until { self.num(await self.shop(), "a") == 0 }); await wait(2)
+        await veheto("B: patkó visszatérítés után"); await veheto("B: Reklámmentesség újra", "reklammentes")
+        await tiszta(); session.askToBuyEnabled = true; print("TESZT|INFO|C: engedélyre vár|\(await buy("patko80"))")
+        if let t = session.allTransactions().first(where: { $0.pendingAskToBuyConfirmation }) { try session.approveAskToBuyTransaction(identifier: t.identifier) }
+        _ = await until { self.num(await self.shop(), "g") == 80 }; session.askToBuyEnabled = false; await wait(1); await veheto("C: patkó szülői jóváhagyás után")
+        await tiszta(); try await session.setSimulatedError(.generic(.userCancelled), forAPI: .purchase); print("TESZT|INFO|D: megszakítva|\(await buy("patko80"))")
+        try await session.setSimulatedError(nil, forAPI: .purchase); await veheto("D: patkó megszakítás után, hiba törölve")
+        session.resetToDefaultState(); session.disableDialogs = true; await veheto("D: patkó a szimulátor alaphelyzete után")
+        await tiszta(); await veheto("E: a végén újra tiszta lappal")
+        XCTAssertTrue(hibak.isEmpty, hibak.joined(separator: "; "))
+    }
 }
