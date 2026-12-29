@@ -11,11 +11,11 @@ export function tube(S, m = 4) {
   for (const r of R) { const q = Math.max(r[3], r[4]) * 1.05; for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], r[j] - q); mx[j] = Math.max(mx[j], r[j] + q); } }
   // simított normálisok az állomásokban
   const N = R.map((r, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(n, i + 1)]; let ty = b[1] - a[1], tz = b[2] - a[2]; const l = Math.hypot(ty, tz) || 1; return [ty / l, tz / l]; });
-  const m0 = .004, f = (x, y, z) => {
+  const m0 = .004, cE = S[S.length - 1][6] ?? 1, cS = S[0][6] ?? 1, f = (x, y, z) => { // cE, cS: a végkupakok lapítása
     let bd = 1e9, sd = 1e9; for (let i = 0; i < n; i++) {
       const s = seg[i], a = s.a, b = s.b; if (Math.hypot(x - s.m[0], y - s.m[1], z - s.m[2]) - s.R > bd + .02) continue; let t = ((x - a[0]) * s.d[0] + (y - a[1]) * s.d[1] + (z - a[2]) * s.d[2]) / s.l2; const over = t < 0 ? -t : t > 1 ? t - 1 : 0; if (t < 0) t = 0; else if (t > 1) t = 1;
       const cx = a[0] + s.d[0] * t, cy = a[1] + s.d[1] * t, cz = a[2] + s.d[2] * t, A = a[3] + (b[3] - a[3]) * t, B0 = a[4] + (b[4] - a[4]) * t, pe = a[5] + (b[5] - a[5]) * t; let ty = N[i][0] + (N[i + 1][0] - N[i][0]) * t, tz = N[i][1] + (N[i + 1][1] - N[i][1]) * t; const l = Math.hypot(ty, tz) || 1; ty /= l; tz /= l;
-      const px = x - cx, py = y - cy, pz = z - cz, u = py * tz - pz * ty, w = over * s.l, B = B0 * Math.max(.3, 1 + (pe || 0) * Math.max(-1, Math.min(1, u / A))), m2 = Math.min(A, B), c = m2 * (s.a[6] ?? 1);
+      const px = x - cx, py = y - cy, pz = z - cz, u = py * tz - pz * ty, w = over * s.l, B = B0 * Math.max(.3, 1 + (pe || 0) * Math.max(-1, Math.min(1, u / A))), m2 = Math.min(A, B), c = m2 * (over && i === n - 1 && t === 1 ? cE : over && i === 0 && t === 0 ? cS : 1);
       const q0 = Math.sqrt((u / A) ** 2 + (px / B) ** 2 + (w / c) ** 2), q1 = Math.sqrt((u / (A * A)) ** 2 + (px / (B * B)) ** 2 + (w / (c * c)) ** 2), d = q1 < 1e-6 ? -m2 : q0 * (q0 - 1) / q1; if (d < bd) bd = d; sd = sd > 1e8 ? d : smin(sd, d, Math.min(.05, m2 * .3));
     } return Math.min(bd, Math.max(sd, bd - m0));
   }; f.mn = mn; f.mx = mx; return f;

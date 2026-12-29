@@ -1,5 +1,7 @@
 // Lovarda Tycoon – szabályok és szimuláció. Nem nyúl a képernyőhöz, így Node-ban is tesztelhető.
 import * as D from './data.js';
+import * as F from './gazda.js';
+export * from './gazda.js';
 export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const R = Math.random, pick = a => a[Math.floor(R() * a.length)], rnd = (a, b) => a + R() * (b - a), irnd = (a, b) => Math.floor(rnd(a, b + 1));
 const gauss = () => (R() + R() + R() + R() - 2) * 1.0;
@@ -10,7 +12,7 @@ let listener = () => {};
 export const onEvent = f => { listener = f; };
 export const LAST = D.TIERS.length - 1;
 export const lvE = l => l <= 3 ? l : 3 + (l - 3) * .5; // a magasabb szintek már kisebb lépések
-const emit = (k, d) => listener(k, d);
+export const emit = (k, d) => listener(k, d);
 
 /* ---------- genetika ---------- */
 const DOM = { E: 'E', A: 'A', C: 'C', G: 'G', T: 'T', R: 'R' };
@@ -47,16 +49,17 @@ export function value(h) {
   const best = Math.max(...h.v), pot = Math.max(...h.p), ageF = h.age < 3 ? .55 : h.age < 12 ? 1 : Math.max(.15, 1 - (h.age - 11) * .09);
   return Math.round((90e3 + Math.pow(best / 50, 3) * 420e3 + Math.pow(pot / 60, 5) * 160e3 + h.calm * 900) * D.BREEDS[h.b].x * ageF * (.6 + .4 * h.hp / 100) * (1 + (h.jegy?.length || 0) * .12) / 1e3) * 1e3;
 }
-const person = () => pick(D.LAST) + ' ' + pick(D.FIRST);
+export const person = () => pick(D.LAST) + ' ' + pick(D.FIRST);
 export function makeRider(S, lv = 0) { const tr = pick(Object.keys(D.TRAITS)); return { id: S.nid++, n: person(), tr, v: [0, 1, 2].map(i => Math.round(clamp(8 + lv * 10 + gauss() * 8 + D.TRAITS[tr].a[i], 3, 90))), tal: +rnd(.75, 1.45).toFixed(2), mood: 80, idle: 0, fee: 4000 + Math.round(rnd(0, 5)) * 500, look: irnd(0, 9999), ros: 0 }; }
 function makeStud(S) { const h = makeHorse(S, { sex: 'm', age: irnd(6, 14), q: rnd(2, 10 + Math.min(6, S.league.tier) * 4 + rank(S) * 2) }); h.fee = Math.round((40e3 + Math.pow(avgP(h) / 60, 6) * 160e3) / 5e3) * 5e3; return h; }
 function makeBoarder(S) {
   const want = clamp(1 + Math.floor(S.rep / 220 + R()), 1, 5);
-  const h = makeHorse(S, { q: rnd(-4, 6) }); h.own = false; h.owner = person(); h.want = want; h.fee = Math.round((11e3 + want * 5e3 + R() * 4e3) / 500) * 500; h.sat = 75; return h;
+  const h = makeHorse(S, { q: rnd(-4, 6) }); h.own = false; h.owner = person(); h.want = want; h.fee = Math.round((11e3 + want * 5e3 + R() * 4e3) / 500) * 500; h.sat = 75;
+  if (S.b.rideg && R() < .4) { h.b = pick(['hucul', 'hafling', 'conne', 'noniusz', 'mura', 'quarter', 'shetl']); h.g = rollGenes(h.b); h.rb = 1; h.fee = Math.round((5e3 + want * 1500 + R() * 2e3) / 500) * 500; } return h; // rideg bértartást kereső gazda
 }
 export function newGame(name) {
   const S = { v: 2, name: name || 'GP Lovarda', day: 1, t: D.DAY_START, phase: 'day', money: 450e3, rep: 30, nid: 1, horses: [], riders: [], guests: [], market: [], studs: [], board: [], appl: [],
-    staff: { groom: 0, instr: 0, boss: 0 }, b: { stable: 1, hay: 1, round: 1, paddock: 1, sand: 0, club: 0, jump: 0, trail: 0, tack: 0, foal: 0, vet: 0, truck: 0, hall: 0 }, rev: 4, gem: 10, deco: [], beauty: 0,
+    staff: { groom: 0, instr: 0, boss: 0 }, b: { stable: 1, hay: 1, round: 1, paddock: 1, sand: 0, club: 0, jump: 0, trail: 0, tack: 0, foal: 0, vet: 0, truck: 0, hall: 0 }, rev: 5, gem: 10, deco: [], beauty: 0,
     hay: 24, hayPrice: 2400, price: 1, league: { tier: 0, pts: 0 }, gpw: 0, shows: [], ros: [], goal: 0, st: { care: 0, assigned: 0, lessons: 0, five: 0, shows: 0, boarded: 0, podium: 0, wins: 0, foals: 0, grown: 0, homewin: 0, gp: 0, days: 0 },
     log: [], led: [], hist: [], wx: 'sun', ev: null, seen: [], boost: 0, cats: 0, tut: 0, sum: null };
   S.horses.push(makeHorse(S, { n: 'Öreg Harcos', b: 'osztrak', sex: 'm', age: 20, g: { E: 'En', A: 'AA', C: 'nn', G: 'nn', T: 'nn', R: 'nn' }, p: [78, 70, 60], v: [40, 34, 30], calm: 86, clean: 38, en: 90, x: { sock: 5, blaze: 2 } }));
@@ -74,20 +77,19 @@ export function upgrade(S) {
     let back = 0; S.deco = S.deco.filter(d => { const hit = Object.values(D.SITES).some(([x, z, w, q]) => Math.abs(d.x - x) < w / 2 + D.DECO[d.k].r && Math.abs(d.z - z) < q / 2 + D.DECO[d.k].r); if (hit) back += D.DECO[d.k].c || 0; return !hit; });
     if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Új telket mértek ki, ezért néhány díszed árát visszakaptad: ' + ft(back) + '.', k: '' }); } calcBeauty(S); S.rev = 3; S.news = 1;
   }
-  if ((S.rev || 2) < 4) { S.news = old ? 3 : 2; S.rev = 4; } S.gem ??= 10; return S;
+  if ((S.rev || 2) < 4) { S.news = old ? 3 : 2; S.rev = 4; } S.gem ??= 10; S.hayPrice0 ??= S.hayPrice; F.upgrade5(S); return S;
 }
 
 /* ---------- segédek ---------- */
 export const seasonOf = S => Math.floor((S.day - 1) / D.SEASON_DAYS) % 4;
 export const yearOf = S => Math.floor((S.day - 1) / (D.SEASON_DAYS * 4)) + 1;
 export const dayOf = S => (S.day - 1) % D.SEASON_DAYS + 1;
-export const boxes = S => D.BOXES[S.b.stable - 1];
 export const hayCap = S => D.HAYCAP[S.b.hay - 1];
-export const riderCap = S => 1 + S.b.club * 3;
+export const riderCap = S => 1 + S.b.club * 3 + (S.assoc ? S.assoc.lv : 0);
 export const skill = (S, k) => S.staff[k] ? S.sl[k] || 1 : 0; // képzési szint, 0 ha nincs ilyen ember
 export const on = (S, k) => S.staff[k] > 0 && S.auto[k] !== 0;
 export const groomCap = S => S.staff.groom * (3 + 2 * Math.max(1, skill(S, 'groom')));
-export const lessonEn = (S, k) => Math.round(D.LESSON[k].en * (1 - .05 * S.b.smith));
+export const lessonEn = (S, k, h) => Math.round(D.LESSON[k].en * (1 - .05 * S.b.smith) * (h && F.padE(h) === 'en' ? .9 : 1));
 export const trainEn = S => 26 - S.b.smith * 2;
 export const rank = S => { let i = 0; while (i < D.RANKS.length - 1 && (S.br || 0) >= D.RANKS[i + 1][0]) i++; return i; };
 export function note(S, x, k = '') { S.log.unshift({ d: S.day, x, k }); if (S.log.length > 60) S.log.length = 60; emit('note', { x, k }); }
@@ -98,7 +100,7 @@ export const wage = (S, k) => D.STAFF[k].wage * (1 + .25 * (Math.max(1, S.sl[k] 
 export const wages = S => Object.entries(S.staff).reduce((a, [k, n]) => a + wage(S, k) * n, 0);
 export const dailyCost = S => upkeep(S) + wages(S);
 export function facade(S) {
-  const f = { pay: (n, w) => pay(S, n, w), addRep: n => addRep(S, n), note: x => note(S, x), hayCap: hayCap(S) };
+  const f = { pay: (n, w) => pay(S, n, w), addRep: n => addRep(S, n), note: (x, k) => note(S, x, k), hayCap: hayCap(S), sadFree: F.tackCap(S) - F.sadN(S) };
   f.pick = S.horses.find(h => h.id === S.ev?.h) || S.horses[0];
   return new Proxy(S, { get: (t, k) => k in f ? f[k] : t[k], set: (t, k, v) => { t[k] = v; return true; } });
 }
@@ -111,7 +113,7 @@ function refresh(S, all) {
   if (!all && S.market.length > 3) S.market.splice(0, irnd(1, 2));
   while (S.market.length < 5) { const cheap = S.market.length < 2; const h = makeHorse(S, { q: cheap ? rnd(-14, 0) : rnd(-6, 5 + t * 3), b: cheap && S.day < 6 ? pick(['hucul', 'hafling', 'conne', 'noniusz']) : undefined, age: cheap ? irnd(9, 16) : undefined }); h.ask = Math.round(value(h) * rnd(.85, 1.2) / 5e3) * 5e3; S.market.push(h); }
   if (all || S.studs.length < 4 || S.day % 4 === 0) { if (S.studs.length >= 4) S.studs.shift(); while (S.studs.length < 4) S.studs.push(makeStud(S)); }
-  if (S.day > 3 && S.board.length < 3 && (S.day % 2 === 0)) S.board.push(makeBoarder(S)); if (S.board.length > 2 && R() < .3) S.board.shift();
+  const bm = 3 + S.b.barn, bn = S.b.barn ? 1 + (S.b.barn > 1 ? 1 : 0) + (S.b.barn > 2 && R() < .5 ? 1 : 0) : S.day % 2 === 0 ? 1 : 0; if (S.day > 3) for (let i = 0; i < bn && S.board.length < bm; i++) S.board.push(makeBoarder(S)); if (S.board.length > 2 && R() < .3) S.board.shift();
   if (S.day > 2 && S.appl.length < 3 && (S.day % 2 === 1)) S.appl.push(makeRider(S, clamp(S.rep / 200 + rnd(-1, 1), 0, 5))); if (S.appl.length > 2 && R() < .3) S.appl.shift();
 }
 export function nextShow(S) { // minden évszak 4., 8. és 12. napján
@@ -120,8 +122,8 @@ export function nextShow(S) { // minden évszak 4., 8. és 12. napján
 export function showOn(S, d) { const i = Math.floor((d - 1) / 4); return { d, disc: S.league.tier === 0 ? [0, 1, 0][i % 3] : (i + Math.floor(i / 3)) % 3, fin: S.league.tier > 0 && (d - 1) % D.SEASON_DAYS === D.SEASON_DAYS - 1 }; } // az évszak utolsó napja: évadzáró
 export const canShowTier = S => S.league.tier === 0 || S.b.truck > 0;
 export const entries = S => Math.max(1, S.b.truck);
-function weather(S) {
-  const s = seasonOf(S), r = R(); if (S.day < 3) return 'sun';
+function weather(S, day = S.day) {
+  const s = Math.floor((day - 1) / D.SEASON_DAYS) % 4, r = R(); if (day < 3) return 'sun';
   return [r < .6 ? 'sun' : r < .8 ? 'cloud' : 'rain', r < .66 ? 'sun' : r < .8 ? 'cloud' : r < .9 ? 'rain' : 'heat', r < .42 ? 'sun' : r < .7 ? 'cloud' : 'rain', r < .35 ? 'sun' : r < .65 ? 'cloud' : 'snow'][s];
 }
 export const WX = { sun: 'Napos', cloud: 'Felhős', rain: 'Esős', heat: 'Kánikula', snow: 'Havazik' };
@@ -130,7 +132,7 @@ function makeGuests(S) {
   const kinds = Object.entries(D.LESSON).filter(([k, l]) => S.b[l.b] >= (l.lv || 1) && S.rep >= l.rep).map(e => e[0]);
   const wk = S.day % 7 >= 5 || S.day % 7 === 0 ? 1.25 : 1, bad = (S.wx === 'rain' || S.wx === 'snow') && !S.b.hall ? .62 : 1;
   const dem = [1.2, 1, .78][[.8, 1, 1.25].indexOf(S.price)] ?? 1;
-  let n = Math.round((3 + S.rep / 85 + S.beauty / 45 + S.b.club * .8 + (S.b.round - 1) + S.b.inn * .5) * wk * bad * dem + S.boost + rnd(-.4, .6)); S.boost = 0;
+  let n = Math.round((3 + S.rep / 85 + S.beauty / 45 + S.b.club * .8 + (S.b.round - 1) + S.b.inn * .5 + S.b.barn * 1.2) * wk * bad * dem + S.boost + rnd(-.4, .6)); S.boost = 0;
   if (S.day === 1) n = 2; n = Math.min(n, conc(S) * 9);
   const c = conc(S), at = {}, out = [];
   const free = (t, d) => { for (let x = t; x < t + d; x += D.SLOT) if ((at[x] || 0) >= c) return false; return true; };
@@ -145,14 +147,15 @@ function makeGuests(S) {
   }
   return out.sort((a, b) => a.t - b.t);
 }
+// fw: a két következő nap időjárása, ezért a holnapi előrejelzés mindig igaz
 export function startDay(S) {
-  S.t = D.DAY_START; S.phase = 'day'; S.led = []; S.sum = null; S.wx = weather(S); S.ev = null; S.st.days = S.day; S.gains = {};
-  const s = seasonOf(S); S.hayPrice = Math.round([2600, 1700, 2300, 3900][s] * rnd(.88, 1.14) / 50) * 50;
+  S.t = D.DAY_START; S.phase = 'day'; S.led = []; S.sum = null; S.rents = 0; S.wx = S.fw?.length ? S.fw.shift() : weather(S); S.fw ||= []; while (S.fw.length < 2) S.fw.push(weather(S, S.day + S.fw.length + 1)); S.ev = null; S.st.days = S.day; S.gains = {};
+  const s = seasonOf(S); S.hayPrice0 = Math.round([2600, 1700, 2300, 3900][s] * rnd(.88, 1.14) / 50) * 50; S.hayPrice = S.coop?.lv > 2 ? Math.round(S.hayPrice0 * .75 / 50) * 50 : S.hayPrice0;
   for (const h of S.horses) { h.care = 0; h.treat = 0; h.prac = 0; h.tour = 0; h.busy = null; h.td = 0; h.shown = 0; }
   S.guests = makeGuests(S);
-  if (on(S, 'coach')) coachPlans(S);
-  if (on(S, 'boss')) { autoAssign(S); const n = S.horses.length; if (S.hay < n * 4) buyHay(S, Math.min(hayCap(S) - S.hay, n * 8), true); }
-  if (S.day > 2 && R() < .3) { const pool = D.EVENTS.map((e, i) => i).filter(i => !S.seen.includes(i) && D.EVENTS[i][2](facade(S))); if (pool.length) { const i = pick(pool), ok = S.horses.filter(h => adult(h) && !h.sick); S.ev = { i, h: (pick(ok.length ? ok : S.horses) || {}).id, t: irnd(400, 620) }; S.seen.push(i); if (S.seen.length > 7) S.seen.shift(); } }
+  if (on(S, 'coach')) coachPlans(S); F.coopMorning(S);
+  if (on(S, 'boss')) { autoAssign(S); const n = F.hayNeed(S); if (S.hay < n * 4) buyHay(S, Math.min(hayCap(S) - S.hay, n * 8), true); }
+  if (S.day > 2 && R() < .3) { const pool = D.EVENTS.map((e, i) => i).filter(i => !S.seen.includes(i) && D.EVENTS[i][2](facade(S))); if (pool.length) { const i = pick(pool), of = D.EVENTS[i][4] || (() => true), ok = S.horses.filter(h => adult(h) && !h.sick && of(h)); S.ev = { i, h: (pick(ok.length ? ok : S.horses) || {}).id, t: irnd(400, 620) }; S.seen.push(i); if (S.seen.length > 7) S.seen.shift(); } }
 }
 export function answerEvent(S, c) { const e = D.EVENTS[S.ev.i]; e[3][c][2](facade(S)); fix(S); S.ev = null; }
 
@@ -166,7 +169,7 @@ export function suits(S, g, h) {
   if (h.mood < 50) add((h.mood - 50) * .5, 'Rosszkedvű'); if (h.mood > 85) add(6, 'Jókedvű');
   if (h.hp < 60) add((h.hp - 60) * .5, 'Gyenge kondíció');
   if (enLeft(S, h, g) < 15) add(-22, 'Fáradt lesz'); 
-  if (S.b.tack) add([0, 5, 10, 13, 16][S.b.tack], 'Jó nyereg'); const f = S.b[L.b]; if (f > (L.lv || 1)) add(4 * (lvE(f) - (L.lv || 1)), 'Szép pálya'); if (skill(S, 'boss') > 1) add(3 * (skill(S, 'boss') - 1), 'Figyelmes fogadás');
+  if (S.b.tack) add([0, 3, 6, 8, 10][S.b.tack], 'Ápolt szerszám'); const sf = F.sadFit(S, h, F.sadLikely(S, h, g.k), g.k); if (sf.x) add(sf.p, sf.x); const pe = F.padE(h); if (pe === 'sat' || pe === 'all') add(pe === 'sat' ? 3 : 2, 'Szép alátét'); if (pe === 'kid' && (g.k === 'ovi' || g.k === 'futo')) add(4, 'Pöttyös alátét'); const f = S.b[L.b]; if (f > (L.lv || 1)) add(4 * (lvE(f) - (L.lv || 1)), 'Szép pálya'); if (skill(S, 'boss') > 1) add(3 * (skill(S, 'boss') - 1), 'Figyelmes fogadás');
   if ((g.k === 'futo' || g.k === 'ovi') && h.jegy?.includes('kez')) add(8, 'Kezes');
   if (S.wx === 'rain' || S.wx === 'snow') { if (S.b.hall) add(5, 'Fedél alatt'); else add(-14, S.wx === 'rain' ? 'Bőrig áznak' : 'Hideg van'); }
   if (g.wish) { const ok = wishOk(g.wish, h); add(ok ? 16 : -10, ok ? 'Ilyet kért' : 'Nem ilyet kért'); }
@@ -175,8 +178,8 @@ export function suits(S, g, h) {
   return { q: clamp(q), stars: clamp(Math.floor(q / 19) + 1, 1, 5), why: why.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])) };
 }
 export const wishOk = (w, h) => w === 'szurke' ? has(h.g, 'G') : w === 'sotet' ? /fekete/.test(coatName(h.g, h.age)) : w === 'poni' ? size(h) < .9 : w === 'nagy' ? size(h) >= 1.01 : w === 'nyugodt' ? h.calm >= 75 : h.clean >= 80;
-export const enUse = (S, h) => S.guests.filter(g => g.h === h.id && g.s === 'wait').reduce((a, g) => a + lessonEn(S, g.k), 0);
-export const enLeft = (S, h, g) => h.en - S.guests.filter(x => x !== g && x.h === h.id && x.s === 'wait').reduce((a, x) => a + lessonEn(S, x.k), 0) - (g ? lessonEn(S, g.k) : 0);
+export const enUse = (S, h) => S.guests.filter(g => g.h === h.id && g.s === 'wait').reduce((a, g) => a + lessonEn(S, g.k, h), 0);
+export const enLeft = (S, h, g) => h.en - S.guests.filter(x => x !== g && x.h === h.id && x.s === 'wait').reduce((a, x) => a + lessonEn(S, x.k, h), 0) - (g ? lessonEn(S, g.k, h) : 0);
 export function canWork(S, h) { return adult(h) && h.own && !h.sick && !(h.preg && h.preg.due - S.day < 5) && !retired(h); }
 export function clash(S, h, g) { const L = D.LESSON[g.k]; return S.guests.some(x => x !== g && x.h === h.id && x.s !== 'done' && x.t < g.t + L.d && g.t < x.t + D.LESSON[x.k].d); }
 export function why(S, h, g) { return !adult(h) ? 'Csikó' : !h.own ? 'Bérló' : retired(h) ? 'Nyugdíjas' : h.sick ? 'Beteg' : h.preg && h.preg.due - S.day < 5 ? 'Hamarosan ellik' : h.shown ? 'Versenyen volt' : clash(S, h, g) ? 'Ütközik' : enLeft(S, h, g) < 0 ? 'Túl fáradt' : ''; }
@@ -187,10 +190,10 @@ export function autoAssign(S) {
 }
 
 /* ---------- ápolás, edzés ---------- */
-export function care(S, h, by) { if (h.care && !by) return false; h.care = 1; h.clean = clamp(h.clean + (by ? 55 : 60)); h.mood = clamp(h.mood + (by ? 6 : 12)); h.hp = clamp(h.hp + 3); if (!by) { S.st.care++; emit('care', h); } return true; }
+export function care(S, h, by) { if (h.care && !by) return false; h.care = 1; h.clean = clamp(h.clean + (by ? 55 : 60)); h.mood = clamp(h.mood + (by ? 6 : 12)); h.hp = clamp(h.hp + 3); if (by && !h.out) h.bed = clamp((h.bed ?? 60) + 75); if (!by) { S.st.care++; emit('care', h); } return true; }
 export function treat(S, h) { if (h.treat) return false; h.treat = 1; S.st.treats++; h.mood = clamp(h.mood + 9); emit('treat', h); return true; }
 export const healCost = S => (S.b.vet ? 35e3 : 70e3) * (S.staff.med ? .5 : 1);
-export function heal(S, h) { const c = healCost(S); if (S.money < c) return false; pay(S, -c, 'Állatorvos'); h.sick = S.b.vet > 1 ? 0 : 1; h.hp = clamp(h.hp + 30); if (!h.sick) note(S, h.n + ' meggyógyult.'); return true; }
+export function heal(S, h) { if (!h.own) return F.tellOwner(S, h); const c = healCost(S); if (S.money < c) return false; pay(S, -c, 'Állatorvos'); h.sick = S.b.vet > 1 ? 0 : 1; h.hp = clamp(h.hp + 30); if (!h.sick) note(S, h.n + ' meggyógyult.'); return true; }
 export function gain(S, h, a, mult = 1, r = null) {
   const lv = [S.b.jump, S.b.sand, S.b.trail][a], room = Math.max(0, 1 - h.v[a] / h.p[a]);
   let g = (1.1 + lvE(lv) * .45 + Math.min(4, S.staff.instr) * .12 + Math.max(0, skill(S, 'instr') - 1) * .16 + (S.b.hall ? .25 : 0)) * (1 + skill(S, 'coach') * .06) * Math.pow(room, .55) * (.6 + h.mood / 250) * (h.age > 17 ? .5 : h.age < 6 ? 1.2 : 1) * mult; if (!Number.isFinite(g)) g = 0;
@@ -209,6 +212,8 @@ export function coachPlans(S) {
     h.plan = { a, r: r?.id ?? null, c: 1 }; if (r) load[r.id] = (load[r.id] || 0) + 1;
   }
 }
+// a nyereg és az alátét hatása az edzésre
+export const gearGain = (S, h, a, u = F.sadLikely(S, h, a)) => (u?.sad ? F.sadFit(S, h, u, a).g : 1) * (F.padE(h) === a ? 1.06 : 1);
 export const canTrain = (S, a) => [S.b.jump, S.b.sand, S.b.trail][a] > 0;
 export const PLACE = ['jump', 'sand', 'trail'];
 
@@ -216,68 +221,74 @@ export const PLACE = ['jump', 'sand', 'trail'];
 export function tick(S, dt) {
   if (S.phase !== 'day') return;
   const t0 = S.t; S.t = Math.min(D.DAY_END, S.t + dt); const T = S.t;
-  if (t0 < 420 && T >= 420) { let n = groomCap(S); for (const h of [...S.horses].sort((a, b) => a.clean - b.clean)) if (n-- > 0) care(S, h, true); if (on(S, 'med')) for (const h of S.horses) if (h.sick > 1) heal(S, h); if (S.staff.groom) emit('groomed'); }
+  if (t0 < 420 && T >= 420) { let n = groomCap(S); for (const h of [...S.horses].sort((a, b) => a.clean - b.clean)) if (n-- > 0) care(S, h, true); if (on(S, 'med')) for (const h of S.horses) if (h.sick > 1 && !h.told) heal(S, h); if (S.staff.groom) emit('groomed'); }
   if (S.ev && !S.ev.on && T >= S.ev.t) { S.ev.on = 1; emit('event', S.ev); }
   for (const g of S.guests) {
-    const L = D.LESSON[g.k], h = S.horses.find(x => x.id === g.h), en = lessonEn(S, g.k);
+    const L = D.LESSON[g.k], h = S.horses.find(x => x.id === g.h), en = lessonEn(S, g.k, h);
     if (g.s === 'wait' && T >= g.t) {
       if (!h || h.shown || h.sick || h.en < en * .6) { g.s = 'miss'; g.stars = 0; addRep(S, -3); note(S, g.n + ' ló nélkül maradt, csalódottan ment haza.', 'bad'); emit('miss', g); }
-      else { g.s = 'run'; h.busy = { at: L.at, till: g.t + L.d, g: g.id }; emit('start', g); }
+      else { g.s = 'run'; h.busy = { at: L.at, till: g.t + L.d, g: g.id, ...F.takeSad(S, h, g.k) }; emit('start', g); }
     } else if (g.s === 'run' && T >= g.t + L.d) {
       const r = suits(S, g, h); let st = r.stars; if (R() < .12) st = clamp(st + (R() < .5 ? -1 : 1), 1, 5);
       g.s = 'done'; g.stars = st; h.busy = null; h.en = clamp(h.en - en); h.clean = clamp(h.clean - 11); h.mood = clamp(h.mood - 2); const p = Math.round(g.pay * (.55 + st * .11) * (S.day <= S.dbl ? 2 : 1) / 500) * 500; g.got = p;
-      pay(S, p, 'Vendégek'); addRep(S, [0, -4, -2, .8, 1.8, 3.2][st]); S.st.lessons++; if (st === 5) S.st.five++; if (h.v[L.a] < h.p[L.a]) h.v[L.a] = Math.min(h.p[L.a], h.v[L.a] + .18); emit('done', { g, h, p, st });
+      pay(S, p, 'Vendégek'); addRep(S, [0, -4, -2, .8, 1.8, 3.2][st]); S.st.lessons++; if (g.k === 'ovi' || g.k === 'futo') S.st.kids++; if (st === 5) S.st.five++; if (h.v[L.a] < h.p[L.a]) h.v[L.a] = Math.min(h.p[L.a], h.v[L.a] + .18); emit('done', { g, h, p, st });
     }
   }
   if (T >= 480 && T < 1110 && Math.floor(T / 15) !== Math.floor(t0 / 15)) {
     let run = S.horses.filter(h => h.busy?.tr).length; const max = 1 + S.staff.instr + (S.b.hall ? 1 : 0) + (S.staff.coach ? 1 : 0);
-    for (const h of S.horses) if (run < max && h.plan && !h.td && !h.busy && canTrain(S, h.plan.a) && canWork(S, h) && !h.shown) {
+    for (const h of S.horses) if (run < max && h.plan && !h.td && !h.busy && canTrain(S, h.plan.a) && F.trainable(S, h) && !h.shown) {
       const soon = S.guests.some(g => g.h === h.id && g.s === 'wait' && g.t < T + 60), r = S.riders.find(x => x.id === h.plan.r) || null;
-      if (soon || enLeft(S, h) < 28 || (r && S.horses.some(o => o.busy?.r === r.id))) continue; h.busy = { at: PLACE[h.plan.a], till: T + 60, tr: 1, r: r?.id }; h.td = 1; run++; emit('train', h);
+      if (soon || enLeft(S, h) < 28 || (r && S.horses.some(o => o.busy?.r === r.id))) continue; h.busy = { at: PLACE[h.plan.a], till: T + 60, tr: 1, r: r?.id, ...F.takeSad(S, h, h.plan.a) }; h.td = 1; run++; emit('train', h);
     }
   }
-  for (const h of S.horses) if (h.busy?.tr && T >= h.busy.till) { const r = S.riders.find(x => x.id === h.plan?.r); const a = h.plan ? h.plan.a : 0; gain(S, h, a, 1, r); h.busy = null; h.en = clamp(h.en - trainEn(S)); h.clean = clamp(h.clean - 10); S.st.trained++; emit('trained', h); }
+  for (const h of S.horses) if (h.busy?.tr && T >= h.busy.till) { const r = S.riders.find(x => x.id === h.plan?.r); const a = h.plan ? h.plan.a : 0; gain(S, h, a, gearGain(S, h, a, h.busy), r); h.busy = null; h.en = clamp(h.en - trainEn(S)); h.clean = clamp(h.clean - 10); S.st.trained++; emit('trained', h); }
   if (t0 < 1020 && T >= 1020 && on(S, 'mgr')) autoShow(S);
   goals(S);
   if (T >= D.DAY_END) endDay(S);
 }
 export function goalInfo(S) { const g = D.GOALS[S.goal]; if (!g) return null; return { ch: g[0], x: g[1], cur: Math.min(g[3], Math.floor(g[2](S))), max: g[3], rew: g[4], tip: g[5] }; }
-export function goals(S) { let g; while ((g = D.GOALS[S.goal]) && g[2](S) >= g[3]) { S.goal++; pay(S, g[4], 'Célok'); addGems(S, 2); addRep(S, 5); note(S, 'Cél teljesítve: ' + g[1], 'good'); emit('goal', g); } }
+export function goals(S) { let g; while ((g = D.GOALS[S.goal]) && g[2](S) >= g[3]) { S.goal++; pay(S, g[4], 'Célok'); addGems(S, 2); addRep(S, 5); note(S, 'Cél teljesítve: ' + g[1], 'good'); emit('goal', g); } F.tracks(S); }
 
 export function endDay(S) {
-  S.phase = 'eve'; const n = S.horses.length, notes = [];
+  S.phase = 'eve'; const n = S.horses.length, notes = [], season = seasonOf(S);
   for (const g of S.guests) if (g.s === 'wait') { g.s = 'miss'; addRep(S, -3); }
   // széna
-  const eat = Math.min(S.hay, n), hungry = n - eat; S.hay -= eat; if (hungry) notes.push(['bad', hungry + ' lónak nem jutott széna. Rendelj a Lovak lapon.']);
+  const need = F.hayNeed(S), eat = Math.min(S.hay, need), hungry = Math.min(n, Math.ceil((need - eat) / need * n)); S.hay -= eat; if (hungry) notes.push(['bad', hungry + ' lónak nem jutott széna. Rendelj a Lovak lapon.']);
   // bértartás
-  let bi = 0; for (const h of S.horses) if (!h.own) { bi += h.fee; h.sat = clamp(h.sat + (h.clean > 50 ? 3 : -8) + (h.mood > 55 ? 3 : -7) + (S.b.stable + S.b.paddock >= h.want + 1 ? 2 : -5) + (h.sick ? -6 : 0)); }
+  let bi = 0; for (const h of S.horses) if (!h.own && !h.job) { bi += h.fee; h.sat = clamp(h.sat + (h.clean > (h.rb ? 25 : 50) ? 3 : -8) + (h.mood > 55 ? 3 : -7) + (h.rb ? S.b.rideg * 2 >= h.want ? 2 : -4 : S.b.stable + S.b.paddock >= h.want + 1 ? 2 : -5) + (h.sick ? h.told ? 2 : -12 : 0)); if (h.sick && !h.told) notes.push(['bad', h.owner + ' haragszik, mert nem szóltál neki, hogy beteg a lova: ' + h.n + '.']); }
   if (bi) pay(S, bi, 'Bértartás');
-  for (const h of S.horses.filter(h => !h.own && h.sat < 15)) { S.horses.splice(S.horses.indexOf(h), 1); addRep(S, -15); notes.push(['bad', h.owner + ' elvitte ' + h.n + ' nevű lovát, mert elégedetlen volt.']); }
+  for (const h of S.horses.filter(h => !h.own && !h.job && h.sat < 15)) { F.leave(S, h); addRep(S, -15); notes.push(['bad', h.owner + ' elvitte ' + h.n + ' nevű lovát, mert elégedetlen volt.']); }
   if (S.riders.length) pay(S, S.riders.reduce((a, r) => a + r.fee, 0), 'Tagdíj');
   if (S.b.inn) pay(S, S.b.inn * (14000 + S.rep * 48), 'Vendégház');
   if (S.b.club) pay(S, S.b.club * (6000 + S.rep * 22 + S.guests.filter(g => g.s === 'done').length * 1200), 'Büfé');
-  if (wages(S)) pay(S, -wages(S), 'Bérek'); pay(S, -upkeep(S), 'Fenntartás');
+  if (wages(S)) pay(S, -wages(S), 'Bérek'); pay(S, -upkeep(S), 'Fenntartás'); const grant = F.nightBefore(S, notes);
   // lovasok
   for (const r of S.riders) { r.idle++; if (r.idle > 4) r.mood = clamp(r.mood - 7); }
   for (const r of S.riders.filter(r => r.mood < 12)) { S.riders.splice(S.riders.indexOf(r), 1); notes.push(['bad', r.n + ' kilépett, mert alig lovagolhatott.']); }
   // éjszaka
-  const winter = seasonOf(S) === 3; S.day++; S.rep = Math.max(20, S.rep * .992);
+  const winter = season === 3, wEnd = winter && seasonOf({ day: S.day + 1 }) !== 3, hq = ((S.hq ?? .6) - .6) * 10, feed = S.coop?.lv > 3 ? 5 : 0; S.day++; S.rep = Math.max(20, S.rep * .992);
   for (const h of [...S.horses]) {
-    const fed = S.horses.indexOf(h) >= hungry; h.en = clamp(h.en + (fed ? 34 : 10) + lvE(S.b.paddock) * 6 + lvE(S.b.stable) * 3 + (h.age > 18 ? -6 : 0)); h.clean = clamp(h.clean - 14 - (S.wx === 'rain' ? 10 : 0) + S.b.tack * 2);
-    h.mood = clamp(h.mood + (fed ? 0 : -18) + (h.mood < 60 + Math.min(4, S.b.paddock) * 8 ? 6 : -2) - (h.clean < 30 ? 6 : 0)); h.hp = clamp(h.hp + (h.en > 45 && fed ? 4 : -5) + (h.clean < 25 ? -6 : 0));
+    const fed = S.horses.indexOf(h) >= hungry, o = h.out ? F.outNight(S, h, season, fed) : null; if (fed) h.en = clamp(h.en + hq + feed);
+    if (o) { h.en = clamp(h.en + o.en); h.clean = clamp(h.clean + o.clean); h.mood = clamp(h.mood + o.mood); h.hp = clamp(h.hp + o.hp); if (winter) h.wd = (h.wd || 0) + 1; if (h.age < 3) { h.tough = (h.tough || 0) + 1; if (h.tough % 4 === 0 && h.tough < 17) h.p[2] = Math.min(99, h.p[2] + 1); } if (wEnd) { if (h.wd > 8) S.st.winter++; h.wd = 0; } }
+    else {
+      const bed = h.bed ?? 70; h.bed = clamp(bed - 24); h.wd = 0;
+      h.en = clamp(h.en + (fed ? 34 : 10) + lvE(S.b.paddock) * 6 + lvE(S.b.stable) * 3 + (h.age > 18 ? -6 : 0) - (bed < 25 ? 6 : 0)); h.clean = clamp(h.clean - 14 - (S.wx === 'rain' ? 10 : 0) + S.b.tack * 2 - (bed < 35 ? 8 : 0));
+      h.mood = clamp(h.mood + (fed ? 0 : -18) + (h.mood < 60 + Math.min(4, S.b.paddock) * 8 ? 6 : -2) - (h.clean < 30 ? 6 : 0) - (bed < 25 ? 4 : 0)); h.hp = clamp(h.hp + (h.en > 45 && fed ? 4 : -5) + (h.clean < 25 ? -6 : 0));
+    }
     const baby = h.age < 3, a0 = h.age; h.age = +(h.age + (baby ? 1 / 6 : 1 / 12)).toFixed(3); if (baby) { teach(S, h, 1); if (S.b.foal > 1) h.v = h.v.map((x, i) => Math.min(h.p[i], x + .6 + S.b.foal * .1)); }
-    if (baby && h.age >= 2.99) { h.age = 3; if (h.home) { S.st.grown++; notes.push(['good', h.n + ' hároméves lett, mostantól munkába állhat.']); } }
+    if (baby && h.age >= 2.99) { h.age = 3; if (h.tough > 9) S.st.wild++; if (h.home) { S.st.grown++; notes.push(['good', h.n + ' hároméves lett, mostantól munkába állhat.']); } }
     if (a0 < 26 && h.age >= 26) notes.push(['', h.n + ' nyugdíjba ment. A karámban boldogan éldegél tovább.']);
-    if (h.sick) { h.sick--; if (!h.sick) notes.push(['good', h.n + ' meggyógyult.']); }
-    else if (R() < .006 + (h.hp < 45 ? .05 : 0) + (winter ? .006 : 0) - Math.min(2, S.b.vet) * .003 - Math.max(0, skill(S, 'med') - 1) * .003) { h.sick = 4; h.hp = clamp(h.hp - 15); notes.push(['bad', h.n + ' köhög. Hívj hozzá állatorvost.']); }
+    if (h.sick) { h.sick--; if (!h.sick) { h.told = 0; notes.push(['good', h.n + ' meggyógyult.']); } }
+    else if (R() < .006 + (h.hp < 45 ? .05 : 0) + (o ? o.ill : winter ? .006 : 0) - Math.min(2, S.b.vet) * .003 - Math.max(0, skill(S, 'med') - 1) * .003) { h.sick = 4; h.told = 0; h.hp = clamp(h.hp - 15); notes.push(['bad', h.own ? h.n + ' köhög. Hívj hozzá állatorvost.' : h.n + ' köhög. Szólj a gazdájának: ' + h.owner + '.']); }
     if (h.preg && S.day >= h.preg.due) {
-      const f = birth(S, h); if (S.horses.length < boxes(S)) { S.horses.push(f); S.st.foals++; notes.push(['good', 'Megszületett ' + f.n + '! ' + cap(coatName(f.g, 5)) + ' ' + (f.sex === 'k' ? 'kancacsikó' : 'méncsikó') + '.']); S.born = f.id; } else { const p = Math.round(value(f) * .8 / 1e3) * 1e3; pay(S, p, 'Csikó'); S.st.foals++; notes.push(['', 'Csikó született, de nem volt szabad box, ezért jó helyre eladtad: ' + ft(p) + '.']); } h.preg = null;
+      const f = birth(S, h); if (F.room(S)) { if (h.out && F.outN(S) < F.outCap(S)) f.out = 1; else F.settle(S, f); S.horses.push(f); S.st.foals++; notes.push(['good', 'Megszületett ' + f.n + '! ' + cap(coatName(f.g, 5)) + ' ' + (f.sex === 'k' ? 'kancacsikó' : 'méncsikó') + '.']); S.born = f.id; } else { const p = Math.round(value(f) * .8 / 1e3) * 1e3; pay(S, p, 'Csikó'); S.st.foals++; notes.push(['', 'Csikó született, de nem volt neki hely, ezért jó helyre eladtad: ' + ft(p) + '.']); } h.preg = null;
     }
   }
+  F.nightAfter(S, notes);
   if (S.money < 0) { S.debt = (S.debt || 0) + 1; if (S.debt >= 5) { S.debt = 0; const c = 300e3; S.money += c; addRep(S, -40); notes.push(['bad', 'A falu összefogott, és ' + ft(c) + ' gyorssegélyt adott. A hírneved megsínylette.']); } else notes.push(['bad', 'Mínuszban vagy. Adj el egy lovat, vagy bocsáss el valakit.']); } else S.debt = 0;
-  S.st.closed++; const dbl = S.day - 1 <= S.dbl ? .5 : 1, inc = S.led.reduce((a, e) => a + (e[0] === 'Vendégek' ? e[1] * dbl : ['Bértartás', 'Tagdíj', 'Büfé', 'Vendégház'].includes(e[0]) ? e[1] : 0), 0); S.ema = S.ema * .82 + inc * .18;
-  const net = S.led.reduce((a, e) => a + (['Építkezés', 'Lóvásár', 'Díszek', 'Képzés', 'Távollét', 'Ajándék', 'Pénzváltás', 'Csomag'].includes(e[0]) ? 0 : e[1]), 0); S.hist.push(Math.round(net)); if (S.hist.length > 24) S.hist.shift();
-  S.sum = { day: S.day - 1, led: S.led.map(e => [...e]), notes, g: S.guests.map(g => ({ n: g.n, k: g.k, st: g.stars, s: g.s })), gains: S.horses.filter(h => S.gains?.[h.id] > .3).map(h => [h.n, +S.gains[h.id].toFixed(1)]) };
+  S.st.closed++; const dbl = S.day - 1 <= S.dbl ? .5 : 1, inc = S.led.reduce((a, e) => a + (e[0] === 'Vendégek' ? e[1] * dbl : ['Bértartás', 'Tagdíj', 'Büfé', 'Vendégház', 'Szövetkezet'].includes(e[0]) ? e[1] : 0), 0); S.ema = S.ema * .82 + inc * .18;
+  const net = S.led.reduce((a, e) => a + (['Építkezés', 'Lóvásár', 'Díszek', 'Képzés', 'Távollét', 'Ajándék', 'Pénzváltás', 'Csomag', 'Földvétel', 'Alapítás', 'Felszerelés', 'Támogatás', 'Rendezvény'].includes(e[0]) ? 0 : e[1]), 0); S.hist.push(Math.round(net)); if (S.hist.length > 24) S.hist.shift();
+  S.sum = { grant, day: S.day - 1, led: S.led.map(e => [...e]), notes, g: S.guests.map(g => ({ n: g.n, k: g.k, st: g.stars, s: g.s })), gains: S.horses.filter(h => S.gains?.[h.id] > .3).map(h => [h.n, +S.gains[h.id].toFixed(1)]) };
   for (const x of notes) S.log.unshift({ d: S.day - 1, x: x[1], k: x[0] }); fix(S); refresh(S); goals(S); emit('eve', S.sum);
 }
 export const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -299,11 +310,12 @@ export function breed(S, m, sire, fee = 0) { if (m.sex !== 'k' || !adult(m) || m
 
 /* ---------- vásárlás, építés ---------- */
 export function build(S, k) { const l = S.b[k], c = D.BUILD[k].cost[l]; if (c == null || S.money < c || S.rep < D.BUILD[k].rep[l]) return false; pay(S, -c, 'Építkezés'); S.b[k]++; note(S, D.BUILD[k].n + ': ' + D.BUILD[k].d[l], 'good'); emit('build', k); goals(S); return true; }
-export function buyHorse(S, h) { if (S.money < h.ask || S.horses.length >= boxes(S)) return false; pay(S, -h.ask, 'Lóvásár'); S.market.splice(S.market.indexOf(h), 1); delete h.ask; S.horses.push(h); note(S, h.n + ' megérkezett a tanyára.', 'good'); emit('horse', h); goals(S); return true; }
+export function buyHorse(S, h) { if (S.money < h.ask || !F.room(S)) return false; pay(S, -h.ask, 'Lóvásár'); S.market.splice(S.market.indexOf(h), 1); delete h.ask; F.settle(S, h); S.horses.push(h); note(S, h.n + ' megérkezett a tanyára.', 'good'); emit('horse', h); goals(S); return true; }
 export const sellPrice = (h, S) => Math.round(value(h) * .82 * (S && h.home ? 1 + rank(S) * .08 : 1) / 1e3) * 1e3;
-export function sellHorse(S, h) { if (!h.own || h.busy || S.horses.length < 2) return false; pay(S, sellPrice(h, S), 'Lóvásár'); S.horses.splice(S.horses.indexOf(h), 1); S.guests.forEach(g => { if (g.h === h.id) g.h = null; }); note(S, h.n + ' új gazdához került.'); return true; }
-export function takeBoarder(S, h) { if (S.horses.length >= boxes(S)) return false; S.board.splice(S.board.indexOf(h), 1); S.horses.push(h); S.st.boarded++; note(S, h.owner + ' nálad tartja a lovát: ' + h.n + '.', 'good'); goals(S); return true; }
-export function dropBoarder(S, h) { S.horses.splice(S.horses.indexOf(h), 1); addRep(S, -6); }
+export function sellHorse(S, h) { if (!h.own || h.busy || S.horses.length < 2) return false; pay(S, sellPrice(h, S), 'Lóvásár'); F.leave(S, h); note(S, h.n + ' új gazdához került.'); return true; }
+export const boardProblem = (S, h) => h.rb ? F.outN(S) < F.outCap(S) ? '' : 'Megtelt a ridegszállás' : F.inBox(S) < F.boxes(S) ? '' : 'Nincs szabad box';
+export function takeBoarder(S, h) { if (boardProblem(S, h)) return false; S.board.splice(S.board.indexOf(h), 1); if (h.rb) h.out = 1; h.bed = 100; S.horses.push(h); S.st.boarded++; note(S, h.owner + ' nálad tartja a lovát: ' + h.n + '.', 'good'); goals(S); return true; }
+export function dropBoarder(S, h) { F.leave(S, h); addRep(S, h.job ? -10 : -6); }
 export function takeRider(S, r) { if (S.riders.length >= riderCap(S)) return false; S.appl.splice(S.appl.indexOf(r), 1); S.riders.push(r); note(S, r.n + ' belépett a klubba.', 'good'); goals(S); return true; }
 export function dropRider(S, r) { S.riders.splice(S.riders.indexOf(r), 1); S.horses.forEach(h => { if (h.plan?.r === r.id) h.plan.r = null; delete h.bond[r.id]; }); }
 export function hire(S, k, d) { const n = S.staff[k] + d; if (n < 0 || n > D.STAFF[k].max || d > 0 && hireProblem(S, k)) return false; S.staff[k] = n; goals(S); return true; }
@@ -316,7 +328,7 @@ export function calcBeauty(S) { const c = {}; S.beauty = Math.round(S.deco.reduc
 
 /* ---------- verseny ---------- */
 export const tierStr = (S, fin = showOn(S, nextShow(S)).fin) => D.TIERS[S.league.tier].str + (S.league.tier === LAST ? S.top * 1.5 : 0) + (fin ? 2.5 : 0);
-export function pairPower(S, h, r, a) { const bond = h.bond[r?.id] || 0, form = (h.en + h.mood + h.hp) / 3; return h.v[a] * .62 + (r ? r.v[a] : 5) * .3 + bond * .12 + (form - 75) * .12 + (r && r.tr === 'bator' && a !== 1 ? 2 : 0) + (r && r.tr === 'preciz' && a === 1 ? 3 : 0) + (h.jegy?.some(k => D.EDU[k].a === a) ? 2.5 : 0) + S.b.smith * .8; }
+export function pairPower(S, h, r, a) { const bond = h.bond[r?.id] || 0, form = (h.en + h.mood + h.hp) / 3; return h.v[a] * .62 + (r ? r.v[a] : 5) * .3 + bond * .12 + (form - 75) * .12 + (r && r.tr === 'bator' && a !== 1 ? 2 : 0) + (r && r.tr === 'preciz' && a === 1 ? 3 : 0) + (h.jegy?.some(k => D.EDU[k].a === a) ? 2.5 : 0) + S.b.smith * .8 + F.showSad(S, a) + (F.padE(h) === a || F.padE(h) === 'all' ? 1 : 0); }
 export function showProblem(S, h) { return !canWork(S, h) ? why(S, h, { k: 'futo', t: 0 }) || 'Most nem indulhat' : h.shown ? 'Ma már versenyzett' : h.busy ? 'Épp dolgozik' : h.en < 40 ? 'Fáradt' : h.v.every(x => x < 12) ? 'Képzetlen' : ''; }
 export function payFee(S) { pay(S, -D.TIERS[S.league.tier].fee, 'Nevezés'); }
 export const baseTime = n => 34 + n * 5.2;
@@ -335,12 +347,12 @@ export function finishShow(S, disc, h, r, res, field) {
   const T = D.TIERS[S.league.tier], tier = S.league.tier, fin = showOn(S, S.day).fin, me = { me: 1, r: r ? r.n : 'Te', h: h.n, ...res }, all = [...field, me].sort(better(disc)), pl = all.indexOf(me) + 1;
   const prize = Math.round([1, .6, .4, .25, .15][pl - 1] * T.prize * (fin ? 1.5 : 1) || 0), pts = Math.round((D.PTS[pl - 1] || 0) * (fin ? 1.5 : 1));
   h.shown = 1; h.en = clamp(h.en - 38); h.clean = clamp(h.clean - 18); h.mood = clamp(h.mood + (pl <= 3 ? 10 : -2)); gain(S, h, disc, 1.6, r);
-  S.st.shows++; if (prize) pay(S, prize, 'Versenydíj'); addRep(S, [16, 11, 8, 5, 4, 3, 2, 1, 1, 0][pl - 1] * (1 + Math.min(6, tier) * .55)); S.league.pts += pts;
+  S.st.shows++; if (prize) pay(S, prize, 'Versenydíj'); addRep(S, [16, 11, 8, 5, 4, 3, 2, 1, 1, 0][pl - 1] * (1 + Math.min(6, tier) * .55) * (F.padE(h) === 'rep' ? 1.15 : 1)); const ap = F.assocPts(S, F.showPts(S, pl, h.home)); S.league.pts += pts;
   if (pl <= 3) { S.st.podium++; if (h.home) S.st.homewin++; h.ros++; if (r) r.ros++; S.ros.unshift({ pl, d: S.day, tier, disc, h: h.n, r: r ? r.n : '' }); }
   if (h.home && pl <= 3) S.br += pl === 1 ? 2 : 1;
   if (pl === 1) { S.st.wins++; addGems(S, 2 + Math.floor(tier / 3)); if (tier >= 5) { S.st.gp++; S.gpw++; } if (tier === LAST) { S.st.world++; S.top++; if (h.home) S.st.worldhome++; } }
   let up = false; if (S.league.pts >= T.need && tier < LAST) { S.league = { tier: tier + 1, pts: 0 }; up = true; note(S, 'Feljutottál: ' + D.TIERS[tier + 1].n + '!', 'good'); }
-  note(S, h.n + ': ' + pl + '. hely, ' + D.DISC[disc].n + '.', pl <= 3 ? 'good' : ''); goals(S); return { all, pl, prize, pts, up, fin };
+  note(S, h.n + ': ' + pl + '. hely, ' + D.DISC[disc].n + '.', pl <= 3 ? 'good' : ''); goals(S); return { all, pl, prize, pts, up, fin, ap };
 }
 // versenymenedzser: délután ötkor elindítja, akit te nem indítottál
 export function autoShow(S) {
