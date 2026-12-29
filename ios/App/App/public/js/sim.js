@@ -59,7 +59,7 @@ function makeBoarder(S) {
 }
 export function newGame(name) {
   const S = { v: 2, name: name || 'GP Lovarda', day: 1, t: D.DAY_START, phase: 'day', money: 450e3, rep: 30, nid: 1, horses: [], riders: [], guests: [], market: [], studs: [], board: [], appl: [],
-    staff: { groom: 0, instr: 0, boss: 0 }, b: { stable: 1, hay: 1, round: 1, paddock: 1, sand: 0, club: 0, jump: 0, trail: 0, tack: 0, foal: 0, vet: 0, truck: 0, hall: 0 }, rev: 5, gem: 10, deco: [], beauty: 0,
+    staff: { groom: 0, instr: 0, boss: 0 }, b: { stable: 1, hay: 1, round: 1, paddock: 1, sand: 0, club: 0, jump: 0, trail: 0, tack: 0, foal: 0, vet: 0, truck: 0, hall: 0 }, rev: 6, gem: 10, deco: [], beauty: 0,
     hay: 24, hayPrice: 2400, price: 1, league: { tier: 0, pts: 0 }, gpw: 0, shows: [], ros: [], goal: 0, st: { care: 0, assigned: 0, lessons: 0, five: 0, shows: 0, boarded: 0, podium: 0, wins: 0, foals: 0, grown: 0, homewin: 0, gp: 0, days: 0 },
     log: [], led: [], hist: [], wx: 'sun', ev: null, seen: [], boost: 0, cats: 0, tut: 0, sum: null };
   S.horses.push(makeHorse(S, { n: 'Öreg Harcos', b: 'osztrak', sex: 'm', age: 20, g: { E: 'En', A: 'AA', C: 'nn', G: 'nn', T: 'nn', R: 'nn' }, p: [78, 70, 60], v: [40, 34, 30], calm: 86, clean: 38, en: 90, x: { sock: 5, blaze: 2 } }));
@@ -77,7 +77,7 @@ export function upgrade(S) {
     let back = 0; S.deco = S.deco.filter(d => { const hit = Object.values(D.SITES).some(([x, z, w, q]) => Math.abs(d.x - x) < w / 2 + D.DECO[d.k].r && Math.abs(d.z - z) < q / 2 + D.DECO[d.k].r); if (hit) back += D.DECO[d.k].c || 0; return !hit; });
     if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Új telket mértek ki, ezért néhány díszed árát visszakaptad: ' + ft(back) + '.', k: '' }); } calcBeauty(S); S.rev = 3; S.news = 1;
   }
-  if ((S.rev || 2) < 4) { S.news = old ? 3 : 2; S.rev = 4; } S.gem ??= 10; S.hayPrice0 ??= S.hayPrice; F.upgrade5(S); return S;
+  if ((S.rev || 2) < 4) { S.news = old ? 3 : 2; S.rev = 4; } S.gem ??= 10; S.hayPrice0 ??= S.hayPrice; F.upgrade5(S); F.upgrade6(S); return S;
 }
 
 /* ---------- segédek ---------- */
@@ -113,7 +113,7 @@ function refresh(S, all) {
   if (!all && S.market.length > 3) S.market.splice(0, irnd(1, 2));
   while (S.market.length < 5) { const cheap = S.market.length < 2; const h = makeHorse(S, { q: cheap ? rnd(-14, 0) : rnd(-6, 5 + t * 3), b: cheap && S.day < 6 ? pick(['hucul', 'hafling', 'conne', 'noniusz']) : undefined, age: cheap ? irnd(9, 16) : undefined }); h.ask = Math.round(value(h) * rnd(.85, 1.2) / 5e3) * 5e3; S.market.push(h); }
   if (all || S.studs.length < 4 || S.day % 4 === 0) { if (S.studs.length >= 4) S.studs.shift(); while (S.studs.length < 4) S.studs.push(makeStud(S)); }
-  const bm = 3 + S.b.barn, bn = S.b.barn ? 1 + (S.b.barn > 1 ? 1 : 0) + (S.b.barn > 2 && R() < .5 ? 1 : 0) : S.day % 2 === 0 ? 1 : 0; if (S.day > 3) for (let i = 0; i < bn && S.board.length < bm; i++) S.board.push(makeBoarder(S)); if (S.board.length > 2 && R() < .3) S.board.shift();
+  const bm = 3 + S.b.barn + S.b.big * 4, bn = (S.b.barn ? 1 + (S.b.barn > 1 ? 1 : 0) + (S.b.barn > 2 && R() < .5 ? 1 : 0) : S.b.big || S.day % 2 === 0 ? 1 : 0) + S.b.big * 2; if (S.day > 3) for (let i = 0; i < bn && S.board.length < bm; i++) S.board.push(makeBoarder(S)); if (S.board.length > 2 && R() < .3) S.board.shift();
   if (S.day > 2 && S.appl.length < 3 && (S.day % 2 === 1)) S.appl.push(makeRider(S, clamp(S.rep / 200 + rnd(-1, 1), 0, 5))); if (S.appl.length > 2 && R() < .3) S.appl.shift();
 }
 export function nextShow(S) { // minden évszak 4., 8. és 12. napján
@@ -132,7 +132,7 @@ function makeGuests(S) {
   const kinds = Object.entries(D.LESSON).filter(([k, l]) => S.b[l.b] >= (l.lv || 1) && S.rep >= l.rep).map(e => e[0]);
   const wk = S.day % 7 >= 5 || S.day % 7 === 0 ? 1.25 : 1, bad = (S.wx === 'rain' || S.wx === 'snow') && !S.b.hall ? .62 : 1;
   const dem = [1.2, 1, .78][[.8, 1, 1.25].indexOf(S.price)] ?? 1;
-  let n = Math.round((3 + S.rep / 85 + S.beauty / 45 + S.b.club * .8 + (S.b.round - 1) + S.b.inn * .5 + S.b.barn * 1.2) * wk * bad * dem + S.boost + rnd(-.4, .6)); S.boost = 0;
+  let n = Math.round((3 + S.rep / 85 + S.beauty / 45 + S.b.club * .8 + (S.b.round - 1) + S.b.inn * .5 + S.b.barn * 1.2 + S.b.big * 2.4) * wk * bad * dem + S.boost + rnd(-.4, .6)); S.boost = 0;
   if (S.day === 1) n = 2; n = Math.min(n, conc(S) * 9);
   const c = conc(S), at = {}, out = [];
   const free = (t, d) => { for (let x = t; x < t + d; x += D.SLOT) if ((at[x] || 0) >= c) return false; return true; };
@@ -309,7 +309,7 @@ export function teach(S, h, d) {
 export function breed(S, m, sire, fee = 0) { if (m.sex !== 'k' || !adult(m) || m.preg || !S.b.foal || m.age > 20) return false; if (S.money < fee) return false; if (fee) pay(S, -fee, 'Fedeztetés'); m.preg = { due: S.day + 8, sire: { n: sire.n, b: sire.b, g: sire.g, p: sire.p, calm: sire.calm, gen: sire.gen || 0, id: sire.id, pid: sire.pid || null }, kin: kin(m, sire) ? 1 : 0 }; m.plan = null; note(S, m.n + ' vemhes, a csikó a(z) ' + (S.day + 8) + '. napon várható.', 'good'); return true; }
 
 /* ---------- vásárlás, építés ---------- */
-export function build(S, k) { const l = S.b[k], c = D.BUILD[k].cost[l]; if (c == null || S.money < c || S.rep < D.BUILD[k].rep[l]) return false; pay(S, -c, 'Építkezés'); S.b[k]++; note(S, D.BUILD[k].n + ': ' + D.BUILD[k].d[l], 'good'); emit('build', k); goals(S); return true; }
+export function build(S, k) { const l = S.b[k], c = D.BUILD[k].cost[l]; if (c == null || S.money < c || S.rep < D.BUILD[k].rep[l]) return false; pay(S, -c, 'Építkezés'); const was = k === 'stable' ? F.wingN(S, 0) : k === 'barn' ? F.wingN(S, 1) : 0; S.b[k]++; F.grown(S, k, was); note(S, D.BUILD[k].n + ': ' + D.BUILD[k].d[l], 'good'); emit('build', k); goals(S); return true; }
 export function buyHorse(S, h) { if (S.money < h.ask || !F.room(S)) return false; pay(S, -h.ask, 'Lóvásár'); S.market.splice(S.market.indexOf(h), 1); delete h.ask; F.settle(S, h); S.horses.push(h); note(S, h.n + ' megérkezett a tanyára.', 'good'); emit('horse', h); goals(S); return true; }
 export const sellPrice = (h, S) => Math.round(value(h) * .82 * (S && h.home ? 1 + rank(S) * .08 : 1) / 1e3) * 1e3;
 export function sellHorse(S, h) { if (!h.own || h.busy || S.horses.length < 2) return false; pay(S, sellPrice(h, S), 'Lóvásár'); F.leave(S, h); note(S, h.n + ' új gazdához került.'); return true; }
