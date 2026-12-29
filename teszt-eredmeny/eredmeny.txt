@@ -1,20 +1,23 @@
 TESZT|OK|Az app elindul|
-TESZT|OK|Mind a hat termék ára megjön|1290,00 Ft / 2990,00 Ft / 1490,00 Ft / 490,00 Ft / 1990,00 Ft / 990,00 Ft
-TESZT|OK|Üres tárcával indul|["n": 0, "v": 0, "g": 0, "a": 0, "s": 0, "mode": app]
-2026-12-29 02:32:36.858941+0000 App[8056:29502] [ProcessSuspension] 0x111124210 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=8592, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.asseTESZT|OK|80 patkó vásárlása|ok ["v": 0, "n": 1, "mode": app, "s": 0, "a": 0, "g": 80]
-TESZT|OK|Ugyanaz még egyszer|ok ["v": 0, "mode": app, "s": 0, "g": 160, "a": 0, "n": 2]
-TESZT|OK|250 és 700 patkó|ok ok ["mode": app, "s": 0, "g": 1110, "n": 4, "a": 0, "v": 0]
-TESZT|OK|Kezdőcsomag|ok ["a": 0, "n": 5, "g": 1230, "mode": app, "v": 0, "s": 1]
-TESZT|OK|Reklámmentesség|ok ["s": 1, "mode": app, "v": 0, "g": 1230, "n": 6, "a": 1]
-TESZT|OK|VIP bérlet 30 napra|ok ["n": 7, "v": 30, "g": 1230, "a": 1, "s": 1, "mode": app]
+TESZT|OK|Mind a hat termék ára megjön|2990 Ft / 490 Ft / 1490 Ft / 1990 Ft / 990 Ft / 1290 Ft
+TESZT|OK|Üres tárcával indul|["n": 0, "v": 0, "mode": app, "g": 0, "s": 0, "a": 0]
+TESZT|OK|80 patkó vásárlása|ok ["v": 0, "mode": app, "g": 80, "s": 0, "n": 1, "a": 0]
+TESZT|OK|Ugyanaz még egyszer|ok ["a": 0, "g": 160, "s": 0, "mode": app, "v": 0, "n": 2]
+TESZT|OK|250 és 700 patkó|ok ok ["n": 4, "g": 1110, "s": 0, "v": 0, "a": 0, "mode": app]
+TESZT|OK|Kezdőcsomag|ok ["n": 5, "g": 1230, "v": 0, "s": 1, "mode": app, "a": 0]
+TESZT|OK|Reklámmentesség|ok ["a": 1, "g": 1230, "mode": app, "s": 1, "v": 0, "n": 6]
+TESZT|OK|VIP bérlet 30 napra|ok ["n": 7, "v": 30, "mode": app, "g": 1230, "a": 1, "s": 1]
 TESZT|OK|Minden tranzakció lezárva|0 nyitott
-TESZT|OK|Megszakított vásárlás nem ad semmit|cancel ["a": 1, "n": 7, "g": 1230, "mode": app, "v": 30, "s": 1]
-TESZT|OK|Hálózati hiba nem ad semmit|err ["s": 1, "mode": app, "v": 30, "g": 1230, "n": 7, "a": 1]
-TESZT|OK|Szülői engedélyre vár|pending ["a": 1, "n": 7, "g": 1230, "mode": app, "v": 30, "s": 1]
-TESZT|HIBA|Jóváhagyás után megjön, egyszer|["v": 30, "mode": app, "g": 1230, "s": 1, "n": 7, "a": 1]
-TESZT|OK|Visszatérítés után megszűnik|["mode": app, "s": 1, "g": 1310, "n": 8, "a": 0, "v": 30]
-TESZT|HIBA|Újra megvehető|err ["v": 30, "n": 8, "mode": app, "s": 1, "a": 0, "g": 1310]
-TESZT|HIBA|Újraindítás után is megvan|["v": 30, "s": 1, "g": 1310, "a": 0, "n": 8, "mode": app]
-TESZT|HIBA|Új telefonon visszajön a jogosultság|["g": 120, "mode": app, "a": 0, "n": 2, "s": 1, "v": 30]
+TESZT|OK|Megszakított vásárlás nem ad semmit|cancel ["s": 1, "n": 7, "mode": app, "a": 1, "v": 30, "g": 1230]
+TESZT|INFO|patko80 üzenete|Bolt: A művelet végrehajtása sikertelen volt. (NSURLErrorDomain hiba -1009.)
+TESZT|OK|Hálózati hiba nem ad semmit|err ["s": 1, "mode": app, "a": 1, "g": 1230, "n": 7, "v": 30]
+TESZT|OK|Szülői engedélyre vár|pending ["s": 1, "v": 30, "a": 1, "n": 7, "mode": app, "g": 1230]
+TESZT|INFO|Jóváhagyás magától|true 1 mp
+TESZT|OK|Jóváhagyás után megjön, egyszer|["mode": app, "v": 30, "g": 1310, "a": 1, "s": 1, "n": 8]
+TESZT|OK|Visszatérítés után megszűnik|["s": 1, "v": 30, "a": 0, "n": 8, "mode": app, "g": 1310]
+TESZT|INFO|reklammentes üzenete|Bolt: A kérelem nem hajtható végre
+TESZT|HIBA|Újra megvehető|err ["mode": app, "n": 8, "g": 1310, "a": 0, "s": 1, "v": 30]
+TESZT|HIBA|Újraindítás után is megvan|["mode": app, "v": 30, "g": 1310, "a": 0, "s": 1, "n": 8]
+TESZT|HIBA|Új telefonon visszajön a jogosultság|["v": 30, "mode": app, "g": 120, "s": 1, "n": 2, "a": 0]
 TESZT|OK|A végén sincs nyitott tranzakció|0
 TESZT|INFO|Teszthirdetés betöltése|["consent": {
