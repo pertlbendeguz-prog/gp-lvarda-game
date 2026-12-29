@@ -1,30 +1,30 @@
 TESZT|OK|Az app elindul|
-TESZT|OK|Mind a hat termék ára megjön|1290 Ft / 1490 Ft / 990 Ft / 1990 Ft / 2990 Ft / 490 Ft
-TESZT|OK|Üres tárcával indul|["n": 0, "s": 0, "g": 0, "mode": app, "v": 0, "a": 0]
-TESZT|OK|80 patkó vásárlása|ok ["mode": app, "a": 0, "n": 1, "g": 80, "v": 0, "s": 0]
-TESZT|OK|Ugyanaz még egyszer|ok ["mode": app, "v": 0, "s": 0, "g": 160, "a": 0, "n": 2]
-TESZT|OK|250 és 700 patkó|ok ok ["a": 0, "n": 4, "g": 1110, "s": 0, "mode": app, "v": 0]
-TESZT|OK|Kezdőcsomag|ok ["mode": app, "a": 0, "s": 1, "g": 1230, "n": 5, "v": 0]
-TESZT|OK|Reklámmentesség|ok ["mode": app, "v": 0, "g": 1230, "a": 1, "s": 1, "n": 6]
-TESZT|OK|VIP bérlet 30 napra|ok ["a": 1, "n": 7, "g": 1230, "s": 1, "mode": app, "v": 30]
+TESZT|OK|Mind a hat termék ára megjön|1290 Ft / 2990 Ft / 990 Ft / 1990 Ft / 490 Ft / 1490 Ft
+TESZT|OK|Üres tárcával indul|["g": 0, "s": 0, "mode": app, "v": 0, "a": 0, "n": 0]
+TESZT|OK|80 patkó vásárlása|ok ["mode": app, "n": 1, "v": 0, "a": 0, "g": 80, "s": 0]
+TESZT|OK|Ugyanaz még egyszer|ok ["mode": app, "v": 0, "g": 160, "n": 2, "s": 0, "a": 0]
+TESZT|OK|250 és 700 patkó|ok ok ["mode": app, "a": 0, "g": 1110, "v": 0, "n": 4, "s": 0]
+TESZT|OK|Kezdőcsomag|ok ["a": 0, "v": 0, "s": 1, "g": 1230, "mode": app, "n": 5]
+TESZT|OK|Reklámmentesség|ok ["a": 1, "n": 6, "g": 1230, "mode": app, "s": 1, "v": 0]
+TESZT|OK|VIP bérlet 30 napra|ok ["mode": app, "v": 30, "g": 1230, "n": 7, "s": 1, "a": 1]
 TESZT|OK|Minden tranzakció lezárva|0 nyitott
-TESZT|OK|Megszakított vásárlás nem ad semmit|cancel ["a": 1, "v": 30, "mode": app, "g": 1230, "n": 7, "s": 1]
+TESZT|OK|Megszakított vásárlás nem ad semmit|cancel ["a": 1, "n": 7, "mode": app, "g": 1230, "v": 30, "s": 1]
 TESZT|INFO|patko80 üzenete|Bolt: A művelet végrehajtása sikertelen volt. (NSURLErrorDomain hiba -1009.)
-TESZT|OK|Hálózati hiba nem ad semmit|err ["a": 1, "mode": app, "v": 30, "g": 1230, "n": 7, "s": 1]
-TESZT|OK|Szülői engedélyre vár|pending ["mode": app, "a": 1, "s": 1, "g": 1230, "n": 7, "v": 30]
+TESZT|OK|Hálózati hiba nem ad semmit|err ["a": 1, "v": 30, "s": 1, "g": 1230, "mode": app, "n": 7]
+TESZT|OK|Szülői engedélyre vár|pending ["mode": app, "v": 30, "g": 1230, "n": 7, "s": 1, "a": 1]
 TESZT|INFO|Jóváhagyás magától|true 0 mp
-TESZT|OK|Jóváhagyás után megjön, egyszer|["a": 1, "mode": app, "v": 30, "g": 1310, "n": 8, "s": 1]
-TESZT|OK|Újraindítás után is megvan|["n": 8, "mode": app, "g": 1310, "s": 1, "a": 1, "v": 30]
-TESZT|OK|Új telefonon visszajön a jogosultság|["n": 3, "g": 120, "s": 1, "v": 30, "mode": app, "a": 1]
-TESZT|OK|Visszatérítés után megszűnik|["a": 0, "mode": app, "n": 3, "s": 1, "g": 120, "v": 30]
+TESZT|OK|Jóváhagyás után megjön, egyszer|["s": 1, "n": 8, "g": 1310, "mode": app, "v": 30, "a": 1]
+TESZT|OK|Újraindítás után is megvan|["a": 1, "n": 8, "v": 30, "s": 1, "g": 1310, "mode": app]
+TESZT|OK|Új telefonon visszajön a jogosultság|["s": 1, "n": 8, "g": 1310, "mode": app, "v": 30, "a": 1]
+TESZT|OK|Visszatérítés után megszűnik|["a": 0, "v": 30, "s": 1, "g": 1310, "mode": app, "n": 8]
 TESZT|INFO|patko80 üzenete|Bolt: A kérelem nem hajtható végre
-TESZT|HIBA|Visszatérítés után a bolt tovább működik|err ["n": 3, "v": 30, "a": 0, "mode": app, "g": 120, "s": 1]
+TESZT|HIBA|Visszatérítés után a bolt tovább működik|err ["v": 30, "mode": app, "n": 8, "s": 1, "a": 0, "g": 1310]
 TESZT|INFO|reklammentes üzenete|Bolt: A kérelem nem hajtható végre
 TESZT|INFO|Újravétel 1. próba|err
 TESZT|INFO|reklammentes üzenete|Bolt: A kérelem nem hajtható végre
 TESZT|INFO|Újravétel 2. próba|err
 TESZT|INFO|reklammentes üzenete|Bolt: A kérelem nem hajtható végre
 TESZT|INFO|Újravétel 3. próba|err
-TESZT|HIBA|Visszatérített termék újra megvehető|err ["g": 120, "a": 0, "v": 30, "s": 1, "n": 3, "mode": app]
+TESZT|HIBA|Visszatérített termék újra megvehető|err ["n": 8, "mode": app, "v": 30, "a": 0, "s": 1, "g": 1310]
 TESZT|OK|A végén sincs nyitott tranzakció|0
-TESZT|INFO|Teszthirdetés betöltése|["consent": {
+TESZT|INFO|Teszthirdetés betöltése|["load": {
