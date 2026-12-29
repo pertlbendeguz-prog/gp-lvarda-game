@@ -44,7 +44,7 @@
 <script type="module">
 import { ic } from './js/icons.js';
 const q = s => document.querySelector(s);
-q('.dock').innerHTML = [['plan', 'Napi terv', 'plan'], ['horses', 'Lovak', 'horse'], ['people', 'Emberek', 'people'], ['build', 'Építés', 'build'], ['show', 'Verseny', 'cup']].map(([k, n, i]) => `<button data-a="open|${k}" data-k="${k}">${ic(i)}${n}<em hidden></em></button>`).join('');
+q('.dock').innerHTML = [['plan', 'Terv', 'plan'], ['horses', 'Lovak', 'horse'], ['people', 'Emberek', 'people'], ['farm', 'Gazdaság', 'farm'], ['build', 'Építés', 'build'], ['show', 'Verseny', 'cup']].map(([k, n, i]) => `<button data-a="open|${k}" data-k="${k}">${ic(i)}${n}<em hidden></em></button>`).join('');
 q('.speed').innerHTML = [['0', 'pause', 'Szünet'], ['1', 'play', 'Normál tempó'], ['3', 'fast', 'Gyors tempó'], ['skip', 'skip', 'Ugrás estére']].map(([s, i, n]) => `<button data-a="spd|${s}" data-s="${s}" aria-label="${n}">${ic(i)}</button>`).join('');
 q('#mapb').innerHTML = ic('map'); q('#setb').innerHTML = ic('gear'); q('#dayb span').innerHTML = ic('list');
 import('./js/main.js').catch(e => { console.error(e); q('#load').innerHTML = 'Lovarda Tycoon<p>A játék nem tudott betöltődni. Frissítsd az oldalt.</p>'; });
