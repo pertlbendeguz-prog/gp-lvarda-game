@@ -29,7 +29,7 @@ Az App Store-hoz szükséges lépések (termékek, AdMob, adatlap): `APP_STORE.m
 
 ## Amit tudni érdemes
 
-- Az Xcode-projekt és a két GitHub-folyamat itt nem futott le, mert nem volt hozzájuk Mac és repó. A játék maga böngészőben tesztelt.
+- Az iPhone-app a GitHub Macjén lefordul. A vásárlást és a reklámot valódi iPhone-on, App Store-tesztfiókkal még ki kell próbálni, lásd `APP_STORE.md`.
 - Fejlesztéshez: a játék a `www` mappában van, build lépés nélkül. A számok hangolása: `www/js/data.js`. Szabályok: `sim.js`, 3D modellek: `art.js`, tanya: `world.js`, versenyek: `show.js`, felület: `ui.js`, bolt és reklám: `monetization.js`.
 - Az `ios/App/App/public` a `www` másolata. Módosítás után `npm run sync`, ellenőrzés: `npm run check`.
 - Helyi próba: `npx serve www`.
