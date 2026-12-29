@@ -59,12 +59,13 @@ export const BUILD = {
   smith:  { n: 'Kovácsműhely', cost: [520e3, 3e6, 12e6], rep: [170, 440, 720], d: ['Patkolás helyben', 'Sportpatkók', 'Méretre kovácsolt patkók'], up: 'A lovak kevésbé fáradnak, és jobb formában versenyeznek.' },
   academy:{ n: 'Lovasakadémia', cost: [1.8e6, 7e6, 22e6], rep: [280, 560, 800], d: ['Tanterem és szimulátor', 'Edzői program', 'Nemzeti képzőközpont'], up: 'Gyorsabban fejlődnek a lovasaid, és alaposabb a csikónevelés.' },
   barn:   { n: 'Nagyistálló', cost: [7e6, 24e6, 60e6, 140e6], rep: [380, 560, 740, 880], d: ['+12 box', '+28 box', '+48 box', '+72 box'], up: 'Második istálló a tanya mögött. A régivel együtt száz ló fér el nálad, és több bértartó gazda jelentkezik.' },
+  big:    { n: '52 boxos istálló', cost: [32e6], rep: [500], d: ['52 box egy udvar körül'], up: 'Négyzetes udvaros ménesistálló a tanya hátsó sarkában. Két szárnyában 26-26 box, közöttük kupolacsarnok. Egyszerre készül el az egész, és jóval több bértartó gazda jelentkezik.' },
   rideg:  { n: 'Ridegszállás', cost: [220e3, 900e3, 3.2e6, 9e6, 22e6], rep: [0, 120, 320, 560, 760], d: ['4 ló, nyitott beálló', '8 ló, zárt beálló', '14 ló, fagymentes itató', '24 ló, etetőház', '40 ló, ménesszállás'], up: 'Ridegtartás: a lovak egész évben kint élnek. Nem kell nekik box, és tavasztól őszig alig esznek szénát.' },
   inn:    { n: 'Vendégház', cost: [900e3, 4e6, 14e6, 36e6], rep: [220, 480, 700, 860], d: ['4 szoba', 'Reggeliző terasz', 'Medencés vendégház', 'Lovas wellness'], up: 'Napi szállásbevétel, és a tanya akkor is többet keres, amikor nem játszol.' },
 };
 // eddig a szintig változik az épület alakja, fölötte zászlókkal és díszekkel gazdagodik
-export const ARTMAX = { stable: 5, hay: 4, round: 2, paddock: 4, sand: 3, club: 3, jump: 3, trail: 2, tack: 2, foal: 2, vet: 2, truck: 3, hall: 2, smith: 3, academy: 3, inn: 4, barn: 4, rideg: 5 };
-export const BOXES = [3, 6, 10, 14, 20, 24, 28], BARN = [0, 12, 28, 48, 72], RIDEG = [0, 4, 8, 14, 24, 40], HAYCAP = [30, 90, 220, 500, 900, 1500];
+export const ARTMAX = { stable: 5, hay: 4, round: 2, paddock: 4, sand: 3, club: 3, jump: 3, trail: 2, tack: 2, foal: 2, vet: 2, truck: 3, hall: 2, smith: 3, academy: 3, inn: 4, barn: 4, big: 1, rideg: 5 };
+export const BOXES = [3, 6, 10, 14, 20, 24, 28], BARN = [0, 12, 28, 48, 72], BIG = 52, RIDEG = [0, 4, 8, 14, 24, 40], HAYCAP = [30, 90, 220, 500, 900, 1500];
 
 export const DECO = {
   virag:  { n: 'Virágágyás', c: 25e3, r: 1.2, b: 2 },
@@ -87,7 +88,7 @@ export const DECO = {
 };
 
 export const STAFF = {
-  groom: { n: 'Lovász', wage: 15000, max: 14, d: 'Naponta 5 lovat ápol, etet és almoz.', up: 'Képzettebben 2-vel több lovat lát el.' },
+  groom: { n: 'Lovász', wage: 15000, max: 20, d: 'Naponta 5 lovat ápol, etet és almoz.', up: 'Képzettebben 2-vel több lovat lát el.' },
   instr: { n: 'Oktató', wage: 24000, max: 6, d: 'Párhuzamos órák: több vendég fér a napba, gyorsabb edzés.', up: 'Képzettebben gyorsabban fejlődnek nála a lovak.' },
   boss:  { n: 'Istállóvezető', wage: 34000, max: 1, d: 'Reggel beosztja a vendégeket, és rendel szénát, ha fogy.', up: 'Képzettebben elégedettebbek a vendégek.', auto: 'Beosztás és szénarendelés' },
   coach: { n: 'Edző', wage: 46000, max: 1, rep: 180, d: 'Minden reggel edzéstervet ad annak a lónak, amelyiknek nincs, és lovast is keres hozzá.', up: 'Képzettebben hatékonyabb minden edzés.', auto: 'Edzéstervek' },
@@ -186,6 +187,7 @@ export const GOALS = [
   [7, 'Szerezz 40 kokárdát', s => s.ros.length, 40, 10e6, ''],
   [7, 'Díszítsd 300 pontra a tanyát', s => s.beauty, 300, 10e6, ''],
   [7, 'Istálló 7. szint', s => s.b.stable, 7, 15e6, ''],
+  [7, 'Építsd fel az 52 boxos istállót', s => s.b.big, 1, 12e6, 'Építés, Épületek. A tanya hátsó sarkában kap helyet.', 2],
   [8, 'Juss ki a világbajnokságra', s => s.league.tier, 8, 20e6, ''],
   [8, 'Edz egy lovat 95-re', s => Math.max(0, ...s.horses.map(h => Math.max(...h.v))), 95, 15e6, 'Ehhez kivételes plafon kell: nemzedékek munkája.'],
   [8, 'Nyerd meg a világbajnokságot', s => s.st.world, 1, 60e6, 'Innentől a mezőny minden győzelmed után erősebb.'],
@@ -197,6 +199,7 @@ export const GOALS = [
   [9, 'Legyen mind a hat kaszáló a tiéd', s => s.land.filter(Boolean).length, 6, 60e6, '', 1],
   [9, 'Legyen mesternyerged minden szakágban', s => Object.keys(SADDLE).filter(k => s.sad[k] && s.sadq[k] > 1).length, 5, 80e6, 'Gazdaság, Felszerelés.', 1],
   [9, 'Legyen 100 ló a tanyán', s => s.horses.length, 100, 200e6, 'Ekkora ménese keveseknek volt a világon.', 1],
+  [9, 'Legyen 150 ló a tanyán', s => s.horses.length, 150, 300e6, 'Mind a három istálló és a ridegszállás kell hozzá.', 2],
   [9, 'Legyen 1 milliárd forintod', s => s.money, 1e9, 100e6, '', 1],
 ];
 
@@ -271,6 +274,8 @@ export const SITES = { inn: [62, 36, 17, 12], smith: [-14, -31, 11, 8], academy:
 /* ================= 2.3: ridegtartás, kaszálók, szövetkezet, egyesület, felszerelés ================= */
 // a 2.3-ban érkezett telkek; az egyesület háza a régi területen belül van, a többi a tanya mögött és az országúton túl
 export const SITES5 = { assoc: [-57, 35, 16, 12], barn: [2, -67, 66, 25], rideg: [-55, -68, 42, 42], coop: [-59, 78, 34, 25] };
+// 2.4: az 52 boxos istálló telke
+export const SITES6 = { big: [60, -70, 42, 42] };
 // mennyire bírja a fajta a kinti életet: 3 edzett … −1 kényes
 export const HARD = { hucul: 3, shetl: 3, hafling: 2, conne: 2, mura: 2, noniusz: 1, quarter: 1, shagya: 1, furioso: 1, teliver: -1, kisber: -1 };
 export const HARDN = { '-1': 'Kényes, télen fázik', 0: 'Jó beállóval elvan', 1: 'Jól bírja', 2: 'Edzett fajta', 3: 'Kint van elemében' };

@@ -15,11 +15,24 @@ export function upgrade5(S) {
   for (const [k, b, l] of [['ugro', 'jump', 1], ['dij', 'sand', 2], ['terep', 'trail', 1]]) if (S.b[b] >= l) { S.sad[k] = 1; if (sadN(S) > cap && S.sad.uni > 1) S.sad.uni--; } const q = S.b.tack > 3 ? 2 : S.b.tack > 1 ? 1 : 0; for (const k in S.sadq) S.sadq[k] = q;
   // az egyesület házának telke a régi területre esik: az ott álló díszek ára visszajár
   let back = 0; const [x, z, w, d] = D.SITES5.assoc; S.deco = S.deco.filter(o => { const e = D.DECO[o.k], hit = Math.abs(o.x - x) < w / 2 + e.r && Math.abs(o.z - z) < d / 2 + e.r; if (hit) { if (e.g) S.free[o.k] = (S.free[o.k] || 0) + 1; else back += e.c; } return !hit; }); if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Kimérték az egyesület telkét, ezért néhány díszed árát visszakaptad: ' + M.ft(back) + '.', k: '' }); } M.calcBeauty(S);
-  const g0 = trackAll(S); S.rev = 5; S.news = 5; S.news5 = g0;
+  const g0 = trackAll(S); S.rev = 5; S.rev5 = 1; S.news = 5; S.news5 = g0;
+}
+
+// 2.4: az 52 boxos istálló; az új célok közé csúszik a régi sorszám, a telken és az odavezető úton álló díszek ára visszajár
+export function upgrade6(S) {
+  S.b.big ??= 0; if ((S.rev || 2) >= 6) return; const was = D.GOALS.filter(g => g[6] !== 2), at = was[S.goal]; if (S.rev5) delete S.rev5; else S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1;
+  let back = 0; const [x, z, w, d] = D.SITES6.big; S.deco = S.deco.filter(o => { const e = D.DECO[o.k], hit = Math.abs(o.x - x) < w / 2 + e.r && Math.abs(o.z - z) < d / 2 + e.r || o.x > 6 && o.x < 64 && o.z > -54 && o.z < -44; if (hit) { if (e.g) S.free[o.k] = (S.free[o.k] || 0) + 1; else back += e.c; } return !hit; }); if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Kimérték az 52 boxos istálló telkét, ezért néhány díszed árát visszakaptad: ' + M.ft(back) + '.', k: '' }); M.calcBeauty(S); }
+  S.rev = 6; if (S.news !== 5) S.news = 6;
 }
 
 /* ---------- box és ridegszállás ---------- */
-export const boxes = S => D.BOXES[S.b.stable - 1] + D.BARN[S.b.barn || 0];
+export const boxes = S => D.BOXES[S.b.stable - 1] + D.BARN[S.b.barn || 0] + (S.b.big ? D.BIG : 0);
+// az istállók szárnyai: 0 istálló, 1 nagyistálló, 2 az 52 boxos; a boxszámok ebben a sorrendben futnak
+export const wingN = (S, w) => w === 2 ? S.b.big ? D.BIG : 0 : w ? D.BARN[S.b.barn || 0] : D.BOXES[S.b.stable - 1];
+export const wingAt = (S, w) => w === 2 ? wingN(S, 0) + wingN(S, 1) : w ? wingN(S, 0) : 0;
+export const wingOf = (S, b) => b < wingAt(S, 1) ? 0 : b < wingAt(S, 2) ? 1 : 2;
+// bővítéskor a mögötte számozott boxok lakói a saját épületükben maradnak
+export function grown(S, k, was) { const w = { stable: 0, barn: 1 }[k]; if (w == null) return; const from = wingAt(S, w) + was, by = wingN(S, w) - was; if (by > 0) for (const h of S.horses) if (h.box != null && h.box >= from) h.box += by; }
 export const outCap = S => D.RIDEG[S.b.rideg || 0];
 export const inBox = S => S.horses.reduce((a, h) => a + (h.out ? 0 : 1), 0);
 export const outN = S => S.horses.length - inBox(S);
@@ -161,7 +174,7 @@ function jobNight(S, notes) {
 
 /* ---------- a nap vége; a sim.js endDay hívja, még a nap váltása előtt ---------- */
 export function nightBefore(S, notes) { const s = M.seasonOf(S), last = M.dayOf(S) === D.SEASON_DAYS; fieldNight(S, s, notes); coopNight(S); hostNight(S, notes); if (S.rents) { const l = S.led.find(e => e[0] === 'Nyeregbérlés'); if (S.st.closed < 40 || S.rents > 5) notes.push(['', 'Ma ' + S.rents + ' alkalommal nem volt elég saját nyereg, a bérlés ' + M.ft(-(l?.[1] || 0)) + ' volt.']); S.rents = 0; } S.lease = S.lease.filter(l => l.till > S.day); return last ? seasonEnd(S, notes) : null; }
-export function nightAfter(S, notes) { jobNight(S, notes); if (S.day > 5 && S.jobs.length < 2 + (S.b.barn ? 1 : 0) && R() < .4) { const j = makeJob(S); if (j) S.jobs.push(j); } if (S.jobs.length > 1 && R() < .12) S.jobs.shift(); }
+export function nightAfter(S, notes) { jobNight(S, notes); if (S.day > 5 && S.jobs.length < 2 + (S.b.barn || S.b.big ? 1 : 0) && R() < .4) { const j = makeJob(S); if (j) S.jobs.push(j); } if (S.jobs.length > 1 && R() < .12) S.jobs.shift(); }
 
 /* ---------- mesterségek ---------- */
 export const trackAt = (S, k) => { const T = D.TRACKS[k], i = S.tr[k] || 0, s = T.s[i]; return { i, n: T.s.length, s, cur: s ? Math.min(s[2], Math.floor(s[1](S) || 0)) : 0 }; };
