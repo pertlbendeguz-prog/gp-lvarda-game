@@ -62,9 +62,15 @@ export const BUILD = {
   big:    { n: '52 boxos istálló', cost: [32e6], rep: [500], d: ['52 box egy udvar körül'], up: 'Négyzetes udvaros ménesistálló a tanya hátsó sarkában. Két szárnyában 26-26 box, közöttük kupolacsarnok. Egyszerre készül el az egész, és jóval több bértartó gazda jelentkezik.' },
   rideg:  { n: 'Ridegszállás', cost: [220e3, 900e3, 3.2e6, 9e6, 22e6], rep: [0, 120, 320, 560, 760], d: ['4 ló, nyitott beálló', '8 ló, zárt beálló', '14 ló, fagymentes itató', '24 ló, etetőház', '40 ló, ménesszállás'], up: 'Ridegtartás: a lovak egész évben kint élnek. Nem kell nekik box, és tavasztól őszig alig esznek szénát.' },
   inn:    { n: 'Vendégház', cost: [900e3, 4e6, 14e6, 36e6], rep: [220, 480, 700, 860], d: ['4 szoba', 'Reggeliző terasz', 'Medencés vendégház', 'Lovas wellness'], up: 'Napi szállásbevétel, és a tanya akkor is többet keres, amikor nem játszol.' },
+  tackh:  { n: 'Nagy nyergesház', cost: [2.4e6, 9e6, 28e6, 70e6], rep: [260, 460, 660, 840], d: ['+24 nyereg, hámkamra', '+56 nyereg, kölcsönző', '+96 nyereg, mesterműhely', '+150 nyereg, nyeregmúzeum'], up: 'Külön épület a nyergeknek és a hámoknak. Ha minden dolgozó lovadnak jut saját nyereg, elégedettebbek a vendégek, és jobb az edzés. A fölös nyergeket a 2. szinttől más lovardák bérlik.' },
+  hotel:  { n: 'Lovas szálló', cost: [12e6, 38e6, 110e6, 260e6], rep: [380, 560, 740, 880], d: ['Panzió, 8 szoba', 'Lovas szálló, 18 szoba', 'Négycsillagos szálló medencével, 34 szoba', 'Kastélyszálló, 60 szoba'], up: 'Éjszakánként szobabevétel. A vendégek reggelente lovas kocsira ülnének: elviheted őket te magad, vagy kocsist fogadsz. Az első kocsi a szállóval jár.' },
+  fogat:  { n: 'Hajtópálya', cost: [40e6, 110e6, 260e6], rep: [540, 740, 880], d: ['Füves pálya bójakapukkal', 'Maratonakadályok, vízzel és híddal', 'Fogathajtó stadion, négyesfogat'], up: 'Fogatlovakat képezhetsz, és minden évszak 3., 7. és 11. napján akadályhajtó versenyt rendezel. Drága a fenntartása is.' },
+  galopp: { n: 'Galopp-pálya', cost: [60e6, 170e6, 400e6], rep: [600, 800, 920], d: ['Homokkör, lelátó, startgép', 'Gyeppálya, fedett tribün', 'Nemzetközi pálya, villanyfénnyel'], up: 'Reggelente vágtaedzés, és minden évszak 2., 6. és 10. napján galoppfutam a saját pályádon, nézőkkel és nagy díjakkal. A tanya legdrágább építkezése, a fenntartása is sokba kerül.' },
 };
+// a nagy telepek napi fenntartása szintenként; a többi épületé szint × szint × 900 Ft
+export const UPK = { galopp: [0, 60e3, 160e3, 380e3], fogat: [0, 40e3, 110e3, 250e3], hotel: [0, 18e3, 60e3, 160e3, 380e3] };
 // eddig a szintig változik az épület alakja, fölötte zászlókkal és díszekkel gazdagodik
-export const ARTMAX = { stable: 5, hay: 4, round: 2, paddock: 4, sand: 3, club: 3, jump: 3, trail: 2, tack: 2, foal: 2, vet: 2, truck: 4, hall: 2, smith: 3, academy: 3, inn: 4, barn: 4, big: 1, rideg: 5 };
+export const ARTMAX = { stable: 5, hay: 4, round: 2, paddock: 4, sand: 3, club: 3, jump: 3, trail: 2, tack: 2, foal: 2, vet: 2, truck: 4, hall: 2, smith: 3, academy: 3, inn: 4, barn: 4, big: 1, rideg: 5, tackh: 4, hotel: 4, fogat: 3, galopp: 3 };
 export const BOXES = [3, 6, 10, 14, 20, 24, 28], BARN = [0, 12, 28, 48, 72], BIG = 52, RIDEG = [0, 4, 8, 14, 24, 40], HAYCAP = [30, 90, 220, 500, 900, 1500];
 
 export const DECO = {
@@ -94,6 +100,7 @@ export const STAFF = {
   coach: { n: 'Edző', wage: 46000, max: 1, rep: 180, d: 'Minden reggel edzéstervet ad annak a lónak, amelyiknek nincs, és lovast is keres hozzá.', up: 'Képzettebben hatékonyabb minden edzés.', auto: 'Edzéstervek' },
   med:   { n: 'Ügyeletes állatorvos', wage: 38000, max: 1, rep: 240, need: 'vet', d: 'Azonnal kezeli a beteg lovaidat, féláron, és a bérlovak gazdáit is ő értesíti.', up: 'Képzettebben a betegség is ritkább.', auto: 'Kezelés' },
   mgr:   { n: 'Versenymenedzser', wage: 60000, max: 1, rep: 340, need: 'truck', d: 'Ha versenynapon délután ötig nem neveztél, elindítja a legjobb párosaidat.', up: 'Képzettebben jobban készíti fel őket.', auto: 'Nevezés' },
+  kocsis:{ n: 'Kocsis', wage: 32000, max: 4, rep: 300, need: 'hotel', d: 'Délután két vendégcsapatot visz el kocsikázni, ha addig te nem vitted el őket.', up: 'Képzettebben elégedettebbek nála az utasok.', auto: 'Kocsikázás' },
 };
 export const TRAIN = [0, 1.2e6, 6e6]; // a személyzet 2. és 3. képzési szintjének ára
 
@@ -112,6 +119,8 @@ export const DISC = [
   { k: 'ugras', n: 'Díjugratás', a: 0, d: 'Hibátlanul, időre. Az elugrás pillanata dönt.' },
   { k: 'dij', n: 'Díjlovaglás', a: 1, d: 'Ritmus és pontos segítségek, két hüvelykujjal.' },
   { k: 'terep', n: 'Terepverseny', a: 2, d: 'Hosszú pálya, tömör akadályok. Oszd be az erejét.' },
+  { k: 'galopp', n: 'Galoppfutam', d: 'Az nyer, aki a célegyenesre is hagy erőt.' },
+  { k: 'fogat', n: 'Akadályhajtás', d: 'Bóják között, időre.' },
 ];
 export const PTS = [10, 7, 5, 3, 2, 1];
 export const RIVALS = [
@@ -167,6 +176,7 @@ export const GOALS = [
   [4, 'Építs fedeles lovardát', s => s.b.hall, 1, 800e3, ''],
   [4, 'Alapíts szövetkezetet', s => s.coop ? 1 : 0, 1, 900e3, 'Gazdaság, Szövetkezet. Saját gépekkel ingyen kaszálsz.', 1],
   [4, 'Építs nagyistállót', s => s.b.barn, 1, 1.5e6, 'Újabb 12 box a tanya mögött.', 1],
+  [4, 'Építs nagy nyergesházat', s => s.b.tackh, 1, 1e6, 'Építés, Épületek. Sokkal több nyereg fér el benne.', 3],
   [4, 'Állj dobogóra saját tenyésztésű lóval', s => s.st.homewin, 1, 1.2e6, ''],
   [4, 'Érj el 4 csillagnyi hírnevet', s => s.rep, 800, 1e6, ''],
   [4, 'Szerezz 12 kokárdát', s => s.ros.length, 12, 800e3, ''],
@@ -178,6 +188,8 @@ export const GOALS = [
   [6, 'Építs vendégházat', s => s.b.inn, 1, 3e6, 'Akkor is hoz pénzt, amikor nem játszol.'],
   [6, 'Legyen 30 ló a tanyán', s => s.horses.length, 30, 5e6, 'Bérlovak, megbízások és ménes: minden ló számít.', 1],
   [6, 'Teljesíts 15 napi küldetést', s => s.st.quests, 15, 4e6, 'Minden nap három új vár.'],
+  [6, 'Nyisd meg a lovas szállót', s => s.b.hotel, 1, 3e6, 'Építés, Épületek. Az országút mellé kerül, a kaputól jobbra.', 3],
+  [6, 'Vidd el kocsikázni a szálló vendégeit', s => s.st.drives, 1, 2e6, 'Gazdaság, Lovas szálló: válassz csapatot, és fogj be két lovat.', 3],
   [6, 'Juss be az Európa-kupába', s => s.league.tier, 6, 6e6, ''],
   [6, 'Legyen 10 lovas tagod', s => s.riders.length, 10, 5e6, 'Nagyobb klubház kell hozzá.'],
   [7, 'Nevelj harmadik generációs lovat', s => Math.max(0, ...s.horses.map(h => h.gen || 0)), 3, 8e6, 'A saját csikóid csikójának a csikója.'],
@@ -188,6 +200,10 @@ export const GOALS = [
   [7, 'Díszítsd 300 pontra a tanyát', s => s.beauty, 300, 10e6, ''],
   [7, 'Istálló 7. szint', s => s.b.stable, 7, 15e6, ''],
   [7, 'Építsd fel az 52 boxos istállót', s => s.b.big, 1, 12e6, 'Építés, Épületek. A tanya hátsó sarkában kap helyet.', 2],
+  [7, 'Építs hajtópályát', s => s.b.fogat, 1, 6e6, 'Építés, Épületek. A körút mögött, a bal hátsó sarokban.', 3],
+  [7, 'Építs galopp-pályát', s => s.b.galopp, 1, 9e6, 'A legnagyobb beruházás a tanyán. A körút mögött kap helyet.', 3],
+  [7, 'Nyerj meg egy akadályhajtást', s => s.st.hwins, 1, 6e6, 'Gazdaság, Fogatok. Minden évszak 3., 7. és 11. napján.', 3],
+  [7, 'Nyerj meg egy galoppfutamot', s => s.st.gwins, 1, 10e6, 'Gazdaság, Galopp. Telivér és kisbéri való hozzá, sok vágtaedzéssel.', 3],
   [8, 'Juss ki a világbajnokságra', s => s.league.tier, 8, 20e6, ''],
   [8, 'Edz egy lovat 95-re', s => Math.max(0, ...s.horses.map(h => Math.max(...h.v))), 95, 15e6, 'Ehhez kivételes plafon kell: nemzedékek munkája.'],
   [8, 'Nyerd meg a világbajnokságot', s => s.st.world, 1, 60e6, 'Innentől a mezőny minden győzelmed után erősebb.'],
@@ -200,6 +216,10 @@ export const GOALS = [
   [9, 'Legyen mesternyerged minden szakágban', s => Object.keys(SADDLE).filter(k => s.sad[k] && s.sadq[k] > 1).length, 5, 80e6, 'Gazdaság, Felszerelés.', 1],
   [9, 'Legyen 100 ló a tanyán', s => s.horses.length, 100, 200e6, 'Ekkora ménese keveseknek volt a világon.', 1],
   [9, 'Legyen 150 ló a tanyán', s => s.horses.length, 150, 300e6, 'Mind a három istálló és a ridegszállás kell hozzá.', 2],
+  [9, 'Építsd ki teljesen a hajtópályát', s => s.b.fogat, 3, 25e6, '', 3],
+  [9, 'Építsd ki teljesen a lovas szállót', s => s.b.hotel, 4, 30e6, '', 3],
+  [9, 'Építsd ki teljesen a galopp-pályát', s => s.b.galopp, 3, 40e6, '', 3],
+  [9, 'Legyen 60 saját nyerged', s => Object.values(s.sad).reduce((a, b) => a + b, 0), 60, 20e6, 'A nagy nyergesház szintjei adják a helyet.', 3],
   [9, 'Legyen 1 milliárd forintod', s => s.money, 1e9, 100e6, '', 1],
 ];
 
@@ -226,6 +246,9 @@ export const EVENTS = [
   ['Csikós bemutató', 'A pusztáról érkezne egy ötösfogatos csikós, ha szállást adsz a lovainak.', s => s.b.rideg > 0, [['Szívesen látjuk', 'Hírnév nő, a ménes megélénkül', s => { s.addRep(18); s.horses.forEach(h => { if (h.out) h.mood += 15; }); }], ['Nincs hely', '', () => {}]]],
   ['Pályázati ellenőr', 'Az egyesület könyveit nézné meg.', s => !!s.assoc, [['Rendben vannak', 'Ha szép a tanya, elismerő levél jön', s => { if (s.beauty > 30 || s.rep > 500) { s.assoc.pts += 8; s.assoc.tot += 8; s.addRep(8); s.note('Az ellenőr mindent rendben talált. +8 egyesületi pont.', 'good'); } else s.note('Az ellenőr szebb tanyát várt volna.'); }], ['Kérek egy könyvelőt', '80 000 Ft, biztos siker', s => { s.pay(-80e3, 'Könyvelés'); s.assoc.pts += 8; s.assoc.tot += 8; }]]],
   ['Szénát kérne a szomszéd', 'Elázott a szénája, és nincs mit adnia a lovainak.', s => s.hay > 40, [['Adok 20 adagot', 'Hírnév nő', s => { s.hay = Math.max(0, s.hay - 20); s.addRep(14); }], ['Eladok neki 20 adagot', '+60 000 Ft', s => { s.hay = Math.max(0, s.hay - 20); s.pay(60e3, 'Szénaeladás'); }]]],
+  ['Esküvő a szállóban', 'Egy ifjú pár hintón érkezne a saját lakodalmára.', s => s.b.hotel > 0 && (s.carr.hinto || s.carr.disz), [['Befogunk nekik', '+900 000 Ft, a lovak fáradnak', s => { s.pay(900e3, 'Kocsikázás'); s.addRep(12); s.horses.forEach(h => { if (h.own) h.en -= 5; }); }], ['Aznap nem ér rá a kocsis', '', () => {}]]],
+  ['Tévések a galoppon', 'Élőben közvetítenék a következő futamnapot.', s => s.b.galopp > 0, [['Jöhet a stáb', 'Hírnév nő, 600 000 Ft jogdíj', s => { s.pay(600e3, 'Galopp-pálya'); s.addRep(15); }], ['Maradjon családias', 'A lovak nyugodtabbak', s => { s.horses.forEach(h => h.mood += 6); }]]],
+  ['Egy öreg nyerges hagyatéka', 'Harminc év munkája, eladó az egész műhely.', s => s.b.tackh > 0 && s.sadFree > 4, [['Megveszem a nyergeket', '4 univerzális nyereg 200 000 Ft-ért', s => { s.pay(-200e3, 'Felszerelés'); s.sad.uni += 4; }], ['Nincs rá szükség', '', () => {}]]],
   ['Gólyapár a ridegszálláson', 'Fészket raktak a beálló tetején.', s => s.b.rideg > 1 && !s.gol, [['Vigyázunk rájuk', 'A falu odáig van', s => { s.gol = 1; s.addRep(15); }]]],
 ];
 
@@ -254,6 +277,7 @@ export const QUESTS = {
   days:   ['Zárj le {n} napot', s => s.st.closed, [4, 6, 8]],
   alom:   ['Almozz ki {n} boxot magad', s => s.st.muck, [2, 4, 6]],
   kasza:  ['Kaszálj le {n} rétet', s => s.st.mows, [1, 1, 2], s => s.land.some(l => l && !l.st && l.g > 45)],
+  kocsi:  ['Vigyél el {n} csapatot kocsikázni', s => s.st.drives, [1, 2, 3], s => s.b.hotel > 0],
   tart:   ['Végezz el {n} napi teendőt az istállóban', s => s.st.muck + s.st.care + s.st.treats, [6, 10, 16]],
 };
 export const VISITS = [['g', 3], ['hay', 15], ['g', 4], ['m', 1], ['g', 5], ['en', 40], ['g', 12]]; // hét látogatás ajándékai
@@ -276,6 +300,8 @@ export const SITES = { inn: [62, 36, 17, 12], smith: [-14, -31, 11, 8], academy:
 export const SITES5 = { assoc: [-57, 35, 16, 12], barn: [2, -67, 66, 25], rideg: [-55, -68, 42, 42], coop: [-59, 78, 34, 25] };
 // 2.4: az 52 boxos istálló telke
 export const SITES6 = { big: [60, -70, 42, 42] };
+// 2.5: galopp-pálya, hajtópálya, lovas szálló, nagy nyergesház
+export const SITES7 = { galopp: [24, -138, 114, 68], fogat: [-60, -138, 42, 68], hotel: [106, 33, 40, 32], tackh: [69, 10, 20, 15] };
 // mennyire bírja a fajta a kinti életet: 3 edzett … −1 kényes
 export const HARD = { hucul: 3, shetl: 3, hafling: 2, conne: 2, mura: 2, noniusz: 1, quarter: 1, shagya: 1, furioso: 1, teliver: -1, kisber: -1 };
 export const HARDN = { '-1': 'Kényes, télen fázik', 0: 'Jó beállóval elvan', 1: 'Jól bírja', 2: 'Edzett fajta', 3: 'Kint van elemében' };
@@ -337,7 +363,57 @@ export const SADDLE = {
   terep: { n: 'Terepnyereg', c: 210e3, r: 10e3, a: 2, k: ['terep'], d: 'Könnyű, széles talpú, hosszú túrákra.' },
 };
 export const SADQ = ['Klasszikus', 'Kézműves', 'Mester'], SADQC = [0, 5, 22]; // a minőség javításának ára az új nyereg árának többszörösében
-export const TACKCAP = [4, 8, 14, 22, 32];
+export const TACKCAP = [4, 8, 14, 22, 32], TACKH = [0, 24, 56, 96, 150], LENDN = [0, 0, 12, 30, 60]; // TACKH: a nagy nyergesház többlete; LENDN: ennyi nyerget bérelnek naponta más lovardák
+
+/* ================= 2.5: galopp, fogathajtás, szálló ================= */
+// Futamnapok szintenként: teljes díj a győztesnek, nevezés, a mezőny ereje és létszáma, indulások, napi pályabérlet, jegybevétel telt házzal
+export const GAL = [
+  { n: 'Vidéki futamnap', purse: 1.8e6, fee: 120e3, str: 53, field: 6, ent: 1, rent: 70e3, gate: 1.1e6 },
+  { n: 'Országos galoppnap', purse: 5e6, fee: 380e3, str: 71, field: 7, ent: 2, rent: 200e3, gate: 3e6 },
+  { n: 'Nemzetközi galoppnap', purse: 13e6, fee: 1.1e6, str: 86, field: 8, ent: 3, rent: 480e3, gate: 7.5e6 },
+];
+export const GDIST = [{ n: 'Sprint', m: 800, k: -1 }, { n: 'Középtáv', m: 1100, k: 0 }, { n: 'Hosszú táv', m: 1500, k: 1 }]; // k: +1 az állóképességnek, −1 a ruganyosságnak kedvez
+export const GTRAIN = [0, 4, 8, 14], HTRAIN = [0, 4, 8, 12]; // hány ló edzhet egy reggel
+// Akadályhajtó versenyek szintenként
+export const HAJT = [
+  { n: 'Tavaszköszöntő akadályhajtás', purse: 1.2e6, fee: 80e3, str: 44, gates: 8, ent: 1, gate: .6e6 },
+  { n: 'Országos fogathajtó kupa', purse: 3.4e6, fee: 260e3, str: 62, gates: 10, ent: 1, gate: 1.7e6 },
+  { n: 'Nemzetközi fogatverseny', purse: 9e6, fee: 800e3, str: 80, gates: 12, ent: 2, gate: 4.2e6 },
+];
+// fajták hajlama: vágta, illetve hám
+export const GALW = { teliver: 26, kisber: 20, quarter: 16, gidran: 14, shagya: 14, furioso: 8, sport: 7, osztrak: 5, conne: 2 };
+export const FOGW = { lipicai: 17, noniusz: 15, friz: 14, mura: 13, hafling: 11, furioso: 9, hucul: 8, quarter: 5, sport: 4, osztrak: 4, gidran: 3, conne: 4, shagya: 2, teliver: -8 };
+// Szálló: szobák, szobaár éjszakánként, ennyi csapat vár egyszerre kocsikázásra
+export const ROOMS = [0, 8, 18, 34, 60], ROOMP = [0, 14e3, 22e3, 34e3, 52e3], PARTY = [0, 2, 3, 4, 6];
+// Kocsik: ülőhely, árszorzó, kényelem 0–1
+export const CARR = {
+  homok:  { n: 'Homokfutó', c: 0, seats: 4, pay: 1, st: .2, d: 'Könnyű, nyitott kocsi fonott ülésekkel. A szállóval jár.' },
+  vadasz: { n: 'Vadászkocsi', c: 3.2e6, seats: 4, pay: 1.3, st: .45, d: 'Magas ülés, bőrkárpit, jó rugózás.' },
+  hinto:  { n: 'Hintó', c: 11e6, seats: 4, pay: 1.8, st: .75, d: 'Lenyitható tetejű, úri fogat. Esküvőre is kérik.' },
+  omni:   { n: 'Társaskocsi', c: 16e6, seats: 8, pay: 1.2, st: .5, d: 'Nyolc utas fér fel. Nagy csapatokat csak ez visz el.' },
+  szan:   { n: 'Lovas szán', c: 6e6, seats: 4, pay: 2.1, st: .7, w: 1, d: 'Csak télen megy, csengőkkel és bundával.' },
+  disz:   { n: 'Díszhintó', c: 48e6, seats: 4, pay: 3.2, st: 1, d: 'Üvegablakos, aranyozott díszkocsi. Ilyen kevés van az országban.' },
+};
+// Megállók: név, hely [x, z], épület, ha ahhoz kötött
+export const SIGHT = {
+  kapu:    { n: 'Faragott kapu', at: [0, 56] },
+  golya:   { n: 'Gólyás rét', at: [59, 90.4] },
+  patak:   { n: 'Patakparti kaszáló', at: [-16, 90.6] },
+  tolgy:   { n: 'Öregtölgyes', at: [-62, 90.5] },
+  kapolna: { n: 'Kápolna', at: [-106, 24] },
+  falu:    { n: 'Kilátás a falura', at: [-97, -30] },
+  kilato:  { n: 'Kilátó', at: [104, -62] },
+  menes:   { n: 'Ridegménes', at: [-86, -68], b: 'rideg' },
+  udvar:   { n: 'Ménesudvar', at: [60, -47], b: 'big' },
+  futam:   { n: 'Galopp-pálya', at: [24, -98.5], b: 'galopp' },
+  hajto:   { n: 'Hajtópálya', at: [-60, -98.5], b: 'fogat' },
+};
+export const TOUR = {
+  tanya: { n: 'Tanyakör', s: ['udvar', 'kapu', 'golya', 'patak'] },
+  ret:   { n: 'Rétek köre', s: ['golya', 'patak', 'tolgy'] },
+  falu:  { n: 'Falusi kör', s: ['kapolna', 'falu', 'menes', 'hajto'] },
+  erdo:  { n: 'Kilátó köre', s: ['kilato', 'futam', 'hajto', 'udvar'] },
+};
 // Nyeregalátétek: a főszín, b szegély, c minta színe; p minta: 0 sima, 1 csíkos, 2 kockás, 3 rombusz, 4 pöttyös, 5 háromszínű, 6 virágos, 7 bolyhos, 8 steppelt
 export const PADS = {
   pamut:   { n: 'Fehér versenyalátét', c: 14e3, a: 0xf3f0e8, b: 0xcfc8b8, t: 0xe6e1d4, p: 8 },
@@ -365,7 +441,11 @@ export const TRACKS = {
   egyes: { n: 'Egyesületi elnök', i: 'flag', s: [
     ['Alapíts lovas egyesületet', s => s.assoc ? 1 : 0, 1, 120e3, 3], ['Kapj támogatást az évszak végén', s => s.st.grants, 1, 180e3, 3], ['Teljesíts egy pályázatot', s => s.st.tenders, 1, 240e3, 4], ['Rendezz saját rendezvényt', s => s.st.hosts, 1, 300e3, 4], ['Megyei tagegyesület', s => s.assoc?.lv || 0, 2, 450e3, 5], ['Teljesíts 5 pályázatot', s => s.st.tenders, 5, 1.1e6, 6], ['Régiós központ', s => s.assoc?.lv || 0, 3, 1.5e6, 8], ['Rendezz 8 rendezvényt', s => s.st.hosts, 8, 2.4e6, 8], ['Teljesíts 15 pályázatot', s => s.st.tenders, 15, 4.5e6, 12], ['Kapj összesen 200 millió támogatást', s => s.st.grantsum, 200e6, 15e6, 20]] },
   nyerges: { n: 'Nyerges', i: 'saddle', s: [
-    ['Legyen 3 saját nyerged', s => cnt(s.sad), 3, 36e3, 2], ['Vegyél ugrónyerget', s => s.sad.ugro, 1, 60e3, 2], ['Vegyél díjlovas nyerget', s => s.sad.dij, 1, 72e3, 2], ['Adj alátétet 4 lónak', s => s.horses.filter(h => h.pad).length, 4, 90e3, 3], ['Legyen kézműves nyerged', s => Math.max(...Object.keys(SADDLE).map(k => s.sad[k] ? s.sadq[k] : 0)), 1, 300e3, 4], ['Legyen 10 saját nyerged', s => cnt(s.sad), 10, 450e3, 5], ['Gyűjts össze 8 féle alátétet', s => Object.keys(s.pads).filter(k => s.pads[k] > 0).length, 8, 680e3, 6], ['Legyen mesternyerged', s => Math.max(...Object.keys(SADDLE).map(k => s.sad[k] ? s.sadq[k] : 0)), 2, 1.2e6, 8], ['Legyen 24 saját nyerged', s => cnt(s.sad), 24, 2.4e6, 10], ['Gyűjtsd össze mind a 15 alátétet', s => Object.keys(s.pads).filter(k => s.pads[k] > 0).length, 15, 4.5e6, 15]] },
+    ['Legyen 3 saját nyerged', s => cnt(s.sad), 3, 36e3, 2], ['Vegyél ugrónyerget', s => s.sad.ugro, 1, 60e3, 2], ['Vegyél díjlovas nyerget', s => s.sad.dij, 1, 72e3, 2], ['Adj alátétet 4 lónak', s => s.horses.filter(h => h.pad).length, 4, 90e3, 3], ['Legyen kézműves nyerged', s => Math.max(...Object.keys(SADDLE).map(k => s.sad[k] ? s.sadq[k] : 0)), 1, 300e3, 4], ['Legyen 10 saját nyerged', s => cnt(s.sad), 10, 450e3, 5], ['Gyűjts össze 8 féle alátétet', s => Object.keys(s.pads).filter(k => s.pads[k] > 0).length, 8, 680e3, 6], ['Legyen mesternyerged', s => Math.max(...Object.keys(SADDLE).map(k => s.sad[k] ? s.sadq[k] : 0)), 2, 1.2e6, 8], ['Legyen 24 saját nyerged', s => cnt(s.sad), 24, 2.4e6, 10], ['Gyűjtsd össze mind a 15 alátétet', s => Object.keys(s.pads).filter(k => s.pads[k] > 0).length, 15, 4.5e6, 15], ['Legyen 40 saját nyerged', s => cnt(s.sad), 40, 9e6, 14], ['Legyen 100 saját nyerged', s => cnt(s.sad), 100, 30e6, 25]] },
+  kocsis: { n: 'Fogathajtó', i: 'cart', s: [
+    ['Vigyél el egy csapatot kocsikázni', s => s.st.drives, 1, 600e3, 3], ['Hajts 5 kocsikázást magad', s => s.st.owndr, 5, 1.2e6, 4], ['Kapj 5 ötcsillagos kocsikázást', s => s.st.dfive, 5, 1.8e6, 5], ['Vegyél hintót', s => s.carr.hinto || 0, 1, 2.4e6, 6], ['Vigyél el 40 csapatot', s => s.st.drives, 40, 4.5e6, 8], ['Nyerj egy akadályhajtást', s => s.st.hwins, 1, 6e6, 8], ['Lovas szálló 3. szint', s => s.b.hotel, 3, 12e6, 12], ['Nyerj 10 akadályhajtást', s => s.st.hwins, 10, 18e6, 15], ['Legyen meg mind a hat kocsi', s => Object.values(s.carr).filter(Boolean).length, 6, 24e6, 20], ['Vigyél el 200 csapatot', s => s.st.drives, 200, 36e6, 25]] },
+  zsoke: { n: 'Zsoké', i: 'gallop', s: [
+    ['Indulj egy galoppfutamon', s => s.st.gruns, 1, 1.5e6, 4], ['Végezz az első háromban', s => s.st.gpod, 1, 3e6, 5], ['Nyerj egy galoppfutamot', s => s.st.gwins, 1, 6e6, 8], ['Eddz egy lovat 70-es vágtára', s => Math.max(0, ...s.horses.map(h => h.gal || 0)), 70, 6e6, 8], ['Nyerj 5 futamot', s => s.st.gwins, 5, 12e6, 10], ['Galopp-pálya 3. szint', s => s.b.galopp, 3, 24e6, 15], ['Nyerj 20 futamot', s => s.st.gwins, 20, 36e6, 20], ['Eddz egy lovat 95-ös vágtára', s => Math.max(0, ...s.horses.map(h => h.gal || 0)), 95, 48e6, 25]] },
   istallo: { n: 'Istállómester', i: 'build', s: [
     ['Nézz be az istállóba', s => s.st.inside, 1, 18e3, 1], ['Almozz ki 5 boxot magad', s => s.st.muck, 5, 36e3, 2], ['Legyen 10 lovad és bérlovad', s => s.horses.length, 10, 150e3, 3], ['Almozz ki 30 boxot', s => s.st.muck, 30, 300e3, 4], ['Építs nagyistállót', s => s.b.barn, 1, 680e3, 6], ['Legyen 25 ló a tanyán', s => s.horses.length, 25, 1.4e6, 7], ['Legyen 45 ló a tanyán', s => s.horses.length, 45, 3e6, 10], ['Nagyistálló 4. szint', s => s.b.barn, 4, 9e6, 15], ['Legyen 80 ló a tanyán', s => s.horses.length, 80, 18e6, 20]] },
   rideg: { n: 'Csikós', i: 'horse', s: [
