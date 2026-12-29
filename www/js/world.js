@@ -3,6 +3,7 @@ import * as A from './art.js';
 import * as D from './data.js';
 import * as M from './sim.js';
 import './telep.js';
+import './truck.js';
 import { Fields } from './field.js';
 import { makeSky, makeLand, makeSun, bakeEnv, Splat, Grass, Leaves, TM, QL, quality, Weather, WET, SNOW } from './look.js';
 export { makeSky, makeLand, makeSun, bakeEnv, Splat, Grass, TM, QL, quality, Weather, WET, SNOW };
@@ -54,14 +55,15 @@ export class World {
     const S = this.S, s = M.seasonOf(S); if (s !== this.season) { this.season = s; this.buildLand(s); this.wipe(); this.dk = ''; first = true; }
     let paint = first; for (const k in PLOT) { const lv = LV(S, k), key = lv + ''; if (this.bk[k]?.key === key) continue; paint = true; const old = this.bk[k]; if (old) { dispose(old.o); this.built.remove(old.o); } const o = this.makeB(k, lv); o.userData.plot = k; this.built.add(o); this.bk[k] = { key, o, pop: first || !old ? 1 : 0 }; }
     const dk = JSON.stringify(S.deco) + s; if (dk !== this.dk) { this.dk = dk; dispose(this.decos); this.decos.clear(); A.setSeason(s); S.deco.forEach((d, i) => { const o = A.DECO3D[d.k](); o.position.set(d.x, 0, d.z); o.rotation.y = d.r; o.userData.deco = i; this.decos.add(o); }); paint = true; } if (paint) this.paint();
-    if (this.name !== S.name) { this.name = S.name; this.bk.stable && (this.sign(), 0); }
+    if (this.name !== S.name || this.tk !== this.bk.truck.o) { this.name = S.name; this.tk = this.bk.truck.o; this.sign(); }
     this.fields.sync(S, s); M.boxNos(S);
     const ids = new Set(S.horses.map(h => h.id)); for (const [id, a] of this.act) if (!ids.has(id)) { this.drop(a); this.act.delete(id); }
     S.horses.forEach((h, i) => { let a = this.act.get(h.id); const k = Math.floor(h.age * (h.age < 3 ? 3 : 1)) + (S.col || '') + (h.pad || ''); if (a && a.k !== k) { const o = A.makeHorse3D({ ...h, col: M.colHex(S) }); o.position.copy(a.o.position); o.rotation.copy(a.o.rotation); this.drop(a); a.o = o; a.k = k; a.rider = null; this.life.add(o); o.userData.horse = h.id; } if (!a) { a = { h, k, o: A.makeHorse3D({ ...h, col: M.colHex(S) }), place: this.hm(h), path: null, mode: 'idle', ph: Math.random(), wait: 0, tx: null }; a.o.userData.horse = h.id; a.o.position.set(...(h.out ? this.spot(RID, h.id) : [0, 0, -10.6])); a.o.visible = !!h.out; this.life.add(a.o); this.act.set(h.id, a); } a.h = h; a.i = i; });
     { let i = 0; for (const a of this.act.values()) a.r = !a.h.out && !(S.b.foal && (a.h.age < 3 || a.h.preg)) ? i++ : 0; this.rota = Math.max(1, Math.ceil(i / SHOWN)); } // sok lónál csapatokban, váltva mennek ki
     this.syncStaff();
   }
-  sign() { if (this.signs) for (const m of this.signs) this.scene.remove(m); this.signs = []; const m = A.label(this.name, 5.2, .82, '#47214f', '#ffd76a'); m.position.set(0, 4.62, 46.33); const b = m.clone(); b.rotation.y = Math.PI; b.position.z = 45.67; this.signs.push(m, b); this.scene.add(m, b); }
+  sign() { if (this.signs) for (const m of this.signs) { m.removeFromParent(); dispose(m); } this.signs = []; const m = A.label(this.name, 5.2, .82, '#47214f', '#ffd76a'); m.position.set(0, 4.62, 46.33); const b = m.clone(); b.rotation.y = Math.PI; b.position.z = 45.67; this.signs.push(m, b); this.scene.add(m, b);
+    const L = {}, V = []; this.bk.truck?.o.traverse(g => g.userData.names && V.push(g)); for (const g of V) for (const [x, y, z, w, h, ry, c] of g.userData.names) { const q = (L[c] ||= A.label(this.name, 1, h / w, '', c)).clone(); q.scale.setScalar(w); q.position.set(x, y, z); q.rotation.y = ry; g.add(q); this.signs.push(q); } } // a név a lószállítókra is felkerül
   makeB(k, l) {
     const G = new T.Group(), [x, z] = PLOT[k]; A.setSeason(this.season);
     if (k === 'paddock') { for (let i = 0; i < Math.min(3, l); i++) { const o = A.BLD.paddockAt(i, l); o.position.set(PAD[i][0], 0, PAD[i][1]); G.add(o); } return G; }
