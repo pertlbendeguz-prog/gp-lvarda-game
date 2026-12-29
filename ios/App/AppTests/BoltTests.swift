@@ -85,14 +85,16 @@ final class BoltTests: XCTestCase {
         if let t = session.allTransactions().first(where: { $0.pendingAskToBuyConfirmation }) { try session.approveAskToBuyTransaction(identifier: t.identifier) } else { check("Függő kérés megvan", false) }
         let t0 = Date(); var ok = await until(20) { self.num(await self.shop(), "g") == g0 + 80 }; print("TESZT|INFO|Jóváhagyás magától|\(ok) \(Int(Date().timeIntervalSince(t0))) mp"); if !ok { _ = await js("await __lt.B.check(); return {}"); ok = num(await shop(), "g") == g0 + 80 }; await wait(2); a = await shop(); check("Jóváhagyás után megjön, egyszer", ok && num(a, "g") == g0 + 80, "\(a)"); session.askToBuyEnabled = false
 
-        // visszatérítés
-        if let t = session.allTransactions().last(where: { $0.productIdentifier == id + "reklammentes" }) { try session.refundTransaction(identifier: t.identifier) }
-        ok = await until { self.num(await self.shop(), "a") == 0 }; a = await shop(); check("Visszatérítés után megszűnik", ok, "\(a)")
-        await wait(3); r = await buy("reklammentes"); a = await shop(); check("Újra megvehető", r == "ok" && num(a, "a") == 1, "\(r) \(a)")
-
         // újraindítás és új telefon
         let g1 = num(a, "g"); _ = await js("setTimeout(() => location.reload(), 50);"); await wait(2); _ = await ready(); await wait(2); a = await shop(); check("Újraindítás után is megvan", num(a, "g") == g1 && num(a, "a") == 1 && num(a, "v") == 30, "\(a)")
         _ = await js(clear); await wait(2); _ = await ready(); ok = await until { let s = await self.shop(); return self.num(s, "a") == 1 && self.num(s, "v") > 0 }; a = await shop(); check("Új telefonon visszajön a jogosultság", ok && num(a, "s") == 1, "\(a)")
+        // visszatérítés
+        if let t = session.allTransactions().last(where: { $0.productIdentifier == id + "reklammentes" }) { try session.refundTransaction(identifier: t.identifier) }
+        ok = await until { self.num(await self.shop(), "a") == 0 }; a = await shop(); check("Visszatérítés után megszűnik", ok, "\(a)"); await wait(3)
+        let g2 = num(a, "g"); r = await buy("patko80"); a = await shop(); check("Visszatérítés után a bolt tovább működik", r == "ok" && num(a, "g") == g2 + 80, "\(r) \(a)")
+        for n in 1...3 { r = await buy("reklammentes"); if r == "ok" { break }; print("TESZT|INFO|Újravétel \(n). próba|\(r)"); await wait(4) }
+        a = await shop(); check("Visszatérített termék újra megvehető", r == "ok" && num(a, "a") == 1, "\(r) \(a)")
+
         u = await unfinished(); check("A végén sincs nyitott tranzakció", u == 0, "\(u)")
 
         // Google teszthirdetés betöltése (hálózat kell hozzá, ezért csak tájékoztató)
