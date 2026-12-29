@@ -50,6 +50,7 @@ vec3 kit(vec3 c,out float ro){int k=int(vU.w+.5);ro=.86;kHt=0.;vec3 an=abs(vON);
  else if(k==6){float g=texture2D(tN,vec2(vU.x*.5,vU.y*2.4+vU.z)).r,h=texture2D(tN,vec2(q.y*.7,q.x*2.6)).r;c*=(.5+.85*g+.45*h)*vec3(1.06,.97,1.);kHt=(g+h)*.012;ro=.95;}
  else if(k==7){c*=.3+.9*m.g*n.g+.35*m.b;kHt=m.g*.05;ro=.9;}
  else if(k==9){c*=.8+.25*n.g;ro=.38;}
+ else if(k==14){c*=.95+.07*n.g;ro=.2+.08*n.g;}
  else if(k==10){float w=texture2D(tN,q*.5+vec2(uTm*.03,uTm*.021)).g+texture2D(tN,q*.83-vec2(uTm*.027,0.)).g;c=mix(c*.32,c*.6,w*.4);kHt=w*.02;ro=.06;}
  else if(k==11){float g=texture2D(tN,vec2(vU.x*1.3,atan(vU.z,vU.y)*.16)).g,h=texture2D(tN,vec2(vU.x*3.1,atan(vU.z,vU.y)*.1)).r;c*=.82+.2*n.g;c=mix(c,vec3(.07,.06,.055),smoothstep(.66,.74,g*.55+h*.55));kHt=g*.006;}
  else if(k==13){vec2 b=q.yx*vec2(4.1,8.6);b.x+=step(.5,fract(b.y*.5))*.5;vec2 f=abs(fract(b)-.5);float e=smoothstep(.5,.45,f.x)*smoothstep(.5,.42,f.y),id=fract(sin(dot(floor(b),vec2(12.9,78.2)))*437.);c*=mix(.5,.74+.42*id,mix(.85,e,far))*(.8+.34*m.g);c=mix(c,vec3(dot(c,vec3(.36))),.12+.3*n.g*id);kHt=e*.006+m.g*.003;ro=.74+.16*m.g;}
