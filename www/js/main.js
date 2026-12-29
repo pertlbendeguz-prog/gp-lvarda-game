@@ -33,7 +33,7 @@ function begin(S, quiet, at) {
 // egymás után jövő ablakok: újdonságok, távolléti bevétel, aztán ami a mentésben nyitva maradt
 const boxes = []; let off = null, hid = 0, tie = null; const pending = () => { const S = G.S; if (S.phase === 'eve') evening(); else if (S.ev?.on) eventBox(); }, nextBox = () => { const f = boxes.shift(); if (f) { f(); if (!G.modal) nextBox(); } };
 async function reward(done) { let ok; try { ok = await B.reward(testAd); } catch { no('Most nincs elérhető reklám. Próbáld meg később.'); return false; } if (ok) done(); else toast('Jutalom csak végignézett reklámért jár'); return ok; }
-function resume() { if (title || show || !G.S) return; const ms = hid ? Date.now() - hid : 0; hid = 0; const n = M.dailyRoll(G.S); if (!G.modal && !boxes.length) { const o = M.offline(G.S, ms, B.vip()); if (o) { off = o; close(); away(o); } } if (n) hud(); }
+function resume() { B.check(); if (title || show || !G.S) return; const ms = hid ? Date.now() - hid : 0; hid = 0; const n = M.dailyRoll(G.S); if (!G.modal && !boxes.length) { const o = M.offline(G.S, ms, B.vip()); if (o) { off = o; close(); away(o); } } if (n) hud(); }
 
 /* ---------- a szimuláció eseményei ---------- */
 const at = g => LOCAT[world.loc(D.LESSON[g.k].at)] || [0, 0]; let sync = false;
@@ -44,7 +44,7 @@ M.onEvent((k, d) => {
 let skipping = false, lead = new Set();
 const H = id => G.S.horses.find(h => h.id === +id), re = () => { drawSheet(); hk0(); }, hk0 = () => hud(), no = x => { toast(x, 'bad'); sfx('no'); };
 const ACT = {
-  open: (k, a) => { sfx('tap'); open(k, a); if (k === 'horse') world.sel = +a; }, close: () => { close(); }, unm: () => { unmodal(); nextBox(); },
+  open: (k, a) => { sfx('tap'); open(k, a); if (k === 'shop') B.check(); if (k === 'horse') world.sel = +a; }, close: () => { close(); }, unm: () => { unmodal(); nextBox(); },
   cont: () => { const s = SV.load('auto'), p = SV.info('auto'); if (s) begin(s, false, p.at); }, new: () => titleBox('new'), tback: () => titleBox(), conv: () => { const o = SV.old(); if (o) try { begin(M.importV1(o)); toast('A régi lovaid megérkeztek', 'good'); } catch { no('A régi mentés nem olvasható'); } }, title: () => { save(true); close(); demo(); },
   pick: id => open('pick', id), give: (g, h) => { const S = G.S, x = S.guests.find(q => q.id === +g); if (M.assign(S, x, +h ? H(h) : null)) { sfx('ok'); const nx = S.guests.find(q => q.s === 'wait' && !q.h); open('plan'); if (!nx && S.goal === 1) M.goals(S); } M.goals(S); hud(); }, auto: () => { M.autoAssign(G.S); sfx('ok'); re(); }, price: v => { G.S.price = +v; sfx('tap'); re(); },
   care: id => { const h = H(id); if (M.care(G.S, h)) { sfx('brush'); buzz(); const a = world.act.get(h.id); if (a?.o.visible && !G.sheet) pop(a.o.position.x, a.o.position.z, 'Ragyog!', 2.4); M.goals(G.S); re(); } }, treat: id => { if (M.treat(G.S, H(id))) { sfx('ok'); toast(H(id).n + ' boldogan ropogtat'); re(); } }, heal: id => { if (M.heal(G.S, H(id))) { sfx('ok'); re(); } },
