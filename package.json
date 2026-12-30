@@ -1,6 +1,6 @@
 {
   "name": "lovarda",
-  "version": "2.5.2",
+  "version": "2.6.0",
   "description": "",
   "scripts": {
     "sync": "cap sync ios",
