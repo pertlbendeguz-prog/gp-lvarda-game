@@ -10,7 +10,7 @@ const ST7 = ['drives', 'owndr', 'dfive', 'sights', 'gruns', 'gwins', 'gpod', 'hr
 export const onNew = (x, z, r) => { const [a, b, w, d] = D.SITES7.tackh; return Math.abs(x - a) < w / 2 + r && Math.abs(z - b) < d / 2 + r || Math.abs(x - 75.5) < 1.5 + r && z > 16 && z < 48 || Math.abs(x + 32) < 1.7 + r && z < -52 || x > 60 && Math.abs(z + 46.4) < 1.8 + r; };
 export function upgrade7(S) {
   S.carr ??= {}; S.hot ??= { g: [], sat: 60 }; S.gtop ??= 0; S.htop ??= 0; S.lent ??= 0; for (const k of ST7) S.st[k] ??= 0; if (S.b.hotel) S.carr.homok = 1; if ((S.rev || 2) >= 7) return;
-  const was = D.GOALS.filter(g => g[6] !== 3), at = was[S.goal]; if (S.rev5) delete S.rev5; else S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1;
+  const was = D.GOALS.filter(g => !(g[6] > 2)), at = was[S.goal]; if (!S.rev5) S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1; S.rev5 = 1;
   let back = 0; S.deco = S.deco.filter(o => { const e = D.DECO[o.k], hit = onNew(o.x, o.z, e.r); if (hit) { if (e.g) S.free[o.k] = (S.free[o.k] || 0) + 1; else back += e.c; } return !hit; }); if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Kimérték az új telkeket, ezért néhány díszed árát visszakaptad: ' + M.ft(back) + '.', k: '' }); M.calcBeauty(S); }
   S.rev = 7; if (S.news !== 5) S.news = 7;
 }
@@ -30,7 +30,7 @@ const FL = { g: 'gt', h: 'ht' }, CAP = { g: S => D.GTRAIN[S.b.galopp || 0], h: S
 export const trainCap = (S, t) => CAP[t](S), inTrain = (S, t) => S.horses.filter(h => h[FL[t]]);
 export function setTrain(S, h, t) { const f = FL[t]; if (h[f]) { delete h[f]; return true; } if (!fit(h) || inTrain(S, t).length >= trainCap(S, t)) return false; delete h.gt; delete h.ht; h[f] = 1; return true; }
 // hajnali munka: a hatás az elején jár, a kinti idő csak látvány
-function morning(S) { let n = 0; for (const t of ['g', 'h']) { if (!S.b[t === 'g' ? 'galopp' : 'fogat']) continue; for (const h of inTrain(S, t)) { if (!fit(h) || h.busy || h.en < 40 || h.preg && h.preg.due - S.day < 5) continue; const g = t === 'g' ? galGain(S, h, 1.15) : fogGain(S, h, 1.15); (S.gains ||= {})[h.id] = (S.gains[h.id] || 0) + g; h.en = clamp(h.en - 13); h.clean = clamp(h.clean - 7); h.busy = { at: t === 'g' ? 'galopp' : 'fogat', till: 474, out: 1 }; n++; } } if (n) M.emit('morning', n); }
+function morning(S) { let n = 0; for (const t of ['g', 'h']) { if (!S.b[t === 'g' ? 'galopp' : 'fogat']) continue; for (const h of inTrain(S, t)) { if (!fit(h) || h.busy || h.en < 40 || h.preg && h.preg.due - S.day < 5) continue; const g = t === 'g' ? galGain(S, h, 1.15) : fogGain(S, h, 1.15); (S.gains ||= {})[h.id] = (S.gains[h.id] || 0) + g; h.en = clamp(h.en - 13); h.clean = clamp(h.clean - 7); M.moved(S, h, 22); h.busy = { at: t === 'g' ? 'galopp' : 'fogat', till: 474, out: 1 }; n++; } } if (n) M.emit('morning', n); }
 
 /* ---------- versenynaptár: 2. 6. 10. galopp, 3. 7. 11. hajtás; a 4. 8. 12. a lovasversenyeké ---------- */
 export const isGal = (S, d = S.day) => S.b.galopp > 0 && M.dayOf({ day: d }) % 4 === 2;
@@ -53,7 +53,7 @@ const PRZ = [1, .5, .28, .14], REPP = [18, 12, 8, 4, 2, 1, 1, 0, 0];
 // k: 'g' vagy 'h'; pl: helyezés; hs: a résztvevő saját lovak
 function reward(S, k, hs, r, pl, tm) {
   const g = k === 'g', T = g ? galD(S) : hajD(S), l = S.b[g ? 'galopp' : 'fogat'], prize = Math.round((PRZ[pl - 1] || 0) * T.purse * tm / 1e4) * 1e4, w = g ? 'g' : 'h'; if (prize) M.pay(S, prize, 'Versenydíj'); M.addRep(S, (REPP[pl - 1] || 0) * (.8 + l * .4)); S.st[w + 'runs']++;
-  let gain = 0; for (const h of hs) { h.shown = 1; h.en = clamp(h.en - (g ? 42 : 32)); h.clean = clamp(h.clean - 18); h.mood = clamp(h.mood + (pl < 4 ? 10 : -1)); gain += g ? galGain(S, h, 2.2) : fogGain(S, h, 2.2); if (pl < 4) h.ros++; } if (r) { r.idle = 0; r.mood = clamp(r.mood + 5); if (pl < 4) r.ros++; }
+  let gain = 0; for (const h of hs) { h.shown = 1; h.en = clamp(h.en - (g ? 42 : 32)); h.clean = clamp(h.clean - 18); h.mood = clamp(h.mood + (pl < 4 ? 10 : -1)); gain += g ? galGain(S, h, 2.2) : fogGain(S, h, 2.2); M.moved(S, h, 32); if (pl < 4) { h.ros++; M.K.podium(S, h, pl, D.DISC[g ? 3 : 4].n); } } if (r) { r.idle = 0; r.mood = clamp(r.mood + 5); if (pl < 4) r.ros++; }
   if (pl < 4) { S.st[w + 'pod']++; S.ros.unshift({ pl, d: S.day, tier: l, disc: g ? 3 : 4, h: hs.map(h => h.n).join(' és '), r: r ? r.n : '' }); } if (pl === 1) { S.st[w + 'wins']++; S[w + 'top']++; M.addGems(S, 2 + l); } const ap = M.assocPts(S, M.showPts(S, pl, false) * .5);
   M.note(S, hs.map(h => h.n).join(' és ') + ': ' + pl + '. hely, ' + T.n + '.', pl < 4 ? 'good' : ''); if (M.on(S, 'boss') && S.phase === 'day') M.autoAssign(S); M.goals(S); return { pl, prize, ap, gain: gain / hs.length };
 }
@@ -101,7 +101,7 @@ export const partyPay = (S, p, c, st = 5) => Math.round(26e3 * p.sz * (p.k === '
 export function driveStars(S, L, c, q) { return clamp(Math.ceil((q * .7 + teamFit(L) * .09 + D.CARR[c].st * .1 + Math.min(.05, (S.b.tackh || 0) * .0125) + L.reduce((a, h) => a + fogV(h), 0) / L.length / 100 * .07 + (L.every(h => h.clean > 70) ? .03 : L.some(h => h.clean < 40) ? -.05 : 0)) * 5 - .05), 1, 5); }
 export function finishDrive(S, p, L, c, q, self) {
   const st = driveStars(S, L, c, q), m = partyPay(S, p, c, st); M.pay(S, m, 'Kocsikázás'); M.addRep(S, [0, -3, -1, .8, 2, 3.6][st]); S.hot.sat = clamp(S.hot.sat + [0, -8, -4, 1, 5, 8][st]); S.st.drives++; if (self) S.st.owndr++; if (st === 5) S.st.dfive++;
-  for (const h of L) { h.dr = (h.dr || 0) + 1; h.en = clamp(h.en - (20 - fogV(h) * .07)); h.clean = clamp(h.clean - 8); h.mood = clamp(h.mood + 3); fogGain(S, h, self ? 1.3 : .7); } p.s = 'done'; p.st = st; p.m = m; M.goals(S); return { st, m };
+  for (const h of L) { h.dr = (h.dr || 0) + 1; h.en = clamp(h.en - (20 - fogV(h) * .07)); h.clean = clamp(h.clean - 8); h.mood = clamp(h.mood + 3); M.moved(S, h, 22); fogGain(S, h, self ? 1.3 : .7); } p.s = 'done'; p.st = st; p.m = m; M.goals(S); return { st, m };
 }
 function coachman(S) { let n = S.staff.kocsis * 2; const out = []; for (const p of S.hot.g) { if (n < 1) break; if (p.s !== 'wait') continue; const c = carrOf(S, p)[0]; if (!c) continue; const L = bestTeam(S, 2, 1); if (!L) break; const r = finishDrive(S, p, L, c, clamp(.52 + M.skill(S, 'kocsis') * .08 + rnd(-.08, .1), 0, 1), false); n--; out.push([p.n, r.st]); if (!S.cout) S.cout = { h: L.map(h => h.id), c, till: Math.min(1100, S.t + 170), sz: p.sz, look: p.look }; for (const h of L) h.busy ||= { at: 'kocsi', till: Math.min(1100, S.t + 170), out: 1 }; } if (out.length) M.emit('drives', out); return out; }
 

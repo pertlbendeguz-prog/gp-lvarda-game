@@ -56,7 +56,7 @@ export function outNight(S, h, s, fed) {
 export const winterView = (S, h) => { const c = (1 - [0, .2, .4, .6, .75, .88][S.b.rideg]) * (1 - Math.max(0, hard(h)) * .3) * (hard(h) < 0 ? 1.4 : 1) * (h.age > 20 ? 1.3 : 1); return c < .3 ? ['g', 'Télen is jól lesz'] : c < .6 ? ['y', 'A telet megérzi'] : ['r', 'Télre hozd be']; };
 export function muck(S, h) { if (h.out || (h.bed ?? 80) > 92) return false; h.bed = 100; h.mood = clamp(h.mood + 4); S.st.muck++; M.emit('muck', h); return true; }
 // a ló elhagyja a tanyát: az alátétje visszakerül a kamrába
-export function leave(S, h) { const i = S.horses.indexOf(h); if (i < 0) return; S.horses.splice(i, 1); h.pad = null; for (const g of S.guests) if (g.h === h.id && g.s === 'wait') g.h = null; }
+export function leave(S, h) { const i = S.horses.indexOf(h); if (i < 0) return; M.K.left(S, h); S.horses.splice(i, 1); h.pad = null; for (const g of S.guests) if (g.h === h.id && g.s === 'wait') g.h = null; }
 
 /* ---------- bérló betegsége: a gazda dolga és költsége ---------- */
 export function tellOwner(S, h) {
@@ -180,7 +180,7 @@ export function nightAfter(S, notes) { jobNight(S, notes); if (S.day > 5 && S.jo
 export const trackAt = (S, k) => { const T = D.TRACKS[k], i = S.tr[k] || 0, s = T.s[i]; return { i, n: T.s.length, s, cur: s ? Math.min(s[2], Math.floor(s[1](S) || 0)) : 0 }; };
 export function tracks(S) { for (const k in D.TRACKS) { let t; while ((t = trackAt(S, k)).s && t.cur >= t.s[2]) { S.tr[k] = t.i + 1; M.pay(S, t.s[3], 'Célok'); M.addGems(S, t.s[4]); M.note(S, D.TRACKS[k].n + ': ' + t.s[0] + ' – kész.', 'good'); M.emit('track', { k, s: t.s, last: t.i + 1 === t.n }); } } }
 // első betöltéskor a régi eredményekért egy összegben jár a jutalom
-function trackAll(S) { let m = 0, g = 0, n = 0; for (const k in D.TRACKS) { let t; while ((t = trackAt(S, k)).s && t.cur >= t.s[2]) { S.tr[k] = t.i + 1; m += t.s[3]; g += t.s[4]; n++; } } S.money += m; S.gem = (S.gem ?? 10) + g; return { m, g, n }; }
+export function trackAll(S) { let m = 0, g = 0, n = 0; for (const k in D.TRACKS) { let t; while ((t = trackAt(S, k)).s && t.cur >= t.s[2]) { S.tr[k] = t.i + 1; m += t.s[3]; g += t.s[4]; n++; } } S.money += m; S.gem = (S.gem ?? 10) + g; return { m, g, n }; }
 
 /* ---------- mennyi tennivaló vár a Gazdaság lapon ---------- */
 export const farmTodo = S => mowable(S) + S.horses.filter(h => h.owner && h.sick && !h.told).length + (S.assoc && S.assoc.off.length && S.assoc.ten.length < tenMax(S) ? 1 : 0);
