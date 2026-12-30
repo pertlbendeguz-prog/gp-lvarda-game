@@ -1,3 +1,9 @@
 node_modules/
 .DS_Store
 build/
+# aláíró kulcs sosem kerülhet a nyilvános repóba
+*.p12
+*.pfx
+*.jks
+*.keystore
+jelszo.txt

@@ -2,6 +2,7 @@
 // A játék szabályai a sim.js-ben vannak, itt csak a vásárlás, a reklám és a jogosultság.
 import * as M from './sim.js';
 import * as SV from './save.js';
+import { droid } from './android.js';
 
 const ID = 'hu.gplovarda.tycoon.';
 export const CFG = {
@@ -11,6 +12,7 @@ export const CFG = {
   proba: false,
   // A webes változatban nincs reklám, ezért ott a napi ajándékok reklám nélkül járnak.
   webFree: true, vipDays: 30, vipGems: 5, limit: { boost: 3, en: 3 },
+  // A Google Play-változatban most nincs vásárlás és reklám, ezért ott is ez a szabály érvényes (lásd GOOGLE_PLAY.md).
 };
 // k: c = elfogyó, n = végleges, v = 30 napos bérlet (nem újul meg magától)
 export const PRODUCTS = {
@@ -22,9 +24,10 @@ export const PRODUCTS = {
   patko700:      { k: 'c', n: 'Egy láda patkó', d: '700 arany patkó', g: 700, i: 'patko' },
 };
 export const shop = { gems: 0, adfree: 0, vip: 0, starter: 0, tx: [], src: {}, at: 0 };
-const app = !!window.Capacitor?.isNativePlatform?.();
+export const app = !!window.Capacitor?.isNativePlatform?.();
 let test = false; if (!app) try { const q = new URLSearchParams(location.search).get('bolt'); if (q === 'teszt') localStorage.setItem('lovarda2_bolt', '1'); if (q === 'ki') localStorage.removeItem('lovarda2_bolt'); test = localStorage.getItem('lovarda2_bolt') === '1'; } catch {}
-export const mode = app ? (CFG.proba ? 'test' : 'app') : test ? 'test' : 'web'; // web: a bolt csak megmutatja, mi lesz az appban
+export const mode = app && !droid ? (CFG.proba ? 'test' : 'app') : test ? 'test' : 'web'; // web: a bolt csak megmutatja, mi lesz az appban
+export const shopOn = !droid; // az androidos appban a Bolt fül sem látszik
 export const price = {}; export let ready = mode === 'test'; let onChange = () => {}, booted = null;
 const call = (p, m, o = {}) => window.Capacitor.nativePromise(p, m, o), on = (p, e, f) => window.Capacitor.addListener(p, e, f);
 

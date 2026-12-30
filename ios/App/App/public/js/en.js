@@ -2937,5 +2937,9 @@ export default {
 "kapu": "gates",
 ", plafonja {}.": ", limit {}.",
 ", plafonja {}. Hajnalonta edz.": ", limit {}. Trains at dawn.",
-"saját mén": "your stallion"
+"saját mén": "your stallion",
+"Még egyszer, és kilépsz": "Press back again to leave",
+"Még egyszer, ha abbahagyod": "Press back again to stop",
+"Ebben a változatban nincs reklám, ezért ezek csak úgy járnak.": "There are no ads in this version, so these are free.",
+"Kép a galériádban": "Saved to your gallery"
 };

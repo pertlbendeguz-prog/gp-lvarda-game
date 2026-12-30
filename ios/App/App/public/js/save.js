@@ -1,5 +1,6 @@
 // Mentés: böngésző / telefon tárhelye, Claude-fiók (ha elérhető), fájl és kód.
 import * as M from './sim.js';
+import { droid, saveFile } from './android.js';
 const K = 'lovarda2_', SLOTS = ['auto', 's1', 's2', 's3']; const mem = {}; export const st = { local: true, cloud: false, cloudKnown: false, last: 0 };
 const nat = () => window.Capacitor?.isNativePlatform?.() && window.Capacitor.nativePromise;
 try { localStorage.setItem(K + 't', '1'); st.local = localStorage.getItem(K + 't') === '1'; localStorage.removeItem(K + 't'); } catch { st.local = false; }
@@ -27,8 +28,9 @@ export const encode = S => 'LT2:' + btoa(unescape(encodeURIComponent(JSON.string
 export function parse(text) { // új mentés, régi mentés vagy bármelyik kód
   let t = String(text).replace(/^[\s\u200b\ufeff]+|[\s\u200b\ufeff]+$/g, ''), o; const m = t.match(/LT[12]:([A-Za-z0-9+/=\s\u200b]+)/); if (m) t = decodeURIComponent(escape(atob(m[1].replace(/[^A-Za-z0-9+/=]/g, '')))); o = JSON.parse(t); if (o?.json) o = JSON.parse(o.json); if (o?.data?.horses) o = o.data; if (M.valid(o)) return M.upgrade(o); if (o && Array.isArray(o.horses) && o.facility) return M.importV1(o); throw new Error('nem mentés');
 }
+export const FTYPE = '.json,application/json,text/plain' + (droid ? ',application/octet-stream' : ''); // Androidon a letöltött mentés néha típus nélküli fájl
 export async function toFile(S) {
   const name = 'lovarda-' + S.name.replace(/[^\p{L}\d -]/gu, '').trim().replace(/\s+/g, '-') + '-' + S.day + '-nap.json', data = JSON.stringify(S);
   if (window.claude?.use) { const d = await window.claude.use('downloads').catch(() => null); if (d) { try { await d.save({ filename: name, data }); return 'ok'; } catch (e) { return e?.code === 'declined' ? 'no' : 'err'; } } return 'err'; }
-  const f = new File([data], name, { type: 'application/json' }); if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ files: [f], title: name }); return 'ok'; } catch (e) { if (e?.name === 'AbortError') return 'no'; } if (nat()) return 'err'; const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); return 'ok';
+  const f = new File([data], name, { type: 'application/json' }); if (droid) try { return await saveFile(f) ? 'ok' : 'no'; } catch { return 'err'; } if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ files: [f], title: name }); return 'ok'; } catch (e) { if (e?.name === 'AbortError') return 'no'; } if (nat()) return 'err'; const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); return 'ok';
 }

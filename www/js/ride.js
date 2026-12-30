@@ -4,6 +4,7 @@ import * as M from './sim.js';
 import { landH, solids, edge, dispose } from './world.js';
 import { ic } from './icons.js';
 import { sfx, buzz } from './audio.js';
+import { droid, savePic } from './android.js';
 import { WAY, Way, Trail } from './nyil.js';
 import { shore, WL, POND, BUOY, PIER, FORD, midZ, Splash } from './patak.js';
 const { T, C, seed } = A, { sin, cos, atan2, hypot, PI, abs, max, min } = Math, clamp = M.clamp, P2 = PI * 2, wrap = d => atan2(sin(d), cos(d));
@@ -79,7 +80,7 @@ export class Ride {
     const sun = w.sun, d = sun.position.clone().sub(sun.target.position); sun.target.position.set(this.x + fx * 7, gy, this.z + fz * 7); sun.position.copy(sun.target.position).add(d); const sc = sun.shadow.camera; if (sc.right !== 27) { sc.left = sc.bottom = -27; sc.right = sc.top = 27; sc.updateProjectionMatrix(); }
   }
   // fénykép a lóról: megosztás vagy letöltés
-  photo() { this.render(); this.w.r.domElement.toBlob(async b => { if (!b) return; const n = 'lovarda-' + this.h.n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-') + '.png', f = new File([b], n, { type: 'image/png' }); sfx('ok'); try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch { return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4e3); this.say('Kép mentve'); }, 'image/png'); this.pat = 1; }
+  photo() { this.render(); this.w.r.domElement.toBlob(async b => { if (!b) return; const n = 'lovarda-' + this.h.n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-') + '.png', f = new File([b], n, { type: 'image/png' }); sfx('ok'); try { if (droid) { if (await savePic(f)) this.say('Kép a galériádban'); return; } if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch { return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4e3); this.say('Kép mentve'); }, 'image/png'); this.pat = 1; }
   home() { if (this.state === 'end') return; const st = this.state; this.state = 'end'; this.done(st === 'intro' ? null : { km: this.km, jumps: this.jumps, perf: this.perf, shoes: this.shoes, swim: this.sw, buoy: this.nb }); }
   resize(w, h) { this.w.resize(w, h); }
   render() { this.w.render(); }
