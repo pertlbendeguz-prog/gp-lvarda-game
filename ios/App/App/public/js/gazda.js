@@ -73,7 +73,7 @@ export const cutYield = (S, i, q = 1) => Math.round(D.LAND[i].ha * D.HAHAY * Mat
 export const mowFee = (S, i, self) => S.coop ? 0 : D.LAND[i].ha * (self ? 8e3 : 24e3);
 export const mowProblem = (S, i) => { const l = S.land[i]; return !l ? 'Nem a tiéd' : l.st ? 'Szárad a rend' : l.g < 50 ? 'Még alacsony' : ''; };
 export const mowable = S => S.land.filter((l, i) => l && !mowProblem(S, i)).length;
-export const haySell = S => S.coop ? D.COOP[S.coop.lv - 1].sell : .6;
+export const haySell = S => (S.coop ? D.COOP[S.coop.lv - 1].sell : .6) + M.faluHay(S);
 export const hayTag = q => q > .86 ? 'kiváló' : q > .7 ? 'jó' : q > .5 ? 'közepes' : 'gyenge';
 export const dryNeed = S => S.coop?.lv > 1 ? 1 : D.DRY;
 export function buyLand(S, i) { const l = D.LAND[i]; if (S.land[i] || S.money < l.c || S.rep < l.rep) return false; M.pay(S, -l.c, 'Földvétel'); S.land[i] = { g: [55, 60, 50, 10][M.seasonOf(S)], st: 0, dry: 0, q: 1, y: 0 }; S.st.land++; M.note(S, 'A tiéd lett: ' + l.n + ', ' + l.ha + ' hektár.', 'good'); M.emit('land', i); M.goals(S); return true; }
@@ -127,7 +127,7 @@ export const hostCost = (S, k) => r5(Math.max(140e3, S.ema * D.HOST[k].c), 1e4);
 export const hostProblem = (S, k) => { const h = D.HOST[k], a = S.assoc; return !a ? 'Előbb alapíts egyesületet' : a.host ? 'Már készültök rá' : a.hs === absSeason(S) ? 'Ebben az évszakban már volt' : h.need && !S.b[h.need] ? D.BUILD[h.need].n + ' kell hozzá' : S.money < hostCost(S, k) ? 'Nincs rá elég pénz' : ''; };
 export function host(S, k) { if (hostProblem(S, k)) return false; const c = hostCost(S, k); M.pay(S, -c, 'Rendezvény'); S.assoc.host = { k, d: S.day + 1, c }; S.assoc.hs = absSeason(S); return true; }
 export const hostOdds = (S, wx) => clamp(.42 * Math.min(1, S.beauty / (60 + S.rep * .22)) + .28 * ({ sun: 1, cloud: .8, heat: .7, rain: S.b.hall ? .65 : .1, snow: S.b.hall ? .6 : .15 }[wx] ?? .7) + .18 * Math.min(1, S.b.club / 4) + .12 * Math.min(1, S.riders.length / 10), 0, 1);
-function hostNight(S, notes) { const h = S.assoc?.host; if (!h || h.d > S.day) return; const X = D.HOST[h.k], q = clamp(hostOdds(S, S.wx) + rnd(-.12, .12), 0, 1), m = r5(h.c * (X.lo + (X.hi - X.lo) * q)); M.pay(S, m, 'Rendezvény'); M.addRep(S, X.rep * (.4 + q)); const p = assocPts(S, X.pts * (.5 + q)); S.st.hosts++; S.boost += 2; S.assoc.host = null; notes.push([m >= h.c ? 'good' : 'bad', X.n + ': ' + M.ft(m) + ' bevétel, ' + M.ft(h.c) + ' költség mellett. ' + (q > .75 ? 'Napokig erről beszél a környék.' : q > .45 ? 'Jól érezték magukat a vendégek.' : 'Kevesen jöttek el.') + ' +' + p + ' egyesületi pont.']); }
+function hostNight(S, notes) { const h = S.assoc?.host; if (!h || h.d > S.day) return; const X = D.HOST[h.k], q = clamp(hostOdds(S, S.wx) + rnd(-.12, .12), 0, 1), m = r5(h.c * (X.lo + (X.hi - X.lo) * q) * (1 + (M.faluEv(S) - 1) * .5)); M.pay(S, m, 'Rendezvény'); M.trust(S, 2); M.addRep(S, X.rep * (.4 + q)); const p = assocPts(S, X.pts * (.5 + q)); S.st.hosts++; S.boost += 2; S.assoc.host = null; notes.push([m >= h.c ? 'good' : 'bad', X.n + ': ' + M.ft(m) + ' bevétel, ' + M.ft(h.c) + ' költség mellett. ' + (q > .75 ? 'Napokig erről beszél a környék.' : q > .45 ? 'Jól érezték magukat a vendégek.' : 'Kevesen jöttek el.') + ' +' + p + ' egyesületi pont.']); }
 
 /* ---------- nyergek ---------- */
 export const sadN = S => Object.values(S.sad).reduce((a, b) => a + b, 0);

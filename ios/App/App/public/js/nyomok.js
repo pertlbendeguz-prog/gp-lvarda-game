@@ -1,0 +1,15 @@
+// A történet két helye a tájban: a vén tölgy az elrejtett dobozzal, és az összedőlt erdei karám a kolomppal.
+import * as A from './art.js';
+const { T, Kit, seed } = A, { sin, cos, PI } = Math;
+export function markMesh(k, s) {
+  const G = new T.Group(), q = new Kit(), it = new Kit(), r = seed(91), solid = []; if (k === 'tolgy') {
+    q.cyl(.62, .95, 4.6, 0x6b5138, 0, 0, 0, 18, 0, 0, 0, 12); for (let i = 0; i < 7; i++) { const a = i * .9 + .2; q.beam([cos(a) * .6, .5, sin(a) * .6], [cos(a) * (1.5 + r() * .7), -.1, sin(a) * (1.5 + r() * .7)], .3, 0x6b5138, 9, .12, 12); } const br = []; for (let i = 0; i < 9; i++) { const a = i * .698 + r() * .4, l = 2.6 + r() * 2.2, y = 3.6 + (i % 3) * .75, e = [cos(a) * l, y + 1.4 + r() * 1.5, sin(a) * l]; q.beam([cos(a) * .3, y, sin(a) * .3], e, .3, 0x6b5138, 9, .11, 12); br.push(e); } br.push([0, 7.8, 0]); if (s !== 3) { const cs = s === 2 ? [0xb9772a, 0x9c5a22, 0xc99a35] : [0x3f7a34, 0x4c8a3c, 0x356b30]; for (const [x, y, z] of br) for (let j = 0; j < 4; j++) q.ball(1.15 + r() * .55, cs[j % 3], x + (r() - .5) * 2.4, y + (r() - .5) * 1.4, z + (r() - .5) * 2.4, 1, .82, 7); }
+    // csillag a törzsbe vésve, alatta a doboz
+    const st = [], R = .26; for (let i = 0; i < 5; i++) st.push([sin(i * 4 * PI / 5) * R, 1.75 + cos(i * 4 * PI / 5) * R]); for (let i = 0; i < 5; i++) { const a = st[i], b = st[(i + 1) % 5]; q.beam([a[0], a[1], .845], [b[0], b[1], .845], .022, 0xe8d3a4, 6); } it.box(.62, .34, .42, 0x8a5a3a, 1.05, .02, 1.15, .5, 0, 0, 9); it.box(.66, .09, .46, 0x9c6a44, 1.05, .36, 1.15, .5, 0, 0, 9); it.box(.1, .14, .05, 0xd8a52c, 1.17, .24, 1.36, .5, 0, 0, 9); for (let i = 0; i < 12; i++) q.ball(.12 + r() * .1, 0x6b8a3a, cos(i) * (1.3 + r()), .06, sin(i) * (1.3 + r()), 0, 1, 7);
+  } else {
+    const n = 15, R = 5; for (let i = 0; i < n; i++) { const a = i / n * PI * 1.72 + .6, b = (i + 1) / n * PI * 1.72 + .6, x = cos(a) * R, z = sin(a) * R, t = (r() - .5) * .5, h = .7 + r() * .7; q.cyl(.09, .11, h, 0x6f6252, x, 0, z, 8, 0, t, t * .6, 12); if (r() < .72) q.beam([x, h * .8, z], [cos(b) * R, r() < .4 ? .05 : .6 + r() * .3, sin(b) * R], .06, 0x7a6c5a, 7, .05, 12); if (i % 3 === 0) solid.push([x, z, .2]); }
+    for (const e of [-1.5, 1.5]) for (const f of [-1, 1]) q.cyl(.1, .12, 1.9 - (e > 0 && f > 0 ? 1.1 : 0), 0x6f6252, e - 1.4, 0, f - 2.2, 8, 0, 0, e * .04, 12); const g = new T.BoxGeometry(3.8, .1, 2.9); g.rotateX(.18); g.rotateZ(-.14); q.add(g, 0x5f5446, -1.4, 1.75, -2.2, 0, 0, 0, false, 8); solid.push([-1.4, -2.2, 1.7]); q.box(1.8, .34, .6, 0x6f6252, -1.2, .25, .1, .2, 0, .08, 8); for (const e of [-.7, .7]) q.box(.1, .4, .6, 0x5f5446, -1.2 + e, 0, .1 - e * .2, .2, 0, 0, 8); for (let i = 0; i < 20; i++) q.ball(.16 + r() * .2, i % 3 ? 0x5c7a34 : 0x6f8a3a, (r() - .5) * 9, .1, (r() - .5) * 9, 0, 1.2, 7); solid.push([-1.2, .1, .8]);
+    it.cyl(.13, .2, .3, 0xb98a2e, .5, 0, .9, 18, 0, .5, .3, 9); it.add(new T.TorusGeometry(.07, .018, 8, 16), 0x6b4a32, .42, .33, 1.03);
+  }
+  G.add(q.mesh()); const o = it.mesh(); G.add(o); G.userData.it = o; G.userData.solid = solid; return G;
+}
