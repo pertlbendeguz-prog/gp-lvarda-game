@@ -4,6 +4,7 @@ import { has, dbl, size } from './sim.js';
 import * as D from './data.js';
 import { buildHorse, poseHorse } from './horse.js';
 import { M, Leaves, leafMesh, seed } from './look.js';
+import { tr } from './nyelv.js';
 export { M, seed };
 export { T };
 export const C = h => new T.Color(h);
@@ -74,7 +75,7 @@ export { poseHorse, mount, unmount, setReins, freeHorse, saddleMesh, padMesh, ST
 export { makePerson, posePerson, freePerson, crowdGeo, crowdMat } from './person.js';
 
 /* ---------- felirat ---------- */
-export function label(text, w, h, bg, fg, font = '900 92px Sansita, Georgia, serif') {
+export function label(text, w, h, bg, fg, font = '900 92px Sansita, Georgia, serif') { text = tr(text);
   const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w); const x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); } x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let s = c.height * .74; do { x.font = font.replace('92px', s + 'px'); s -= 4; } while (x.measureText(text).width > 950 && s > 10); x.fillText(text, 512, c.height * .54);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map: t, transparent: !bg, userData: { own: 1 } }));
 }
