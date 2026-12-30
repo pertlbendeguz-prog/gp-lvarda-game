@@ -164,6 +164,7 @@ export function poseHorse(G, mode, ph, t = 0, o = {}) {
     if (g.vert != null) { X.h = 0; const tot = X.pit + X.cp + X.n[0] + X.n[1] + X.n[2]; X.h = (g.vert - HEAD0) - tot + nd * .2; }
   }
   if (o.stretch) { X.n[0] += .35 * o.stretch; X.n[1] += .2 * o.stretch; }
+  if (o.swim) { const q = o.swim; X.n[0] -= .2 * q; X.n[1] -= .1 * q; if (X.h != null) X.h += .2 * q; X.pit -= .1 * q + .025 * sin(P2 * ph * 2) * q; X.tail += .25 * q; } // úszás: magasra tartott fej, a mar a víz fölött
   if (o.pat) X.n[0] += .05 * sin(t * 9) * o.pat;
   if (R.fT > 0) { const k = 1 - R.fT / R.fade; cp5(X, S, k * k * (3 - 2 * k)); }
   apply(R, X, t, dt, o);

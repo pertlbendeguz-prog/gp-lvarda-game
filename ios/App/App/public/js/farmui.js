@@ -28,6 +28,9 @@ export function FARM(u) {
       ${tile('open|coop', 'tractor', 'Szövetkezet', S.coop ? `${S.coop.m} tag, napi ${ftk(M.coopInc(S))} Ft` : 'Még nem alapítottad meg')}
       ${tile('open|assoc', 'flag', 'Lovas egyesület', a ? `${a.pts} pont ebben az évszakban` : 'Még nem alapítottad meg', a && a.off.length && a.ten.length < M.tenMax(S) ? '!' : 0)}
       ${tile('open|gear', 'saddle', 'Felszerelés', `${M.sadN(S)} nyereg, ${Object.values(S.pads).reduce((q, n) => q + n, 0)} alátét`)}
+      ${tile('open|mozg', 'gallop', 'Mozgatás', M.tense(S).length ? `${M.tense(S).length} ló feszült` : S.b.walker ? `Jártatógép, napi ${D.WALKER[S.b.walker]} ló` : 'Futószár, jártatógép, szolárium', M.tense(S).length)}
+      ${tile('open|stud', 'crown', 'Törzskönyv', `${S.lines.length ? S.lines.length + ' vérvonal, ' : ''}${M.K.coatN(S)}/${M.K.COATS.length} szín`)}
+      ${tile('open|ther', 'heart', 'Lóterápia', S.b.therapy ? `${S.st.thok} ember jutott célba` : 'Még nincs terápiás központod')}
       ${tile('open|hotel', 'bed', 'Lovas szálló', S.b.hotel ? `${M.waiting(S) ? M.waiting(S) + ' csapat kocsikázna' : 'Mindenki volt már kocsizni'}` : 'Még nincs szállód', S.b.hotel ? M.waiting(S) : 0)}
       ${tile('open|galopp', 'gallop', 'Galopp', S.b.galopp ? M.isGal(S) ? 'Ma futamnap van' : `Futam ${nap(M.nextOf(S, 'g') - S.day)}` : 'Még nincs galopp-pályád', M.isGal(S) && M.entLeft(S, 'g') > 0 ? '!' : 0)}
       ${tile('open|fogat', 'cart', 'Fogatok', S.b.fogat ? M.isHaj(S) ? 'Ma hajtóverseny van' : `Verseny ${nap(M.nextOf(S, 'h') - S.day)}` : 'Még nincs hajtópályád', M.isHaj(S) && M.entLeft(S, 'h') > 0 ? '!' : 0)}
