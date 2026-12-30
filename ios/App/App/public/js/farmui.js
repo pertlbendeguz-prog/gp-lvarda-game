@@ -2,6 +2,7 @@
 import * as D from './data.js';
 import * as M from './sim.js';
 import { ic } from './icons.js';
+import { evNext } from './esemenyui.js';
 const { ft, ftk } = M; let U; // { G, btn, bar, pips, pic, gem, tag, sky3, chips, gearPic, esc, csill, num1, status }
 const rank5 = (S, i) => { const l = S.land[i]; return (!l ? 40 : !M.mowProblem(S, i) ? 0 : l.st ? 10 : 20) + i; }; // elöl, amivel dolgod van
 const nap = n => n < 1 ? 'ma' : n < 2 ? 'holnap' : n + ' nap múlva';
@@ -22,6 +23,7 @@ export function FARM(u) {
     farm: { t: 'Gazdaság', b() {
       const S = G.S, own = S.land.filter(Boolean).length, mw = M.mowable(S), sick = S.horses.filter(h => h.owner && h.sick && !h.told), a = S.assoc, tile = (act, i, t, x, n = 0) => `<button data-a="${act}"><span class="gi">${ic(i)}</span><b>${t}</b><small>${x}</small>${n ? `<em>${n}</em>` : ''}</button>`;
       return `${sick.map(h => `<div class="note warn row" style="margin-bottom:10px"><div class="g"><b>${esc(h.n)} beteg.</b><div class="sml">${esc(h.owner)} lova, az orvost ő fizeti.</div></div>${btn('heal|' + h.id, ic('phone') + 'Szólok neki', 'sm')}</div>`).join('')}<div class="hub">
+      ${(e => tile('open|naptar', 'cal', 'Események', e ? `${e.n} ${nap(e.d - S.day)}` : '', M.evTodo(S)))(evNext(S)[0])}
       ${tile('inside', 'door', 'Istálló', `${M.inBox(S)} ló ${M.boxes(S)} boxban`)}
       ${tile('open|rideg', 'fence', 'Ridegtartás', S.b.rideg ? `${M.outN(S)} ló él kint, ${M.outCap(S)} fér el` : 'Még nincs ridegszállásod')}
       ${tile('open|land', 'hay', 'Kaszálók', own ? `${own} rét, ${M.haOwn(S)} hektár` : 'Még nincs földed', mw)}
@@ -31,6 +33,7 @@ export function FARM(u) {
       ${tile('open|mozg', 'gallop', 'Mozgatás', M.tense(S).length ? `${M.tense(S).length} ló feszült` : S.b.walker ? `Jártatógép, napi ${D.WALKER[S.b.walker]} ló` : 'Futószár, jártatógép, szolárium', M.tense(S).length)}
       ${tile('open|stud', 'crown', 'Törzskönyv', `${S.lines.length ? S.lines.length + ' vérvonal, ' : ''}${M.K.coatN(S)}/${M.K.COATS.length} szín`)}
       ${tile('open|ther', 'heart', 'Lóterápia', S.b.therapy ? `${S.st.thok} ember jutott célba` : 'Még nincs terápiás központod')}
+      ${tile('open|tabor', 'tent', 'Lovas tábor', M.campOn(S) ? `Most tart, ${S.day - S.camp.d0 + 1}. nap` : S.b.camp ? M.seasonOf(S) === 1 ? S.camp ? 'Holnap kezdődik' : 'Most indíthatod' : 'Nyáron indul újra' : 'Még nincs táborhelyed')}
       ${tile('open|hotel', 'bed', 'Lovas szálló', S.b.hotel ? `${M.waiting(S) ? M.waiting(S) + ' csapat kocsikázna' : 'Mindenki volt már kocsizni'}` : 'Még nincs szállód', S.b.hotel ? M.waiting(S) : 0)}
       ${tile('open|galopp', 'gallop', 'Galopp', S.b.galopp ? M.isGal(S) ? 'Ma futamnap van' : `Futam ${nap(M.nextOf(S, 'g') - S.day)}` : 'Még nincs galopp-pályád', M.isGal(S) && M.entLeft(S, 'g') > 0 ? '!' : 0)}
       ${tile('open|fogat', 'cart', 'Fogatok', S.b.fogat ? M.isHaj(S) ? 'Ma hajtóverseny van' : `Verseny ${nap(M.nextOf(S, 'h') - S.day)}` : 'Még nincs hajtópályád', M.isHaj(S) && M.entLeft(S, 'h') > 0 ? '!' : 0)}

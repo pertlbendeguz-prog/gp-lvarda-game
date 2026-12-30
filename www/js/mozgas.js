@@ -9,10 +9,10 @@ const ST8 = ['lunge', 'walked', 'swims', 'swimsec', 'ther', 'thok', 'solar', 'li
 export const onNew8 = (x, z, r) => { for (const k in D.SITES8) { const [a, b, w, d] = D.SITES8[k]; if (Math.abs(x - a) < w / 2 + r && Math.abs(z - b) < d / 2 + r) return true; } return Math.abs(z - 22) < 1.5 + r && x < -46 && x > -72 || Math.abs(x - 27.2) < 1.2 + r && z > 32 && z < 46; };
 export function upgrade8(S) {
   S.wq ??= []; S.wkb ??= 1; S.ther ??= { p: [] }; for (const k of ST8) S.st[k] ??= 0; if ((S.rev || 2) >= 8) return;
-  const was = D.GOALS.filter(g => !(g[6] > 3)), at = was[S.goal]; if (S.rev5) delete S.rev5; else S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1;
+  const was = D.GOALS.filter(g => !(g[6] > 3)), at = was[S.goal]; if (!S.rev5) S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1;
   for (const h of S.horses) h.ten ??= h.age < 3 || h.out ? 0 : h.id * 7 % 22; // mindenki nyugodtan kezd
   let back = 0; S.deco = S.deco.filter(o => { const e = D.DECO[o.k], hit = onNew8(o.x, o.z, e.r); if (hit) { if (e.g) S.free[o.k] = (S.free[o.k] || 0) + 1; else back += e.c; } return !hit; }); if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Kimérték az új telkeket, ezért néhány díszed árát visszakaptad: ' + M.ft(back) + '.', k: '' }); M.calcBeauty(S); }
-  S.rev = 8; if (S.news !== 5) S.news = 8;
+  S.rev5 = 1; S.rev = 8; if (S.news !== 5) S.news = 8;
 }
 
 /* ---------- feszültség: aki napokig nem mozog, egyre nehezebben kezelhető ---------- */
