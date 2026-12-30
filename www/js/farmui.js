@@ -24,7 +24,11 @@ export function FARM(u) {
       const S = G.S, own = S.land.filter(Boolean).length, mw = M.mowable(S), sick = S.horses.filter(h => h.owner && h.sick && !h.told), a = S.assoc, tile = (act, i, t, x, n = 0) => `<button data-a="${act}"><span class="gi">${ic(i)}</span><b>${t}</b><small>${x}</small>${n ? `<em>${n}</em>` : ''}</button>`;
       return `${sick.map(h => `<div class="note warn row" style="margin-bottom:10px"><div class="g"><b>${esc(h.n)} beteg.</b><div class="sml">${esc(h.owner)} lova, az orvost ő fizeti.</div></div>${btn('heal|' + h.id, ic('phone') + 'Szólok neki', 'sm')}</div>`).join('')}<div class="hub">
       ${(e => tile('open|naptar', 'cal', 'Események', e ? `${e.n} ${nap(e.d - S.day)}` : '', M.evTodo(S)))(evNext(S)[0])}
+      ${tile('open|falu' + (M.kerReady(S) ? '|ker' : ''), 'house', 'A falu', S.falu.w ? `${D.FALU[S.falu.w.k].n}: még ${M.faluLeft(S)} nap` : S.falu.k.length ? `${S.falu.k.length} kérés vár` : `${M.faluSum(S)}/${M.faluMax()} felújítás kész`, M.faluTodo(S))}
+      ${tile('open|titok', 'mail', 'A tanya titka', S.titok.c > 7 ? 'Napsugár hazatért' : S.titok.st === 1 ? 'Pista bácsi vár' : S.titok.st === 2 ? M.titokText(S, M.titokCh(S), 'fel') : S.titok.c ? 'Holnap folytatódik' : 'Még semmi különös', M.titokTodo(S) ? '!' : 0)}
       ${tile('inside', 'door', 'Istálló', `${M.inBox(S)} ló ${M.boxes(S)} boxban`)}
+      ${tile('open|etet', 'zab', 'Etetés', M.fedN(S) ? `${M.fedN(S)} jól táplált ló` : 'Zab, lucerna, répa', M.feedTodo(S) ? '!' : 0)}
+      ${tile('open|palya', 'jump', 'Saját pálya', S.pal.c.some(Boolean) ? `${S.pal.c.filter(Boolean).length} pályád van${S.pal.fr.length ? `, ${S.pal.fr.length} a barátoktól` : ''}` : 'Építs egyet, és hívd ki a barátaidat')}
       ${tile('open|rideg', 'fence', 'Ridegtartás', S.b.rideg ? `${M.outN(S)} ló él kint, ${M.outCap(S)} fér el` : 'Még nincs ridegszállásod')}
       ${tile('open|land', 'hay', 'Kaszálók', own ? `${own} rét, ${M.haOwn(S)} hektár` : 'Még nincs földed', mw)}
       ${tile('open|coop', 'tractor', 'Szövetkezet', S.coop ? `${S.coop.m} tag, napi ${ftk(M.coopInc(S))} Ft` : 'Még nem alapítottad meg')}

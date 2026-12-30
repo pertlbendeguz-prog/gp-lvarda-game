@@ -145,6 +145,7 @@ export const WISH = {
 
 export const CHAPTERS = ['Kapunyitás', 'Híre megy', 'Kokárdák', 'Csikóévek', 'Az élvonal', 'A Nagydíj', 'Európa színpadán', 'Nemesítők', 'A világ tetején', 'Lovasbirodalom'];
 // Célok: fejezet, szöveg, mérő, cél, jutalom, tipp, 1 = a 2.3-ban került be (a régi mentések sorszámát ez alapján igazítjuk)
+const fsum = s => Object.values(s.falu?.b || {}).reduce((a, b) => a + b, 0);
 export const GOALS = [
   [0, 'Ápold le Öreg Harcost', s => s.st.care, 1, 20e3, 'Koppints a ló fölött a sárga kefére.'],
   [0, 'Oszd be az első vendéget', s => s.st.assigned, 1, 20e3, 'Napi terv: válassz lovat a vendéghez.'],
@@ -161,17 +162,22 @@ export const GOALS = [
   [1, 'Legyen 2 lovas tagod', s => s.riders.length, 2, 60e3, 'Emberek, Lovasok. Klubházzal több fér be.'],
   [1, 'Építsd fel a klubházat', s => s.b.club, 1, 100e3, ''],
   [1, 'Érj el 1 csillagnyi hírnevet', s => s.rep, 200, 120e3, 'Jó értékelések és versenyek hozzák.'],
+  [1, 'Adj etetési tervet egy lónak', s => s.horses.filter(h => h.fd?.some(Boolean)).length, 1, 60e3, 'Gazdaság, Etetés. Más kell a dolgozó lónak, és más a csikónak.', 6],
+  [1, 'Olvasd el Pista bácsi régi levelét', s => s.st.titok || (s.titok?.st > 1 ? 1 : 0), 1, 80e3, 'Gazdaság, A tanya titka. Pista bácsi szól, ha talált valamit.', 6],
   [1, 'Szerezz egy dobogós helyezést', s => s.st.podium, 1, 150e3, ''],
   [2, 'Építs ugrópályát', s => s.b.jump, 1, 150e3, ''],
+  [2, 'Építs saját pályát, és lovagold végig', s => s.st.palok, 1, 200e3, 'Verseny, Saját pálya. Te rakod le az akadályokat.', 6],
   [2, 'Vásárolj lószállítót', s => s.b.truck, 1, 150e3, 'Enélkül csak a falunapi kupán indulhatsz.'],
   [2, 'Juss fel a Megyei körbe', s => s.league.tier, 1, 250e3, 'Gyűjts bajnoki pontot.'],
   [2, 'Vedd meg az első kaszálódat', s => s.st.land, 1, 150e3, 'Gazdaság, Kaszálók. Innentől saját szénád is lesz.', 1],
   [2, 'Kaszálj le egy rétet', s => s.st.mows, 1, 150e3, 'Ülj traktorra te magad, vagy fogadj bérkaszást.', 1],
   [2, 'Eddz egy lovat 50 fölé bármiben', s => Math.max(0, ...s.horses.filter(h => h.trained).map(h => Math.max(...h.v))), 50, 150e3, 'Állíts be napi edzést a ló lapján.'],
   [2, 'Nyerj meg egy versenyt', s => s.st.wins, 1, 300e3, ''],
+  [2, 'Teljesíts egy kérést a faluban', s => s.st.kerok, 1, 200e3, 'Gazdaság, A falu. Az emberek megjegyzik, ki segített.', 6],
   [2, 'Díszítsd 40 pontra a tanyát', s => s.beauty, 40, 150e3, 'Építés, Díszek fül.'],
   [2, 'Juss fel a Regionális bajnokságba', s => s.league.tier, 2, 500e3, ''],
   [3, 'Építs ridegszállást, és vigyél ki 2 lovat', s => s.horses.filter(h => h.out).length, 2, 300e3, 'A hucul, a shetlandi és a haflingi szereti a legjobban.', 1],
+  [3, 'Újíts fel valamit a faluban', s => fsum(s), 1, 350e3, 'Gazdaság, A falu. A főtér, az iskola vagy a malom is vár rád.', 6],
   [3, 'Építs csikólegelőt', s => s.b.foal, 1, 250e3, ''],
   [3, 'Szülessen meg az első csikó', s => s.st.foals, 1, 300e3, 'Egy kanca lapján válassz mént. Előre látod, milyen színű lehet.'],
   [3, 'Neveld fel: lépjen munkába egy saját csikó', s => s.st.grown, 1, 500e3, 'Három évesen lehet nyereg alá venni.'],
@@ -188,6 +194,7 @@ export const GOALS = [
   [4, 'Építs nagy nyergesházat', s => s.b.tackh, 1, 1e6, 'Építés, Épületek. Sokkal több nyereg fér el benne.', 3],
   [4, 'Állj dobogóra saját tenyésztésű lóval', s => s.st.homewin, 1, 1.2e6, ''],
   [4, 'Érj el 4 csillagnyi hírnevet', s => s.rep, 800, 1e6, ''],
+  [4, 'Újítsd fel a malmot', s => s.falu?.b.malom || 0, 1, 1e6, 'Gazdaság, A falu. Olcsóbb lesz a zab, és Pista bácsi is keres ott valamit.', 6],
   [4, 'Szerezz 12 kokárdát', s => s.ros.length, 12, 800e3, ''],
   [5, 'Szerezz érmet a heti kihíváson', s => s.st.wmed, 1, 1.5e6, 'Gazdaság, Események. Kölcsönlóval indulsz, bármikor próbálkozhatsz.', 5],
   [5, 'Juss be a Nemzetközi körbe', s => s.league.tier, 4, 2e6, ''],
@@ -197,6 +204,7 @@ export const GOALS = [
   [6, 'Alapíts vérvonalat', s => s.lines?.length || 0, 1, 3e6, 'Gazdaság, Törzskönyv. Saját nevelésű ló vagy díjnyertes kell hozzá.', 4],
   [6, 'Vegyél fel edzőt', s => s.staff.coach, 1, 2e6, 'Emberek, Személyzet.'],
   [6, 'Építs vendégházat', s => s.b.inn, 1, 3e6, 'Akkor is hoz pénzt, amikor nem játszol.'],
+  [6, 'Fejtsd meg a tanya titkát', s => s.st.titok, 8, 6e6, 'Gazdaság, A tanya titka. Nyolc fejezet, régi levelekkel.', 6],
   [6, 'Legyen 30 ló a tanyán', s => s.horses.length, 30, 5e6, 'Bérlovak, megbízások és ménes: minden ló számít.', 1],
   [6, 'Teljesíts 15 napi küldetést', s => s.st.quests, 15, 4e6, 'Minden nap három új vár.'],
   [6, 'Segíts célba egy visszajárót a terápián', s => s.st.thok, 1, 3e6, 'Lóterápiás központ kell hozzá, és nyugodt lovak.', 4],
@@ -211,6 +219,7 @@ export const GOALS = [
   [7, 'Juss be a Világkupába', s => s.league.tier, 7, 12e6, ''],
   [7, 'Szerezz 40 kokárdát', s => s.ros.length, 40, 10e6, ''],
   [7, 'Díszítsd 300 pontra a tanyát', s => s.beauty, 300, 10e6, ''],
+  [7, 'Végezz 9 felújítást a faluban', s => fsum(s), 9, 12e6, 'Gazdaság, A falu.', 6],
   [7, 'Istálló 7. szint', s => s.b.stable, 7, 15e6, ''],
   [7, 'Építsd fel az 52 boxos istállót', s => s.b.big, 1, 12e6, 'Építés, Épületek. A tanya hátsó sarkában kap helyet.', 2],
   [7, 'Építs hajtópályát', s => s.b.fogat, 1, 6e6, 'Építés, Épületek. A körút mögött, a bal hátsó sarokban.', 3],
@@ -223,6 +232,8 @@ export const GOALS = [
   [8, 'Nyerd meg saját tenyésztésű lóval is', s => s.st.worldhome, 1, 100e6, ''],
   [8, 'Szerezz 120 kokárdát', s => s.ros.length, 120, 100e6, ''],
   [9, 'Legyen 60 ló a tanyán', s => s.horses.length, 60, 60e6, 'Nagyistálló és ridegszállás együtt.', 1],
+  [9, 'Légy a falu díszpolgára', s => s.falu?.t || 0, 140, 80e6, 'Kérésekkel és felújításokkal nő a bizalom.', 6],
+  [9, 'Újítsd fel az egész falut', s => fsum(s), 18, 100e6, '', 6],
   [9, 'Legyen az egyesületed nemzetközi tag', s => s.assoc?.lv || 0, 5, 80e6, '', 1],
   [9, 'Építsd ki teljesen a szövetkezetet', s => s.coop?.lv || 0, 5, 80e6, '', 1],
   [9, 'Legyen mind a hat kaszáló a tiéd', s => s.land.filter(Boolean).length, 6, 60e6, '', 1],
@@ -294,6 +305,9 @@ export const QUESTS = {
   alom:   ['Almozz ki {n} boxot magad', s => s.st.muck, [2, 4, 6]],
   kasza:  ['Kaszálj le {n} rétet', s => s.st.mows, [1, 1, 2], s => s.land.some(l => l && !l.st && l.g > 45)],
   kocsi:  ['Vigyél el {n} csapatot kocsikázni', s => s.st.drives, [1, 2, 3], s => s.b.hotel > 0],
+  etet:   ['Etess meg jól {n} lovat', s => s.st.fed || 0, [5, 15, 40], s => s.horses.some(h => h.fd?.some(Boolean))],
+  keres:  ['Teljesíts {n} kérést a faluban', s => s.st.kerok || 0, [1, 1, 2], s => s.day > 8],
+  sajat:  ['Lovagolj végig {n} saját vagy baráti pályát', s => s.st.palok || 0, [1, 2, 2], s => s.st.palok > 0],
   tart:   ['Végezz el {n} napi teendőt az istállóban', s => s.st.muck + s.st.care + s.st.treats, [6, 10, 16]],
 };
 export const VISITS = [['g', 3], ['hay', 15], ['g', 4], ['m', 1], ['g', 5], ['en', 40], ['g', 12]]; // hét látogatás ajándékai
@@ -522,6 +536,12 @@ export const PADS = {
 // Mesterségek: hosszú célsorok, minden rendszerhez egy; [szöveg, mérő, cél, jutalom, arany patkó]
 const cnt = o => Object.values(o).reduce((a, b) => a + b, 0);
 export const TRACKS = {
+  falu: { n: 'A falu barátja', i: 'house', s: [
+    ['Teljesíts egy kérést a faluban', s => s.st.kerok, 1, 150e3, 2], ['Újíts fel valamit a faluban', s => fsum(s), 1, 400e3, 3], ['Teljesíts 5 kérést', s => s.st.kerok, 5, 600e3, 4], ['Végezz 4 felújítást', s => fsum(s), 4, 1.5e6, 6], ['Légy jó szomszéd', s => s.falu?.t || 0, 30, 2.4e6, 7], ['Teljesíts 20 kérést', s => s.st.kerok, 20, 4.5e6, 9], ['Végezz 12 felújítást', s => fsum(s), 12, 12e6, 14], ['Újítsd fel az egész falut', s => fsum(s), 18, 40e6, 25]] },
+  palya: { n: 'Pályaépítő', i: 'jump', s: [
+    ['Lovagold végig a saját pályádat', s => s.st.palok, 1, 120e3, 2], ['Maradj hibátlan a saját pályádon', s => s.st.palnul, 1, 240e3, 3], ['Építs négycsillagos pályát', s => s.st.palst, 4, 500e3, 4], ['Hívd ki egy barátod: próbáld ki a pályáját', s => s.st.palfr, 1, 800e3, 5], ['Verd meg egy barátod idejét', s => s.st.palwin, 1, 1.5e6, 7], ['Lovagolj végig 25 saját vagy baráti pályát', s => s.st.palok, 25, 3e6, 9], ['Verj meg 8 barátot', s => s.st.palwin, 8, 8e6, 15]] },
+  abrak: { n: 'Etetőmester', i: 'zab', s: [
+    ['Adj etetési tervet 2 lónak', s => s.horses.filter(h => h.fd?.some(Boolean)).length, 2, 60e3, 2], ['Legyen 3 jól táplált lovad', s => s.horses.filter(h => (h.fs || 0) > 69).length, 3, 150e3, 3], ['Ossz ki 100 jó adagot', s => s.st.fed, 100, 400e3, 4], ['Nevelj fel egy jól táplált csikót', s => s.st.fcsik, 1, 900e3, 5], ['Legyen 15 jól táplált lovad', s => s.horses.filter(h => (h.fs || 0) > 69).length, 15, 1.5e6, 7], ['Ossz ki 1500 jó adagot', s => s.st.fed, 1500, 3e6, 9], ['Legyen 60 jól táplált lovad', s => s.horses.filter(h => (h.fs || 0) > 69).length, 60, 9e6, 14], ['Ossz ki 10 000 jó adagot', s => s.st.fed, 1e4, 20e6, 20]] },
   kupec: { n: 'Lókupec', i: 'hammer', s: [
     ['Nézz végig egy árverést', s => s.st.auc, 1, 120e3, 2], ['Vegyél lovat az árverésen', s => s.st.aucbuy, 1, 240e3, 3], ['Adj el lovat az árverésen', s => s.st.aucsell, 1, 360e3, 3], ['Adj el egy lovat 5 millióért', s => s.st.aucmax / 1e6, 5, 900e3, 4], ['Adj el 5 lovat az árverésen', s => s.st.aucsell, 5, 1.8e6, 5], ['Adj el egy lovat 25 millióért', s => s.st.aucmax / 1e6, 25, 4e6, 7], ['Vegyél 6 lovat az árverésen', s => s.st.aucbuy, 6, 6e6, 8], ['Adj el egy lovat 100 millióért', s => s.st.aucmax / 1e6, 100, 15e6, 14]] },
   unnep: { n: 'Ünnepek gazdája', i: 'flag', s: [
@@ -551,3 +571,62 @@ export const TRACKS = {
   verseny: { n: 'Versenylovas', i: 'cup', s: [
     ['Lovagolj le 3 versenyt magad', s => s.st.rides, 3, 90e3, 3], ['Tarts 10 kézi edzést', s => s.st.prac, 10, 180e3, 3], ['Lovagolj ki 5 alkalommal', s => s.st.tours, 5, 240e3, 4], ['Nyerj 5 versenyt', s => s.st.wins, 5, 540e3, 5], ['Lovagolj le 20 versenyt magad', s => s.st.rides, 20, 1.2e6, 7], ['Nyerj 25 versenyt', s => s.st.wins, 25, 3e6, 9], ['Szedj össze 50 elveszett patkót', s => s.st.shoes, 50, 3.6e6, 10], ['Nyerj 80 versenyt', s => s.st.wins, 80, 15e6, 18]] },
 };
+
+/* ================= 3.2: etetési terv, saját pálya, a falu, a tanya titka ================= */
+// takarmányok; c: egy adag alapára
+export const FEED = {
+  z: { n: 'Zab', i: 'zab', c: 900, d: 'Erőt ad. Annak kell, aki sokat dolgozik vagy versenyez.' },
+  l: { n: 'Lucerna', i: 'luc', c: 1100, d: 'Csontot és izmot épít. Csikónak és vemhes kancának a legfontosabb.' },
+  r: { n: 'Répa', i: 'repa', c: 500, d: 'Vitamin és jókedv. Az idős és a beteg lovaknak is jót tesz.' },
+};
+// kész tervek: [zab, lucerna, répa] naponta
+export const FPLAN = {
+  verseny: { n: 'Versenyló', q: [3, 1, 1], d: 'Lovassal edz, versenyre készül.' },
+  munka: { n: 'Dolgozó ló', q: [2, 1, 1], d: 'Vendégek alatt vagy fogatban dolgozik.' },
+  kanca: { n: 'Vemhes kanca', q: [1, 3, 1], d: 'Kettő helyett eszik, erősebb csikója lesz.' },
+  csiko: { n: 'Csikó', q: [1, 2, 1], d: 'Nő a csontja, az izma, és magasabb lesz a plafonja.' },
+  konnyu: { n: 'Könnyű', q: [1, 0, 1], d: 'Pihenő lónak és bérlónak bőven elég.' },
+  kimelo: { n: 'Kímélő', q: [0, 1, 2], d: 'Idős vagy beteg lónak, könnyen emészthető.' },
+};
+// a falu, ami veled nő. cost: szintenként; t: ennyi bizalom kell hozzá; day: ennyi napig dolgoznak rajta
+export const FALU = {
+  ter: { n: 'Főtér', i: 'tree', cost: [600e3, 7e6, 40e6], t: [0, 22, 80], day: [2, 3, 5], d: ['Új burkolat, padok és virágágyások', 'Szökőkút és hársfák', 'Zenepavilon és díszkivilágítás'], up: 'Aki megáll a téren, az a lovardát is megnézi: naponta több vendéged lesz.' },
+  isk: { n: 'Iskola', i: 'school', cost: [1.4e6, 10e6, 52e6], t: [4, 28, 90], day: [2, 4, 5], d: ['Új tető, meszelt falak, ép ablakok', 'Tornaterem és játszótér', 'Lovas tagozat és könyvtár'], up: 'Hatnaponta egy egész osztály jön hozzád lovasórára. Nyáron szünet van.' },
+  malom: { n: 'Vízimalom', i: 'mill', cost: [800e3, 8e6, 45e6], t: [2, 25, 85], day: [3, 4, 5], d: ['Megjavított vízikerék, újra őröl', 'Magtár és zabroppantó', 'Pékség a malom mellett'], up: 'Olcsóbb lesz a zab, és a malom hasznából naponta neked is jut.' },
+  piac: { n: 'Piactér', i: 'market', cost: [2.2e6, 13e6, 60e6], t: [8, 32, 95], day: [2, 4, 5], d: ['Fedett standok és kövezett placc', 'Piaccsarnok toronyórával', 'Kézművesudvar és kávézó'], up: 'Olcsóbb a répa és a lucerna, és többet adnak a szénádért.' },
+  all: { n: 'Vasútállomás', i: 'train', cost: [3.5e6, 18e6, 80e6], t: [14, 40, 105], day: [3, 5, 6], d: ['Felújított peron és váróterem', 'Óránként jár a piros vonat', 'Nosztalgiajárat a lovardához'], up: 'Városi vendégek jönnek vonattal: többen vannak, és többet fizetnek.' },
+  haz: { n: 'Művelődési ház', i: 'mask', cost: [2.8e6, 15e6, 70e6], t: [10, 36, 100], day: [3, 4, 6], d: ['Új parketta, függöny és színpad', 'Tánccsoport és rézfúvósok', 'Nagyterem kerengővel'], up: 'A lovasünnep, a felvonulás, a tábor és a rendezvények többet hoznak.' },
+};
+export const FRANG = [[0, 'Új szomszéd'], [10, 'Ismerős arc'], [30, 'Jó szomszéd'], [70, 'A falu barátja'], [140, 'Díszpolgár']];
+// a falubeliek; look, haj, felső: az arcképükhöz
+export const FNEP = {
+  rozi: { n: 'Bodor Rozi néni', w: 'a legidősebb a faluban', look: 27, long: 1, hair: 0xe4e2de, top: 0x3b4a63 },
+  bela: { n: 'Kocsis Béla', w: 'gazda', look: 41, hair: 0x6b5a48, top: 0x4c5a3a },
+  gergo: { n: 'Molnár Gergő', w: 'a molnár', look: 12, hair: 0x3a2a1e, top: 0xe9e4da },
+  eva: { n: 'Szalai Éva', w: 'tanító', look: 65, long: 1, hair: 0x7a4a2a, top: 0x7a1f33 },
+  imre: { n: 'Dudás Imre', w: 'polgármester', look: 8, hair: 0x9a948c, top: 0x232c4a, jacket: 1 },
+  laci: { n: 'Kovács Laci', w: 'a kovács', look: 33, hair: 0x1f1a18, top: 0x5b4030 },
+  piros: { n: 'Virág Piros', w: 'a virágos', look: 83, long: 1, hair: 0x9c3f28, top: 0xe26a94 },
+  zsofi: { n: 'Rácz Zsófi', w: 'óvónő', look: 49, long: 1, hair: 0xd8b070, top: 0x1f8ba0 },
+};
+// kérések. k: 'most' azonnal megoldható, 'ido' határidőig összegyűlik; n: rang szerinti mennyiség; t: bizalom; m: fizetség szorzója; kd: a haladás forrása
+export const KER = {
+  szena: { k: 'most', who: 'bela', n: 'Elfogyott a széna', x: 'Elszámoltam magam, és három napig nincs mit adnom a teheneknek. Kisegítenél {n} adag szénával?', q: [6, 10, 20, 40, 60], t: 3, m: .5, hay: 1 },
+  zab: { k: 'most', who: 'gergo', n: 'Zab a malomnak', x: 'Üres a garat, a vevő meg holnap jön. Adnál kölcsön {n} adag zabot? Visszafizetem.', q: [6, 10, 20, 35, 50], t: 3, m: .5, feed: 'z', f: s => (s.fdk?.z || 0) > 0 || s.horses.some(h => h.fd?.[0]) },
+  eskuvo: { k: 'most', who: 'piros', n: 'Fogat az esküvőre', x: 'Szombaton férjhez megy a húgom, és mindig arról álmodott, hogy két ló húzza a kocsiját. Kölcsönadnál két szépet?', c: 2, by: 'fogat', t: 5, m: 1.1 },
+  oszt: { k: 'most', who: 'eva', n: 'Lovas környezetóra', x: 'Az osztályom a háziállatokról tanul. Átjönne hozzánk {n} nyugodt, tiszta ló, hogy a gyerekek megsimogathassák?', q: [1, 1, 2, 2, 3], by: 'nyugi', t: 4, m: .4 },
+  szant: { k: 'most', who: 'rozi', n: 'Szántás a kertben', x: 'A traktor nem fér be a kapun, a derekam meg már nem engedi az ásást. Küldenél egy erős lovat az eke elé?', c: 1, by: 'eros', t: 4, m: .3 },
+  poni: { k: 'most', who: 'zsofi', n: 'Póni az óvodába', x: 'A kis Marci holnap hatéves, és egyetlen dolgot kért: hogy póni jöjjön a születésnapjára.', c: 1, by: 'poni', t: 4, m: .5, f: s => s.horses.some(h => (BREEDS[h.b]?.s || 1) < .9 && h.own && h.age >= 3) },
+  huszar: { k: 'most', who: 'imre', n: 'Szürke ló a megemlékezésre', x: 'A huszárok idén nálunk tartanak tiszteletadást, és kellene egy szürke ló a zászló mögé. Neked van a legszebb.', c: 1, by: 'szurke', t: 5, m: .7, f: s => s.horses.some(h => h.own && h.age >= 4 && /G/.test(h.g?.G || '')) },
+  patko: { k: 'ido', who: 'laci', n: 'Régi patkók', x: 'Kapaszkodókat kovácsolok az iskolának, de kifogytam a vasból. Hoznál nekem {n} elveszett patkót a határból?', q: [2, 3, 4, 5, 5], day: 7, t: 4, m: .5, kd: s => s.st.shoes },
+  kilov: { k: 'ido', who: 'imre', n: 'Turistaút lóháton', x: 'Pályázunk egy lovas túraútra. Lovagolnál ki {n} alkalommal, hogy lássuk, járható-e?', q: [1, 2, 2, 3, 3], day: 6, t: 4, m: .5, kd: s => s.st.tours },
+  csillag: { k: 'ido', who: 'piros', n: 'Legyen jó híre a falunak', x: 'Nálam szoktak érdeklődni a vendégek, merre menjenek. Kapj {n} ötcsillagos értékelést, és mindenkit hozzád küldök!', q: [2, 4, 7, 10, 14], day: 5, t: 3, m: .5, kd: s => s.st.five },
+  dobogo: { k: 'ido', who: 'laci', n: 'Neked szurkolunk', x: 'A kocsmában fogadtunk, hogy a következő versenyen dobogóra állsz. Ugye nem hagysz cserben minket?', c: 1, day: 9, t: 5, m: .8, kd: s => s.st.podium, f: s => s.league.tier === 0 || s.b.truck > 0 },
+  gyerek: { k: 'ido', who: 'zsofi', n: 'Pónizás az ovisoknak', x: 'Megígértem az ovisoknak, hogy lóra ülhetnek. Tartanál {n} futószáras vagy óvodás foglalkozást?', q: [2, 3, 5, 7, 9], day: 6, t: 3, m: .4, kd: s => s.st.kids },
+};
+export const FISK = [0, 1, 2, 4], FALUG = { ter: [0, 1, 2, 4], all: [0, 1, 2, 3] }, FALUP = [0, .03, .06, .1], FALUE = [0, .1, .2, .35], FZAB = [0, .2, .35, .5], FPIAC = [0, .15, .25, .35], FSZENA = [0, .08, .16, .25];
+// saját pálya: akadályfajták; lv: ekkora ugrópálya kell hozzá, d: nehézség
+export const AKAD = [
+  { n: 'Meredek', lv: 0, d: 1 }, { n: 'Keresztrúd', lv: 0, d: .4 }, { n: 'Oxer', lv: 0, d: 1.3 }, { n: 'Palánk', lv: 1, d: 1.1 }, { n: 'Sövény', lv: 1, d: .8 }, { n: 'Téglafal', lv: 2, d: 1.3 }, { n: 'Vizes', lv: 2, d: 1.5 }, { n: 'Hármas', lv: 3, d: 1.7 },
+];
+export const AKADN = [6, 8, 10, 12], AKADH = [.65, .9, 1.15]; // ennyi akadály fér egy pályára az ugrópálya szintje szerint; magasságok méterben
