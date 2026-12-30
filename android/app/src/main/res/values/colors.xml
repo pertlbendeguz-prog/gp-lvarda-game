@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="alap">#47214F</color>
+    <color name="colorPrimary">@color/alap</color>
+    <color name="colorPrimaryDark">#35113C</color>
+    <color name="colorAccent">#FFC52E</color>
+</resources>

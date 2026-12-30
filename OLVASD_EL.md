@@ -1,23 +1,31 @@
-# Lovarda Tycoon 2, iPhone
+# Lovarda Tycoon 2, telefonra
 
-Háromféleképpen kerülhet fel a telefonodra. Az első a leggyorsabb, és nem kell hozzá Mac.
+Többféleképpen kerülhet fel a telefonra. Az első a leggyorsabb, iPhone-on és Androidon is megy.
 
 ## 1. Kezdőképernyős app (ajánlott, ingyenes, nem jár le)
 
 A játék minden `main` ágra kerülő módosítás után magától frissül (Actions fül, „Lovarda”).
 
-Nyisd meg iPhone-on, **Safariban**: https://pertlbendeguz-prog.github.io/gp-lvarda-game/ , majd Megosztás, **Főképernyőhöz adás**.
+Nyisd meg: https://pertlbendeguz-prog.github.io/gp-lvarda-game/
+
+- **iPhone-on Safariban**: Megosztás, **Főképernyőhöz adás**.
+- **Androidon Chrome-ban**: a jobb felső menüben **Hozzáadás a kezdőképernyőhöz**, majd **Telepítés**.
 
 Saját ikonnal, teljes képernyőn, internet nélkül is indul. A mentés a telefonon marad. A címet a barátaidnak is elküldheted.
 
-## 2. Valódi app Mac nélkül (IPA)
+## 2. Androidos app
+
+- **Kipróbálni**: ebben a repóban **Actions, „Androidos app (Google Play)”, Run workflow**, és a futás alján a `LovardaTycoon-proba-apk`. Kicsomagolva bármelyik androidos telefonra feltehető (a telefon rákérdez, engeded-e az ismeretlen forrást).
+- **Kiadni a Google Playen**: lépésről lépésre a `GOOGLE_PLAY.md` írja le. Az áruházi szövegek és képek a `play` mappában vannak.
+
+## 3. Valódi iPhone-app Mac nélkül (IPA)
 
 1. Ugyanebben a repóban: **Actions, „iPhone telepítőfájl (IPA) Mac nélkül”, Run workflow**. Egy GitHub-os Mac lefordítja az appot.
 2. Töltsd le az elkészült `LovardaTycoon.ipa` fájlt.
 3. Windowsról a Sideloadly vagy az AltStore programmal, a saját Apple ID-ddal telepítheted. Ingyenes Apple ID-val 7 naponta újra kell telepíteni.
 4. A telefonon: Beállítások, Általános, VPN és eszközkezelés, ott bízz meg a saját fiókodban.
 
-## 3. Valódi app Mackel
+## 4. Valódi iPhone-app Mackel
 
 ```
 npm install
@@ -29,13 +37,14 @@ Az App Store-hoz szükséges lépések (termékek, AdMob, adatlap): `APP_STORE.m
 
 ## Amit tudni érdemes
 
+- Az androidos app a GitHubon készül, és emulátoron végig lett próbálva Android 14-en, 16-on és 17-en. Nincs benne vásárlás és reklám, az okát lásd: `GOOGLE_PLAY.md`.
 - Az iPhone-app a GitHub Macjén lefordul. A vásárlást és a reklámot valódi iPhone-on, App Store-tesztfiókkal még ki kell próbálni, lásd `APP_STORE.md`.
-- Fejlesztéshez: a játék a `www` mappában van, build lépés nélkül. A számok hangolása: `www/js/data.js`. Szabályok: `sim.js`, a gazdaságé (boxok, ridegtartás, kaszálók, szövetkezet, egyesület, nyergek): `gazda.js`. A galopp-pálya, a hajtópálya, a lovas szálló és a nagy nyergesház szabályai: `birtok.js`, lapjaik: `birtokui.js`, épületeik: `telepek.js`. Kocsik és hámok: `kocsi.js`, a kocsikázás és az akadályhajtás: `drive.js`, az utat mutató nyilak: `nyil.js`, a galoppfutam: `race.js`, a nyergesház belülről: `nyerges.js`. A lovak mozgásigénye, a jártatógép, a szolárium, az úsztatás és a lóterápia: `mozgas.js`, épületeik: `mozgastelep.js`. Családfa, vérvonalak és tenyésztési napló: `csalad.js`, a hozzájuk tartozó lapok: `lovasui.js`. Patak és tó: `patak.js`, napszakok, lámpák, köd: `fenyek.js`, háttérhangok: `hangtaj.js`. Az év eseményeinek szabályai (lóárverés, tábor, lovasünnep, szüret, heti kihívás): `esemeny.js`, lapjaik: `esemenyui.js`, jeleneteik: `arveres.js`, `unnep.js`, `felvonulas.js`, a táborhely és a gyerekek: `tabor.js`. Az új játékosok bevezetője (nyitófilm és Pista bácsi tippjei): `bevezeto.js`. Az angol nyelv: `nyelv.js`, a szótára `en.js`: a játék magyarul íródik, a kulcs a magyar szöveg, a változó részek helyén `{}` áll. Ha új magyar szöveg kerül a játékba, a fordítását ide kell felvenni; amíg nincs bent, angolul is magyarul látszik. Épületek és tárgyak: `art.js` és `telep.js`, anyagok, talaj, fű és ég: `look.js`, ló és járásmódok: `horse.js`, emberek: `person.js`, tanya: `world.js`, kaszálók: `field.js`, istálló belülről: `barn.js`, kaszálás traktorral: `mow.js`, versenyek: `show.js`, kilovaglás: `ride.js`, felület: `ui.js` és `farmui.js`, bolt és reklám: `monetization.js`.
+- Fejlesztéshez: a játék a `www` mappában van, build lépés nélkül. A számok hangolása: `www/js/data.js`. Szabályok: `sim.js`, a gazdaságé (boxok, ridegtartás, kaszálók, szövetkezet, egyesület, nyergek): `gazda.js`. A galopp-pálya, a hajtópálya, a lovas szálló és a nagy nyergesház szabályai: `birtok.js`, lapjaik: `birtokui.js`, épületeik: `telepek.js`. Kocsik és hámok: `kocsi.js`, a kocsikázás és az akadályhajtás: `drive.js`, az utat mutató nyilak: `nyil.js`, a galoppfutam: `race.js`, a nyergesház belülről: `nyerges.js`. A lovak mozgásigénye, a jártatógép, a szolárium, az úsztatás és a lóterápia: `mozgas.js`, épületeik: `mozgastelep.js`. Családfa, vérvonalak és tenyésztési napló: `csalad.js`, a hozzájuk tartozó lapok: `lovasui.js`. Patak és tó: `patak.js`, napszakok, lámpák, köd: `fenyek.js`, háttérhangok: `hangtaj.js`. Az év eseményeinek szabályai (lóárverés, tábor, lovasünnep, szüret, heti kihívás): `esemeny.js`, lapjaik: `esemenyui.js`, jeleneteik: `arveres.js`, `unnep.js`, `felvonulas.js`, a táborhely és a gyerekek: `tabor.js`. Az új játékosok bevezetője (nyitófilm és Pista bácsi tippjei): `bevezeto.js`. Az angol nyelv: `nyelv.js`, a szótára `en.js`: a játék magyarul íródik, a kulcs a magyar szöveg, a változó részek helyén `{}` áll. Ha új magyar szöveg kerül a játékba, a fordítását ide kell felvenni; amíg nincs bent, angolul is magyarul látszik. Épületek és tárgyak: `art.js` és `telep.js`, anyagok, talaj, fű és ég: `look.js`, ló és járásmódok: `horse.js`, emberek: `person.js`, tanya: `world.js`, kaszálók: `field.js`, istálló belülről: `barn.js`, kaszálás traktorral: `mow.js`, versenyek: `show.js`, kilovaglás: `ride.js`, felület: `ui.js` és `farmui.js`, bolt és reklám: `monetization.js`. Ami csak androidos telefonon kell (Vissza gomb, mentő ablak, galéria, megosztás): `android.js`, a natív párja `android/app/src/main/java/hu/gplovarda/tycoon/Lovarda.java`.
 - A ló és az ember testét a `tools/gen-horse.mjs` és a `tools/gen-person.mjs` állítja elő (`npm i meshoptimizer`, majd `MESHOPT=<az index.js útja> node tools/gen-horse.mjs`), az eredmény a `horse-data.js` és a `person-data.js`. Gyors próbához a ló testéről: `GYORS=1 KI=proba.js` ugyanezzel a paranccsal (kb. 10 mp, a szerszám a régi marad).
-- Az ikon forrása a `tools/ikon.svg`, ebből készülnek a `www/icons` képei és az iPhone-app ikonja.
-- Az `ios/App/App/public` a `www` másolata. Módosítás után `npm run sync`, ellenőrzés: `npm run check`.
+- Az ikon forrása a `tools/ikon.svg`, ebből készülnek a `www/icons` képei és az iPhone-app ikonja. Az androidos ikonokat és az indítóképet a `node tools/android-ikon.cjs` rajzolja újra belőle.
+- Az `ios/App/App/public` a `www` másolata. Módosítás után `npm run sync`, ellenőrzés: `npm run check`. Az androidos app a `www` mappát fordításkor magától bemásolja.
 - Helyi próba: `npx serve www`.
 - Új verziónál növeld a `www/sw.js` elején a verziószámot, új fájlnál pedig vedd fel az ottani listába is, különben internet nélkül nem indul a játék.
-- Android később: `npm i @capacitor/android@8.7.2 && npx cap add android`.
+- Androidra helyben: `npm ci && npx cap sync android`, majd az `android` mappában `./gradlew assembleDebug` (JDK 21 és Android SDK kell hozzá).
 
 A three.js (MIT), valamint a Sansita és az Asap betűtípus (SIL OFL) szabadon terjeszthető.

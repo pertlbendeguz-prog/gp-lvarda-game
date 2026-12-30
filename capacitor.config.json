@@ -1,1 +1,32 @@
-{ "appId": "hu.gplovarda.tycoon", "appName": "Lovarda Tycoon", "webDir": "www", "backgroundColor": "#47214f", "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }, "plugins": { "NativePurchases": { "autoFinishTransactions": false } } }
+{
+  "appId": "hu.gplovarda.tycoon",
+  "appName": "Lovarda Tycoon",
+  "webDir": "www",
+  "backgroundColor": "#47214f",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "includePlugins": [
+      "@capacitor-community/admob",
+      "@capacitor/haptics",
+      "@capacitor/preferences",
+      "@capgo/native-purchases"
+    ]
+  },
+  "android": {
+    "includePlugins": [
+      "@capacitor/app",
+      "@capacitor/haptics",
+      "@capacitor/preferences"
+    ]
+  },
+  "plugins": {
+    "NativePurchases": {
+      "autoFinishTransactions": false
+    },
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

@@ -41,6 +41,16 @@
   <div id="toast" role="status"></div>
 </div>
 <div id="load">Lovarda Tycoon<i></i></div>
+<script>
+// Túl régi böngésző (vagy Android System WebView): a játék modulja el sem indulna, ezért itt, egyszerű nyelven szólunk.
+if (![].at || !window.WebGL2RenderingContext) (function () {
+  var hu = /^hu/i.test(navigator.language || ''), an = /Android/i.test(navigator.userAgent); window.regi = 1;
+  var l = document.getElementById('load'); l.style.cssText = 'top:0;left:0;right:0;bottom:0;text-align:center'; l.innerHTML = 'Lovarda Tycoon<p>' + (hu
+    ? an ? 'A telefonod webes megjelenítője túl régi ehhez a játékhoz. Frissítsd a Play Áruházban az Android System WebView és a Chrome appot, aztán indítsd újra a játékot.' : 'Ehhez a játékhoz újabb böngésző kell. Frissítsd a telefonod vagy a géped rendszerét, aztán próbáld újra.'
+    : an ? 'Your phone\'s web viewer is too old for this game. Update Android System WebView and Chrome in the Play Store, then start the game again.' : 'This game needs a newer browser. Update your phone or computer, then try again.') + '</p>';
+  var c = window.Capacitor; if (an && c && c.addListener) c.addListener('App', 'backButton', function () { c.nativePromise('App', 'exitApp', {}); });
+})();
+</script>
 <script type="module">
 import { ic } from './js/icons.js';
 import { boot } from './js/nyelv.js';
@@ -48,7 +58,7 @@ const q = s => document.querySelector(s);
 q('.dock').innerHTML = [['plan', 'Terv', 'plan'], ['horses', 'Lovak', 'horse'], ['people', 'Emberek', 'people'], ['farm', 'Gazdaság', 'farm'], ['build', 'Építés', 'build'], ['show', 'Verseny', 'cup']].map(([k, n, i]) => `<button data-a="open|${k}" data-k="${k}">${ic(i)}${n}<em hidden></em></button>`).join('');
 q('.speed').innerHTML = [['0', 'pause', 'Szünet'], ['1', 'play', 'Normál tempó'], ['3', 'fast', 'Gyors tempó'], ['skip', 'skip', 'Ugrás estére']].map(([s, i, n]) => `<button data-a="spd|${s}" data-s="${s}" aria-label="${n}">${ic(i)}</button>`).join('');
 q('#mapb').innerHTML = ic('map'); q('#setb').innerHTML = ic('gear'); q('#dayb span').innerHTML = ic('list');
-boot().catch(e => console.error(e)).then(() => import('./js/main.js')).catch(e => { console.error(e); q('#load').innerHTML = 'Lovarda Tycoon<p>A játék nem tudott betöltődni. Frissítsd az oldalt.</p>'; });
+boot().catch(e => console.error(e)).then(() => import('./js/main.js')).catch(e => { console.error(e); if (!window.regi) q('#load').innerHTML = 'Lovarda Tycoon<p>A játék nem tudott betöltődni. Frissítsd az oldalt.</p>'; });
 </script>
 </body>
 </html>
