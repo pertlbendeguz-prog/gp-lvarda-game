@@ -4,7 +4,7 @@ import * as D from './data.js';
 import * as M from './sim.js';
 import { makeLand, makeSky, makeSun, bakeEnv, Splat, Grass, TM, QL, Weather, WET, SNOW, dispose } from './world.js';
 import { Team } from './kocsi.js';
-import { ic } from './icons.js';
+import { ic, sure } from './icons.js';
 import { sfx, buzz, music, stopMusic } from './audio.js';
 const { T, C, Kit, seed } = A, { sin, cos, atan2, hypot, PI, abs, max, min, floor } = Math, P2 = PI * 2, clamp = M.clamp, ss = T.MathUtils.smoothstep, V = (x, y, z) => new T.Vector3(x, y, z);
 const H0 = (x, z) => ss(abs(x), 46, 170) * (9 + 7 * sin(x * .03) * cos(z * .025 + 1)), HG = 'float H(vec2 p){return smoothstep(46.,170.,abs(p.x))*(9.+7.*sin(p.x*.03)*cos(p.y*.025+1.));}';
@@ -89,7 +89,7 @@ export class Parade {
     const e = this.ev[this.k], run = this.state === 'run', d = e ? e.s - this.s : 99, w = innerWidth, h = innerHeight; [['b', 1], ['j', -1]].forEach(([k, sd], i) => { const m = this.mk[i], on = run && e && (e.k === k || e.k === 'm' && !e[k]) && d < 10 && d > -3.8, hot = on && d < 1.9; if (on) { const q = at(e.s, sd * 5), v = V(q[0], 2.5, q[1]).project(this.cam), ok = v.z < 1; m.style.left = clamp((v.x + 1) / 2 * w, 40, w - 40) + 'px'; m.style.top = clamp((1 - v.y) / 2 * h, 150, h * .66) + 'px'; m.classList.toggle('on', ok); m.classList.toggle('hot', hot); } else m.classList.remove('on', 'hot'); this.bs[k].classList.toggle('hot', !!hot); }); const g = run && e && e.k === 'l' && e.on && !e.stop && e.q == null; this.bs.h.classList.toggle('hot', !!g);
   }
   camera(k) { const T0 = this.team, por = this.cam.aspect < 1, a = this.state === 'intro' ? T0.a + 1.05 : T0.a + (this.state === 'end' ? .5 : .16), R = this.state === 'intro' ? por ? 9 : 8 : por ? 8.3 : 7.6, y = this.state === 'intro' ? 2.7 : por ? 4.2 : 3.6, f = this.state === 'intro' ? 1.6 : por ? 4.6 : 4; const x = T0.x - sin(T0.a) * 1.4, z = T0.z - cos(T0.a) * 1.4, c = V(x - sin(a) * R, y, z - cos(a) * R), g = V(x + sin(T0.a) * f, this.state === 'intro' ? por ? -.2 : .8 : por ? 1.75 : 1.5, z + cos(T0.a) * f); this.c ||= c.clone(); this.g ||= g.clone(); this.c.lerp(c, k); this.g.lerp(g, k); this.cam.position.copy(this.c); this.cam.lookAt(this.g); this.sky.position.copy(this.c); this.grass.at(this.g.x, this.g.z + LEN / 2); this.sun.target.position.copy(this.g); this.sun.position.copy(this.g).addScaledVector(this.sd, 70); }
-  quit() { if (this.state === 'gone') return; const st = this.state; this.state = 'gone'; stopMusic(); this.done(st === 'intro' ? null : { q: this.sum / this.ev.length, n: this.n, all: this.ev.filter(q => q.k !== 'l').length }); }
+  quit() { if (this.state === 'gone' || this.state === 'run' && !sure(this)) return; const st = this.state; this.state = 'gone'; stopMusic(); this.done(st === 'intro' ? null : { q: this.sum / this.ev.length, n: this.n, all: this.ev.filter(q => q.k !== 'l').length }); }
   resize(w, h) { this.cam.aspect = w / h; this.cam.fov = w < h ? 58 : 46; this.cam.updateProjectionMatrix(); }
   render() { this.gl.render(this.scene, this.cam); }
   close() { stopMusic(); removeEventListener('keydown', this.kd); this.team.free(); for (const q of this.rd) { A.freeHorse(q.o); A.freePerson(q.p); this.scene.remove(q.o); } for (const q of this.dn) { A.freePerson(q.p); this.scene.remove(q.p); } dispose(this.scene); this.cm.dispose(); this.cf.material.dispose(); this.splat.tex?.dispose(); this.scene.userData.env?.dispose(); this.sun.dispose(); [WET.value, SNOW.value] = this.wet0; this.box.innerHTML = ''; }

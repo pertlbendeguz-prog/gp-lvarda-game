@@ -40,12 +40,12 @@ export function aucMorning(S) {
 }
 export const presX = h => 1 + (h.clean - 50) / 100 * .16 + (h.mood - 50) / 100 * .12 - Math.max(0, M.ten(h) - 25) / 100 * .16 + Math.min(.12, (h.ros || 0) * .015); // a felvezetés hatása az árra
 export const ownEst = (S, h) => nice(M.sellPrice(h, S) * 1.24 * presX(h) * (1 + (h.jegy?.length || 0) * .04));
-export const aucProblem = (S, h) => !S.auc || S.auc.done ? 'Most nincs árverés' : S.day >= S.auc.d && S.auc.i ? 'Már megkezdődött' : h.auc ? 'Be van adva' : S.auc.own.length >= 3 ? 'Legfeljebb három lovat adhatsz be' : !h.own ? 'Bérló' : h.age < 1 ? 'Még túl kicsi' : h.sick ? 'Beteg' : h.preg && h.preg.due - S.day < 5 ? 'Hamarosan ellik' : S.horses.length < 3 ? 'Kevés lovad van' : '';
+export const aucProblem = (S, h) => !S.auc || S.auc.done ? 'Most nincs árverés' : S.day >= S.auc.d && S.auc.i ? 'Már megkezdődött' : h.auc ? 'Be van adva' : S.auc.own.length >= 3 ? 'Legfeljebb három lovat adhatsz be' : !h.own ? 'Bérló' : h.age < 1 ? 'Még túl kicsi' : h.sick ? 'Beteg' : h.preg && h.preg.due - S.day < 5 ? 'Hamarosan ellik' : S.horses.length < 3 || M.lastOwn(S, h) ? 'Kevés lovad van' : '';
 export function aucEnter(S, h, r = 1) { if (aucProblem(S, h)) return false; h.auc = 1; S.auc.own.push({ id: h.id, r }); M.goals(S); return true; }
 export function aucBack(S, h) { delete h.auc; if (S.auc) S.auc.own = S.auc.own.filter(o => o.id !== h.id); return true; }
 export const RESV = [['Bármi áron', .5], ['Tisztes áron', .85], ['Csak drágán', 1.12]];
 // a tételek sorban: a tieid az elején, a csillag a végén
-export function aucList(S) { const A = S.auc; if (!A) return []; const own = A.own.map(o => { const h = S.horses.find(x => x.id === o.id); return h ? { h, own: 1, r: o.r, est: ownEst(S, h), res: nice(ownEst(S, h) * RESV[o.r][1]) } : null; }).filter(Boolean); return [A.lots[0], ...own, ...A.lots.slice(1)]; }
+export function aucList(S) { const A = S.auc; if (!A) return []; const own = A.own.map(o => { const h = S.horses.find(x => x.id === o.id); return h ? { h, own: 1, r: o.r, est: ownEst(S, h), res: nice(ownEst(S, h) * RESV[o.r][1]) } : null; }).filter(Boolean); return [A.lots[0], ...own, ...A.lots.slice(1)].filter(Boolean); }
 // a licitálók vérmérséklete és ízlése szabja meg, meddig mennek el
 export function openLot(S, L) {
   const e = L.est, h = L.h, B = D.BIDR.map((b, i) => { const like = b.t(h, M) ? 1.16 : 1, lim = nice(e * like * clamp(rnd(.74, 1.13) + gauss() * .05, .6, 1.34) * (L.star ? rnd(.9, 1.12) : 1)); return { i, lim, like: like > 1, out: false, next: rnd(.6, 3) }; }); const p = nice(e * (L.own ? .42 : .5));
@@ -62,7 +62,7 @@ export function tickAuc(A, dt) {
 // a tétel lezárása: visszaadja, mi történt
 export function closeLot(S, A) {
   const L = A.L, h = L.h, no = A.who < 0; let r = 'none';
-  if (L.own) { if (no || A.p < L.res) { r = 'back'; delete h.auc; } else { r = 'sold'; const m = Math.round(A.p * .95 / 1e3) * 1e3; M.pay(S, m, 'Lóvásár'); S.st.aucsell++; S.st.aucmax = Math.max(S.st.aucmax, A.p); delete h.auc; M.leave(S, h); if (h.home) S.br += 1; M.note(S, h.n + ' ' + M.ft(A.p) + 'ért kelt el az árverésen. Vevő: ' + D.BIDR[A.who].s + '.', 'good'); } S.auc.own = S.auc.own.filter(o => o.id !== h.id); }
+  if (L.own) { if (no || A.p < L.res) { r = 'back'; delete h.auc; } else { r = 'sold'; const m = Math.round(A.p * .95 / 1e3) * 1e3; M.pay(S, m, 'Lóvásár'); S.st.aucsell++; S.st.aucmax = Math.max(S.st.aucmax, A.p); delete h.auc; M.leave(S, h); if (h.home) S.br += 1; M.note(S, h.n + ' ' + M.ft(A.p) + 'ért kelt el az árverésen. Vevő: ' + D.BIDR[A.who].s.replace(/\.$/, '') + '.', 'good'); } S.auc.own = S.auc.own.filter(o => o.id !== h.id); }
   else if (A.who === 9) { r = 'won'; M.pay(S, -A.p, 'Lóvásár'); S.auc.lots = S.auc.lots.filter(x => x !== L); M.settle(S, h); h.ten = 25; S.horses.push(h); M.K.put(S, h); S.st.aucbuy++; M.note(S, h.n + ' a tiéd lett az árverésen, ' + M.ft(A.p) + 'ért.', 'good'); M.emit('horse', h); } else S.auc.lots = S.auc.lots.filter(x => x !== L);
   S.auc.log.push({ n: h.n, r, p: A.p, w: no ? '' : A.who === 9 ? 'te' : D.BIDR[A.who].s, star: L.star }); M.goals(S); return r;
 }
