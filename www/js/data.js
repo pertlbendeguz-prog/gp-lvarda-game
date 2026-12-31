@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.4.1'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
+export const VER = '3.4.2'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -620,8 +620,8 @@ export const KER = {
   eskuvo: { k: 'most', who: 'piros', n: 'Fogat az esküvőre', x: 'Szombaton férjhez megy a húgom, és mindig arról álmodott, hogy két ló húzza a kocsiját. Kölcsönadnál két szépet?', c: 2, by: 'fogat', t: 5, m: 1.1 },
   oszt: { k: 'most', who: 'eva', n: 'Lovas környezetóra', x: 'Az osztályom a háziállatokról tanul. Átjönne hozzánk {n} nyugodt, tiszta ló, hogy a gyerekek megsimogathassák?', q: [1, 1, 2, 2, 3], by: 'nyugi', t: 4, m: .4 },
   szant: { k: 'most', who: 'rozi', n: 'Szántás a kertben', x: 'A traktor nem fér be a kapun, a derekam meg már nem engedi az ásást. Küldenél egy erős lovat az eke elé?', c: 1, by: 'eros', t: 4, m: .3 },
-  poni: { k: 'most', who: 'zsofi', n: 'Póni az óvodába', x: 'A kis Marci holnap hatéves, és egyetlen dolgot kért: hogy póni jöjjön a születésnapjára.', c: 1, by: 'poni', t: 4, m: .5, f: s => s.horses.some(h => (BREEDS[h.b]?.s || 1) < .9 && h.own && h.age >= 3) },
-  huszar: { k: 'most', who: 'imre', n: 'Szürke ló a megemlékezésre', x: 'A huszárok idén nálunk tartanak tiszteletadást, és kellene egy szürke ló a zászló mögé. Neked van a legszebb.', c: 1, by: 'szurke', t: 5, m: .7, f: s => s.horses.some(h => h.own && h.age >= 4 && /G/.test(h.g?.G || '')) },
+  poni: { k: 'most', who: 'zsofi', n: 'Póni az óvodába', x: 'A kis Marci holnap hatéves, és egyetlen dolgot kért: hogy póni jöjjön a születésnapjára.', c: 1, by: 'poni', t: 4, m: .5, f: s => s.horses.some(h => (BREEDS[h.b]?.s || 1) < .9 && h.own && h.age >= 3 && h.age < 26) },
+  huszar: { k: 'most', who: 'imre', n: 'Szürke ló a megemlékezésre', x: 'A huszárok idén nálunk tartanak tiszteletadást, és kellene egy szürke ló a zászló mögé. Neked van a legszebb.', c: 1, by: 'szurke', t: 5, m: .7, f: s => s.horses.some(h => h.own && h.age >= 4 && h.age < 26 && /G/.test(h.g?.G || '')) },
   patko: { k: 'ido', who: 'laci', n: 'Régi patkók', x: 'Kapaszkodókat kovácsolok az iskolának, de kifogytam a vasból. Hoznál nekem {n} elveszett patkót a határból?', q: [2, 3, 4, 5, 5], day: 7, t: 4, m: .5, kd: s => s.st.shoes },
   kilov: { k: 'ido', who: 'imre', n: 'Turistaút lóháton', x: 'Pályázunk egy lovas túraútra. Lovagolnál ki {n} alkalommal, hogy lássuk, járható-e?', q: [1, 2, 2, 3, 3], day: 6, t: 4, m: .5, kd: s => s.st.tours },
   csillag: { k: 'ido', who: 'piros', n: 'Legyen jó híre a falunak', x: 'Nálam szoktak érdeklődni a vendégek, merre menjenek. Kapj {n} ötcsillagos értékelést, és mindenkit hozzád küldök!', q: [2, 4, 7, 10, 14], day: 5, t: 3, m: .5, kd: s => s.st.five },
