@@ -3486,6 +3486,7 @@ export default {
 "Eddig történt": "The story so far",
 "Megyek": "I'm coming",
 "Ez a te saját pályád": "This is your own course",
+"Verzió: {}": "Version {}",
 "Alap sorrend": "Default order",
 "Név szerint": "By name",
 "Kor szerint": "By age",
