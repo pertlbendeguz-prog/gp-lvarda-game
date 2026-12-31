@@ -139,7 +139,7 @@ function goBack() {
 }
 onBack({ shut: goBack, ask: () => toast('Még egyszer, és kilépsz') });
 
-function skip() { const S = G.S; if (S.phase !== 'day' || G.modal) return; const w = S.guests.filter(g => g.s === 'wait' && !g.h).length; if (w && !ACT.sk) { ACT.sk = 1; setTimeout(() => ACT.sk = 0, 3000); toast(w + ' vendégnek még nincs lova. Koppints újra, ha így is ugorjunk estére.'); return; } skipping = true; let n = 0; while (S.phase === 'day' && n++ < 400) { if (S.ev?.on) break; M.tick(S, 5); } skipping = false; if (S.phase === 'eve') evening(); }
+function skip() { const S = G.S; if (S.phase !== 'day' || G.modal) return; const w = S.guests.filter(g => g.s === 'wait' && !g.h).length; if (w && !ACT.sk) { ACT.sk = 1; setTimeout(() => ACT.sk = 0, 3000); toast(w + ' vendégnek még nincs lova. Koppints újra, ha így is ugorjunk estére.'); return; } skipping = true; let n = 0; while (S.phase === 'day' && n++ < 400) { if (S.ev?.on) break; M.tick(S, 5); } skipping = false; if (S.phase === 'eve') { G.paused = false; evening(); } }
 
 /* ---------- dísz lerakása ---------- */
 function moveG() { const p = G.place; p.ok = world.moveGhost(p.x, p.z, p.r); const b = $('.placer [data-a=pok]'); if (b) b.disabled = !p.ok; }
@@ -275,7 +275,8 @@ function loop(t) {
   works(dt); if (show) { show.update(dt); if (show) show.render(); sound(dt, S); return; }
   const stop = title || film || G.paused || G.sheet || G.modal || G.place || world.planOn; if (!stop && S.phase === 'day') { M.tick(S, dt * PACE * G.speed); for (const g of S.guests) if (g.s === 'wait' && g.h && g.t - S.t < 42 && !lead.has(g.id)) { lead.add(g.id); world.visitor(g, false); } }
   if (!title && !film && !G.sheet && !G.modal && !G.place && !G.stroll) { if (boxes.length) nextBox(); else pending(); } // ami egy jelenet vagy lap miatt sorban maradt: újdonság, esti elszámolás, esemény
-  if (sync) { sync = false; world.sync(); } if (title) { world.yaw += dt * .035; } film?.run(dt); world.update(dt, stop ? 1 : G.speed); if (title || film) guide.free(); if (!title) { hud(); bubbles(); if (!film) guide.run(dt); sound(dt, S); if ((saveT += dt) > 12 && !stop) { saveT = 0; save(false); } } world.render();
+  if (sync) { sync = false; world.sync(); } if (title) { world.yaw += dt * .035; } film?.run(dt); world.update(dt, stop ? 1 : G.speed, G.paused && !title && !film && !guide.held); // a bevezető alatt a ló akkor is odamegy, ahol Pista bácsi mutatja
+  if (title || film) guide.free(); if (!title) { hud(); bubbles(); if (!film) guide.run(dt); sound(dt, S); if ((saveT += dt) > 12 && !stop) { saveT = 0; save(false); } } world.render();
 }
 // a hangtáj a kamera helye, a napszak és az időjárás szerint; versenyen és épületben csendes
 let oT = 0; function sound(dt, S) {
