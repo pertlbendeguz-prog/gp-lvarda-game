@@ -4,7 +4,7 @@ import * as D from './data.js';
 import * as M from './sim.js';
 import { makeLand, makeSky, makeSun, bakeEnv, Splat, Grass, TM, QL, Weather, WET, SNOW, dispose } from './world.js';
 import { Team } from './kocsi.js';
-import { ic } from './icons.js';
+import { ic, sure } from './icons.js';
 import { sfx, buzz, music, stopMusic } from './audio.js';
 const { T, C, Kit, seed } = A, { sin, cos, atan2, hypot, PI, abs, max, min, floor } = Math, P2 = PI * 2, clamp = M.clamp, ss = T.MathUtils.smoothstep, lerp = (a, b, t) => a + (b - a) * t, V = (x, y, z) => new T.Vector3(x, y, z);
 const H0 = (x, z) => ss(hypot(x, z), 62, 190) * (10 + 9 * sin(x * .03) * cos(z * .025 + 1)), HG = 'float H(vec2 p){return smoothstep(62.,190.,length(p))*(10.+9.*sin(p.x*.03)*cos(p.y*.025+1.));}', SHIRT = [0xd8433b, 0x2d6fb7, 0xf0b52e, 0xf4f1ea, 0x2f8f6b, 0x7c4bb0, 0xe26a94, 0x3a3f58, 0x8fb7d8, 0x4c5a3a], AX = 21, AZ = 13; // a pálya fél szélessége és fél mélysége
@@ -92,7 +92,7 @@ export class Fest {
   }
   camera(k) { const por = this.cam.aspect < 1, L = this.look || [0, 1.5, 0, 14], intro = this.state === 'intro' || this.state === 'end', D0 = intro ? por ? 27 : 24 : L[3] * (por ? 1.06 : .95), an = intro ? .35 * sin(this.t * .12) : .16 * sin(this.t * .2), tx = L[0], tz = L[2], py = intro ? 8.5 : por ? 3.1 : 2.7; this.c ||= V(0, 8, 27); this.g ||= V(0, 1, 0); this.c.lerp(V(tx * .84 + sin(an) * D0, py, tz + cos(an) * D0), k); this.g.lerp(V(tx, intro ? por ? -2.2 : 1 : (L[1] || 1.4) - (por ? .02 * L[3] : 0), tz), min(1, k * 1.9)); this.cam.position.copy(this.c); this.cam.lookAt(this.g); this.sky.position.copy(this.c); this.grass.at(this.g.x, this.g.z); }
   fin() { this.state = 'end'; this.te = this.t + 2.6; this.bt.hidden = true; this.look = [0, 1.5, 0, 16]; this.say('Köszönjük!', 'gold'); this.uk = 2; sfx('cheer'); sfx('win'); stopMusic(); this.toss(140); }
-  quit() { if (this.state === 'gone') return; const n = this.res.length, st = this.state; this.state = 'gone'; stopMusic(); if (st === 'intro') return this.done(null); while (this.res.length < this.acts.length) this.res.push(this.res.length === n && this.q ? this.q.reduce((a, b) => a + (b || 0), 0) / 3 : .3); this.done(this.res); }
+  quit() { if (this.state === 'gone' || this.state === 'act' && !sure(this)) return; const n = this.res.length, st = this.state; this.state = 'gone'; stopMusic(); if (st === 'intro') return this.done(null); while (this.res.length < this.acts.length) this.res.push(this.res.length === n && this.q ? this.q.reduce((a, b) => a + (b || 0), 0) / 3 : .3); this.done(this.res); }
   resize(w, h) { this.cam.aspect = w / h; this.cam.fov = w < h ? 56 : 44; this.cam.updateProjectionMatrix(); }
   render() { this.gl.render(this.scene, this.cam); }
   close() { stopMusic(); clearTimeout(this.tt); removeEventListener('keydown', this.kd); this.clear(); dispose(this.scene); this.cm.dispose(); this.cf.material.dispose(); this.splat.tex?.dispose(); this.scene.userData.env?.dispose(); this.sun.dispose(); [WET.value, SNOW.value] = this.wet0; this.box.innerHTML = ''; }

@@ -55,8 +55,8 @@ export function outNight(S, h, s, fed) {
 // előrejelzés a ló lapjára: hogyan telelne kint
 export const winterView = (S, h) => { const c = (1 - [0, .2, .4, .6, .75, .88][S.b.rideg]) * (1 - Math.max(0, hard(h)) * .3) * (hard(h) < 0 ? 1.4 : 1) * (h.age > 20 ? 1.3 : 1); return c < .3 ? ['g', 'Télen is jól lesz'] : c < .6 ? ['y', 'A telet megérzi'] : ['r', 'Télre hozd be']; };
 export function muck(S, h) { if (h.out || (h.bed ?? 80) > 92) return false; h.bed = 100; h.mood = clamp(h.mood + 4); S.st.muck++; M.emit('muck', h); return true; }
-// a ló elhagyja a tanyát: az alátétje visszakerül a kamrába
-export function leave(S, h) { const i = S.horses.indexOf(h); if (i < 0) return; M.K.left(S, h); S.horses.splice(i, 1); h.pad = null; for (const g of S.guests) if (g.h === h.id && g.s === 'wait') g.h = null; }
+// a ló elhagyja a tanyát: az alátétje visszakerül a kamrába, a megkezdett óráját még befejezi, a többi vendége új lovat kap
+export function leave(S, h) { const i = S.horses.indexOf(h); if (i < 0) return; for (const g of S.guests) if (g.h === h.id) { if (g.s === 'run') M.endLesson(S, g, h); else if (g.s === 'wait') g.h = null; } M.K.left(S, h); S.horses.splice(i, 1); h.pad = null; if (S.auc) S.auc.own = S.auc.own.filter(o => o.id !== h.id); }
 
 /* ---------- bérló betegsége: a gazda dolga és költsége ---------- */
 export function tellOwner(S, h) {
@@ -80,7 +80,7 @@ export function buyLand(S, i) { const l = D.LAND[i]; if (S.land[i] || S.money < 
 // self: te magad ültél a traktoron; neat: mennyire lett szép munka (0–1)
 export function mow(S, i, self = false, neat = 1) {
   const l = S.land[i]; if (mowProblem(S, i)) return null; const fee = mowFee(S, i, self); if (S.money < fee) return null; if (fee) M.pay(S, -fee, 'Földek');
-  l.q = l.g > 112 ? Math.max(.5, 1 - (l.g - 112) * .014) : l.g < 70 ? .94 : 1; l.y = cutYield(S, i, self ? .92 + neat * .18 : 1); l.st = 1; l.dry = 0; l.g = 0; S.st.mows++; if (self) S.st.selfmow++; M.emit('mow', i); M.goals(S); return l;
+  l.q = l.g > 112 ? Math.max(.5, 1 - (l.g - 112) * .014) : l.g < 70 ? .94 : 1; l.y = cutYield(S, i, self ? .92 + neat * .18 : 1); l.st = 1; l.dry = 0; l.wet = 0; l.g = 0; S.st.mows++; if (self) S.st.selfmow++; M.emit('mow', i); M.goals(S); return l;
 }
 export function sellHay(S, n) { n = Math.min(n, S.hay); if (n <= 0) return false; M.pay(S, n * hayWorth(S), 'Szénaeladás'); S.hay -= n; return true; }
 export const hayWorth = S => Math.round(S.hayPrice0 * haySell(S) * (.6 + .4 * (S.hq ?? .6)) / 10) * 10;
