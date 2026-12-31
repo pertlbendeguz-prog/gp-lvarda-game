@@ -91,7 +91,7 @@ function party(S) {
   const l = S.b.hotel, k = pick(l > 1 ? ['par', 'csalad', 'csalad', 'barat', 'nagyi', 'ceg'] : ['par', 'csalad', 'barat', 'nagyi']), sz = { par: 2, nagyi: 2, csalad: irnd(3, 4), barat: irnd(3, 4), ceg: irnd(6, 8) }[k], L = pick(D.LAST);
   return { id: S.nid++, k, sz, n: { par: L + ' házaspár', nagyi: L + ' nagyszülők', csalad: L + ' család', barat: pick(D.FIRST) + ' és a barátai', ceg: L + ' Kft. csapata' }[k], d: irnd(2, 3), t: pick(Object.keys(D.TOUR)), look: irnd(0, 9999), s: 'wait' };
 }
-export function hotelMorning(S) { const H = S.hot; if (!S.b.hotel) return; H.g = H.g.filter(p => p.s === 'wait' && --p.d > 0); const m = D.PARTY[S.b.hotel]; while (H.g.length < m && (H.g.length < 1 || R() < .7)) H.g.push(party(S)); for (const h of S.horses) h.dr = 0; }
+export function hotelMorning(S) { const H = S.hot; if (!S.b.hotel) return; H.g = H.g.filter(p => p.s === 'wait' && --p.d > 0); const m = D.PARTY[S.b.hotel]; while (H.g.length < m && (H.g.length < 1 || R() < .7)) H.g.push(party(S)); }
 // kocsik
 export const winterOk = S => M.seasonOf(S) === 3 || S.wx === 'snow';
 export const carrOf = (S, p) => Object.keys(D.CARR).filter(k => S.carr[k] && D.CARR[k].seats >= p.sz && (!D.CARR[k].w || winterOk(S))).sort((a, b) => D.CARR[b].pay - D.CARR[a].pay);

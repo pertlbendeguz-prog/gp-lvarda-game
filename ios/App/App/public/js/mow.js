@@ -5,7 +5,7 @@ import { TM } from './world.js';
 import { tractor } from './telep.js';
 import { swath } from './field.js';
 import { Leaves, leafMesh } from './look.js';
-import { ic } from './icons.js';
+import { ic, sure } from './icons.js';
 import { sfx, buzz, hum } from './audio.js';
 const { T, C, Kit, seed } = A, { sin, cos, atan2, hypot, PI, abs, max, min, round, floor, random } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, wrap = d => atan2(sin(d), cos(d)), V = (x, y, z) => new T.Vector3(x, y, z);
 const VMAX = 7.2, NEED = .6, FULL = .975; // m/s; ennyitől fejezhető be; ennyinél magától kész
@@ -50,10 +50,10 @@ export class Mow {
     for (const [i, s] of this.sk.entries()) { const o = s.o, bx = this.x - sin(this.a) * (4.6 + i * 1.7) + cos(this.a) * (i - 1) * 3.2, bz = this.z - cos(this.a) * (4.6 + i * 1.7) - sin(this.a) * (i - 1) * 3.2, dx = bx - o.position.x, dz = bz - o.position.z, l = hypot(dx, dz), near = hypot(this.x - o.position.x, this.z - o.position.z); if (near < 3.6 && s.fly <= 0) { s.fly = 1.6; s.fa = atan2(o.position.x - this.x, o.position.z - this.z); } if (s.fly > 0) { s.fly -= dt; const u = 1 - s.fly / 1.6; o.position.y = sin(PI * clamp(u, 0, 1)) * 1.7; o.position.x += sin(s.fa) * dt * 3.4; o.position.z += cos(s.fa) * dt * 3.4; o.rotation.y = s.fa; continue; } o.position.y = 0; s.w -= dt; if (l > 5 || s.w > 0 && s.go) { const sp = l > 12 ? 2.6 : .9; o.rotation.y += wrap(atan2(dx, dz) - o.rotation.y) * min(1, dt * 3); o.position.x += sin(o.rotation.y) * sp * dt; o.position.z += cos(o.rotation.y) * sp * dt; s.ph += sp * dt * 3.2; o.rotation.x = 0; } else o.rotation.x = max(0, sin(this.t * 1.7 + i * 2)) * .5; if (s.w < 0) { s.w = 1 + random() * 3; s.go = random() < .5; } o.userData.leg.forEach((g, q) => { g.rotation.x = sin(s.ph + q * PI) * .5; }); }
   }
   cam(k) {
-    const w = this.w, c = w.cam, por = c.aspect < 1, [cx, cz, W, d] = this.rect; let p, l; if (this.state === 'intro') { const a = this.a + 2.35 + sin(this.t * .25) * .3; p = V(this.x + sin(a) * 9, 3.1, this.z + cos(a) * 9); l = V(this.x + 1, .4, this.z); c.fov = por ? 52 : 40; } else { const fx = clamp(this.x, cx - W / 2 + 4, cx + W / 2 - 6), fz = clamp(this.z, cz - d / 2 + (por ? 5.5 : 9), cz + d / 2 - (por ? 5.5 : 9)), D0 = por ? 27 : 24; p = V(fx - D0 * .62 + 4, D0 * .82, fz); l = V(fx + 5.2, 0, fz); c.fov = por ? 50 : 42; }
+    const w = this.w, c = w.cam, por = c.aspect < 1, [cx, cz, W, d] = this.rect; let p, l; if (this.state === 'intro') { const a = this.a + 2.35 + sin(this.t * .25) * .3; p = V(this.x + sin(a) * 9, 3.1, this.z + cos(a) * 9); l = V(this.x + 1, .4, this.z); c.fov = por ? 52 : 40; } else { const s = por ? 3 : 13, X = this.x + sin(this.a) * this.v * .28, Z = this.z + cos(this.a) * this.v * .28, fx = min(clamp(X, cx - W / 2 + 4, cx + W / 2 - 6), X + (por ? 3 : 1)), fz = clamp(clamp(Z, cz - d / 2 + (por ? 5.5 : 9), cz + d / 2 - (por ? 5.5 : 9)), Z - s, Z + s) /* a rét szélén is képben marad a traktor */, D0 = por ? 27 : 24; p = V(fx - D0 * .62 + 4, D0 * .82, fz); l = V(fx + 5.2, 0, fz); c.fov = por ? 50 : 42; }
     if (!this.cp) { this.cp = p; this.cl = l; } else { this.cp.lerp(p, k); this.cl.lerp(l, k); } c.position.copy(this.cp); c.updateProjectionMatrix(); c.lookAt(this.cl); w.sky.position.copy(this.cp); w.grass.mesh.visible = true; w.grass.at(this.cl.x, this.cl.z); const sun = w.sun, q = sun.position.clone().sub(sun.target.position); sun.target.position.set(this.cl.x, 0, this.cl.z); sun.position.copy(sun.target.position).add(q); const sc = sun.shadow.camera; if (sc.right !== 30) { sc.left = sc.bottom = -30; sc.right = sc.top = 30; sc.updateProjectionMatrix(); }
   }
-  quit() { if (this.pct >= NEED) return this.finish(); if (this.state === 'end') return; this.state = 'end'; this.done(null); }
+  quit() { if (this.state === 'end' || this.state === 'run' && this.pct > .04 && !sure(this)) return; if (this.pct >= NEED) return this.finish(); this.state = 'end'; this.done(null); }
   finish(full) { if (this.state === 'end') return; this.state = 'end'; this.v = 0; hum(0); const q = full ? 1 : clamp((this.pct - NEED) / (FULL - NEED), 0, 1); setTimeout(() => this.done(q), full ? 900 : 60); }
   resize(w, h) { this.w.resize(w, h); this.cp = null; }
   render() { this.w.render(); }
