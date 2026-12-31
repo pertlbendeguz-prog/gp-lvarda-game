@@ -41,11 +41,19 @@ const fit1 = { nyugi: (S, h) => M.calmE(h) >= 62 && h.clean >= 55, eros: (S, h) 
 const rank1 = { nyugi: h => M.calmE(h) + h.clean * .4, eros: h => h.en + h.hp * .5, poni: h => h.calm + h.clean * .5, szurke: h => h.clean + h.mood * .5 + h.age, fogat: h => M.fogV(h) + h.clean * .3 };
 const NO = { nyugi: 'Nyugodt, tiszta ló kell hozzá', eros: 'Kipihent, erős ló kell hozzá', poni: 'Póni kell hozzá', szurke: 'Szürke ló kell hozzá', fogat: 'Két kipihent, legalább négyéves ló kell hozzá' };
 export const kerN = q => q.n;
-export function kerCast(S, q) { const by = D.KER[q.k].by, L = S.horses.filter(h => M.canWork(S, h) && !h.busy && !h.shown && !S.guests.some(g => g.h === h.id && g.s === 'wait') && h.en >= 30 && fit1[by](S, h)).sort((a, b) => rank1[by](b) - rank1[by](a)).slice(0, q.n); return L; }
+const KEN = { nyugi: 12, eros: 32, poni: 12, szurke: 12, fogat: 22 }; // ennyire fárad el benne a ló
+const booked = (S, h) => S.guests.some(g => g.h === h.id && g.s === 'wait');
+// 0 szabad; 1 van még mára vendége, de bírja utána is; 2 a vendégének másik ló kell
+export const kerLoad = (S, q, h) => !booked(S, h) ? 0 : M.enLeft(S, h) >= KEN[D.KER[q.k].by] ? 1 : 2;
+export function kerCast(S, q) { const by = D.KER[q.k].by; return S.horses.filter(h => M.canWork(S, h) && !h.busy && !h.shown && h.en >= 30 && fit1[by](S, h)).sort((a, b) => kerLoad(S, q, a) - kerLoad(S, q, b) || rank1[by](b) - rank1[by](a)).slice(0, q.n); }
+// van-e ilyen ló egyáltalán, a mai állapotától függetlenül; ha igen, megmondjuk, mi hiányzik még
+const kind = { nyugi: h => h.calm >= 62, eros: h => M.size(h) >= .93, poni: h => M.size(h) < .9, szurke: h => M.has(h.g, 'G') && h.age >= 4, fogat: h => h.age >= 4 };
+const lack = (S, by, h) => h.sick ? [7, 'beteg'] : h.preg && h.preg.due - S.day < 5 ? [8, 'hamarosan ellik'] : h.shown ? [5, 'ma már versenyzett'] : h.busy ? [1, 'most dolgozik, utána mehet'] : by === 'nyugi' && h.clean < 55 ? [0, 'koszos, előbb ápold le'] : h.en < ({ eros: 50, fogat: 35 }[by] || 30) ? [4, 'ma már fáradt hozzá'] : by === 'eros' && h.hp <= 55 ? [6, 'nincs elég jó erőben'] : by === 'nyugi' ? [3, 'most feszült, mozgasd meg'] : [9, ''];
+function kerLack(S, q) { const by = D.KER[q.k].by, L = S.horses.filter(h => h.own && M.adult(h) && !M.retired(h) && kind[by](h)); if (L.length < q.n) return NO[by]; const ok = kerCast(S, q), b = L.filter(h => !ok.includes(h)).map(h => [h, ...lack(S, by, h)]).sort((a, b) => a[1] - b[1])[0]; return b?.[2] ? b[0].n + ' ' + b[2] : NO[by]; }
 export const kerAt = (S, q) => { const K = D.KER[q.k]; return K.k === 'ido' ? clamp(K.kd(S) - q.b, 0, q.n) : 0; };
 // miért nem megy még; üres, ha teljesíthető
 export function kerProblem(S, q) {
-  const K = D.KER[q.k]; if (K.hay) return S.hay < q.n ? 'Nincs ennyi szénád, most ' + S.hay + ' adag van' : ''; if (K.feed) return S.fdk[K.feed] < q.n ? 'Nincs ennyi zabod, most ' + S.fdk[K.feed] + ' adag van' : ''; if (K.k === 'ido') return kerAt(S, q) < q.n ? 'Még ' + (q.n - kerAt(S, q)) + ' hiányzik' : ''; if (S.phase !== 'day') return 'Holnap reggel'; return kerCast(S, q).length < q.n ? NO[K.by] : '';
+  const K = D.KER[q.k]; if (K.hay) return S.hay < q.n ? 'Nincs ennyi szénád, most ' + S.hay + ' adag van' : ''; if (K.feed) return S.fdk[K.feed] < q.n ? 'Nincs ennyi zabod, most ' + S.fdk[K.feed] + ' adag van' : ''; if (K.k === 'ido') return kerAt(S, q) < q.n ? 'Még ' + (q.n - kerAt(S, q)) + ' hiányzik' : ''; if (S.phase !== 'day') return 'Holnap reggel'; return kerCast(S, q).length < q.n ? kerLack(S, q) : '';
 }
 const EASY = ['szena', 'szant', 'oszt', 'kilov', 'patko', 'gyerek']; // amíg nem ismernek, egyszerű dolgokat kérnek
 export const kerMax = S => 1 + (faluRank(S) > 0 ? 1 : 0) + (faluRank(S) > 2 ? 1 : 0);
@@ -58,8 +66,8 @@ export function kerMorning(S) {
   if (S.day >= F.nx && F.k.length < kerMax(S)) { const q = makeKer(S); if (q) { F.k.push(q); F.last = q.k; F.nx = S.day + 2; F.nw = 1; } }
 }
 export function kerDo(S, i) {
-  const q = S.falu.k[i]; if (!q || kerProblem(S, q)) return null; const K = D.KER[q.k]; let L = []; if (K.hay) S.hay -= q.n; else if (K.feed) S.fdk[K.feed] -= q.n; else if (K.k === 'most') { L = kerCast(S, q); for (const h of L) { h.en = clamp(h.en - (K.by === 'eros' ? 32 : K.by === 'fogat' ? 22 : 12)); h.clean = clamp(h.clean - 6); h.mood = clamp(h.mood + 4); M.moved(S, h, 22); if (K.by === 'fogat') { h.dr = (h.dr || 0) + 1; M.fogGain(S, h, .8); } } }
-  S.falu.k.splice(i, 1); S.st.kerok++; M.pay(S, q.pay, 'Szívesség'); M.addRep(S, 3 + q.t); trust(S, q.t); S.falu.nx = Math.max(S.falu.nx, S.day + 1); M.note(S, D.KER[q.k].n + ': ' + D.FNEP[K.who].n + ' nagyon hálás.', 'good'); if (M.on(S, 'boss') && S.phase === 'day' && L.length) M.autoAssign(S); M.goals(S); return { q, L, who: K.who };
+  const q = S.falu.k[i]; if (!q || kerProblem(S, q)) return null; const K = D.KER[q.k]; let L = [], wait = []; if (K.hay) S.hay -= q.n; else if (K.feed) S.fdk[K.feed] -= q.n; else if (K.k === 'most') { L = kerCast(S, q); for (const h of L) { h.en = clamp(h.en - KEN[K.by]); for (const g of S.guests.filter(g => g.h === h.id && g.s === 'wait').sort((a, b) => b.t - a.t)) if (M.enLeft(S, h) < 0) { g.h = null; wait.push(g); } h.clean = clamp(h.clean - 6); h.mood = clamp(h.mood + 4); M.moved(S, h, 22); if (K.by === 'fogat') { h.dr = (h.dr || 0) + 1; M.fogGain(S, h, .8); } } }
+  S.falu.k.splice(i, 1); S.st.kerok++; M.pay(S, q.pay, 'Szívesség'); M.addRep(S, 3 + q.t); trust(S, q.t); S.falu.nx = Math.max(S.falu.nx, S.day + 1); M.note(S, D.KER[q.k].n + ': ' + D.FNEP[K.who].n + ' nagyon hálás.', 'good'); M.autoAssign(S, wait); if (M.on(S, 'boss') && S.phase === 'day' && L.length) M.autoAssign(S); M.goals(S); return { q, L, who: K.who, left: wait.filter(g => !g.h).length };
 }
 export const kerReady = S => S.falu.k.filter(q => !kerProblem(S, q)).length;
 
