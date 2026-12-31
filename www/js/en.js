@@ -3490,6 +3490,7 @@ export default {
 "Alap sorrend": "Default order",
 "Név szerint": "By name",
 "Kor szerint": "By age",
+"Nem szerint": "By sex",
 "Energia szerint": "By energy",
 "Érték szerint": "By value",
 "Ugrás szerint": "By jumping",
