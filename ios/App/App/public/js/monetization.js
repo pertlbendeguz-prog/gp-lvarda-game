@@ -11,7 +11,7 @@ export const CFG = {
   // Csak a kábelen telepíthető próbaváltozatban igaz (az ios-ipa.yml állítja át): ott a vásárlás szimulált. A repóban maradjon hamis.
   proba: false,
   // A webes változatban nincs reklám, ezért ott a napi ajándékok reklám nélkül járnak.
-  webFree: true, vipDays: 30, vipGems: 5, limit: { boost: 3, en: 3 },
+  webFree: true, vipDays: 30, vipGems: 5, limit: { boost: 3, en: 3, epit: 5 },
   // A Google Play-változatban most nincs vásárlás és reklám, ezért ott is ez a szabály érvényes (lásd GOOGLE_PLAY.md).
 };
 // k: c = elfogyó, n = végleges, v = 30 napos bérlet (nem újul meg magától)
