@@ -83,8 +83,9 @@ export function newGame(name) {
 }
 /* ---------- korábbi mentések kiegészítése: minden új mező itt kap alapértéket ---------- */
 export function upgrade(S) {
-  const old = (S.rev || 2) < 3; for (const k in D.BUILD) S.b[k] ??= 0; for (const k in D.STAFF) S.staff[k] ??= 0;
-  for (const [k, v] of Object.entries({ sl: {}, auto: {}, free: {}, cols: ['lila'], col: 'lila', dbl: 0, top: 0, visits: 0, br: 0, got: {}, ads: {} })) S[k] ??= v;
+  const old = (S.rev || 2) < 3; if (!S.epit && S.day > 1) S.n33 = 1; for (const k in D.BUILD) S.b[k] ??= 0; for (const k in D.STAFF) S.staff[k] ??= 0;
+  for (const [k, v] of Object.entries({ sl: {}, auto: {}, free: {}, cols: ['lila'], col: 'lila', dbl: 0, top: 0, visits: 0, br: 0, got: {}, ads: {}, epit: {} })) S[k] ??= v;
+  for (const k in S.epit) if (!D.BUILD[k] || D.BUILD[k].cost[S.b[k]] == null || !(S.epit[k]?.s > 0)) delete S.epit[k];
   S.st ||= {}; for (const k of ['trained', 'prac', 'treats', 'rides', 'decos', 'closed', 'edu', 'quests', 'world', 'worldhome', 'shoes', 'tours']) S.st[k] ??= 0;
   for (const h of [...S.horses, ...S.market, ...S.studs, ...S.board]) { h.edu ||= {}; h.jegy ||= []; h.ep ??= null; }
   S.ema ??= Math.max(0, S.hist.length ? S.hist.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, S.hist.length) : 0);
@@ -333,7 +334,20 @@ export function teach(S, h, d) {
 export function breed(S, m, sire, fee = 0) { if (m.sex !== 'k' || !adult(m) || m.preg || !S.b.foal || m.age > 20) return false; if (S.money < fee) return false; if (fee) pay(S, -fee, 'Fedeztetés'); m.preg = { due: S.day + 8, sire: { n: sire.n, b: sire.b, g: sire.g, p: sire.p, calm: sire.calm, gen: sire.gen || 0, id: sire.id, pid: sire.pid || null, star: sire.star || 0, ...K.sireRec(sire) }, kin: kin(m, sire) ? 1 : 0 }; m.plan = null; note(S, m.n + ' vemhes, a csikó ' + E9.az(S.day + 8) + ' ' + (S.day + 8) + '. napon várható.', 'good'); return true; }
 
 /* ---------- vásárlás, építés ---------- */
-export function build(S, k) { const l = S.b[k], c = D.BUILD[k].cost[l]; if (c == null || S.money < c || S.rep < D.BUILD[k].rep[l]) return false; pay(S, -c, 'Építkezés'); const was = k === 'stable' ? F.wingN(S, 0) : k === 'barn' ? F.wingN(S, 1) : 0; S.b[k]++; F.grown(S, k, was); if (k === 'hotel' && l === 0) { S.carr.homok = 1; Q.hotelMorning(S); } note(S, D.BUILD[k].n + ': ' + D.BUILD[k].d[l], 'good'); emit('build', k); goals(S); return true; }
+// Az építkezés valódi időben halad, akkor is, ha a játék zárva van. Amíg tart, az épület a régi szintjén működik tovább.
+const nice = s => s < 20 ? Math.round(s) : s < 60 ? Math.round(s / 5) * 5 : s < 600 ? Math.round(s / 30) * 30 : s < 3600 ? Math.round(s / 60) * 60 : Math.round(s / 300) * 300;
+export const buildSec = (k, l) => { const E = D.EPIT; return Math.max(3, nice(Math.min(E.max, E.base * Math.pow(D.BUILD[k].cost[l] / E.cost, E.pow)))); };
+export const dur = s => { s = Math.ceil(s); const m = Math.floor(s / 60), h = Math.floor(m / 60); return s < 60 ? s + ' mp' : m < 60 ? m + ' perc' + (s % 60 ? ' ' + s % 60 + ' mp' : '') : h + ' óra' + (m % 60 ? ' ' + m % 60 + ' perc' : ''); };
+// visszaszámláló: 0:07, 4:32, 1:12:05
+export const tick2 = s => { s = Math.ceil(s); const p = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600); return (h ? h + ':' + p(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + p(s % 60); };
+export function buildLeft(S, k, now = Date.now()) { const e = S.epit[k]; if (!e) return 0; if (now < e.a) e.a = now; return Math.max(0, e.s - (now - e.a) / 1e3); } // ha közben visszaállították az órát, onnan számoljuk újra
+export const buildAt = (S, k, now) => S.epit[k] ? 1 - buildLeft(S, k, now) / S.epit[k].s : 0;
+export const buildGems = (S, k, now) => Math.max(1, Math.ceil(D.EPIT.gem * Math.sqrt(buildLeft(S, k, now) / 60)));
+export function build(S, k, now = Date.now()) { const l = S.b[k], c = D.BUILD[k].cost[l]; if (S.epit[k] || c == null || S.money < c || S.rep < D.BUILD[k].rep[l]) return false; pay(S, -c, 'Építkezés'); S.epit[k] = { a: now, s: buildSec(k, l) }; note(S, D.BUILD[k].n + ': elkezdődött a munka'); return true; }
+export function built(S, k) { if (!S.epit[k]) return false; delete S.epit[k]; const l = S.b[k], was = k === 'stable' ? F.wingN(S, 0) : k === 'barn' ? F.wingN(S, 1) : 0; S.b[k]++; F.grown(S, k, was); if (k === 'hotel' && l === 0) { S.carr.homok = 1; Q.hotelMorning(S); } note(S, D.BUILD[k].n + ': ' + D.BUILD[k].d[l], 'good'); emit('build', k); goals(S); return true; }
+export const buildDue = (S, now) => Object.keys(S.epit).filter(k => buildLeft(S, k, now) <= 0);
+export function buildTick(S, now) { const L = buildDue(S, now); for (const k of L) built(S, k); return L; }
+export function buildRush(S, k, now) { return !!S.epit[k] && spend(S, buildGems(S, k, now)) && built(S, k); }
 export function buyHorse(S, h) { if (S.money < h.ask || !F.room(S)) return false; pay(S, -h.ask, 'Lóvásár'); S.market.splice(S.market.indexOf(h), 1); delete h.ask; F.settle(S, h); S.horses.push(h); h.ten = 12; K.put(S, h); note(S, h.n + ' megérkezett a tanyára.', 'good'); emit('horse', h); goals(S); return true; }
 export const sellPrice = (h, S) => Math.round(value(h) * .82 * (S && h.home ? 1 + rank(S) * .08 : 1) * (S ? K.lineSell(S, h) : 1) / 1e3) * 1e3;
 export const lastOwn = (S, h) => !S.horses.some(x => x.own && x !== h && !x.auc); // nélküle nem maradna saját ló (az árverésre beadott nem számít)

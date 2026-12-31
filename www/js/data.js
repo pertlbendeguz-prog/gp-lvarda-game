@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.2.2'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
+export const VER = '3.3.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -73,6 +73,9 @@ export const BUILD = {
   fogat:  { n: 'Hajtópálya', cost: [40e6, 110e6, 260e6], rep: [540, 740, 880], d: ['Füves pálya bójakapukkal', 'Maratonakadályok, vízzel és híddal', 'Fogathajtó stadion, négyesfogat'], up: 'Fogatlovakat képezhetsz, és minden évszak 3., 7. és 11. napján akadályhajtó versenyt rendezel. Drága a fenntartása is.' },
   galopp: { n: 'Galopp-pálya', cost: [60e6, 170e6, 400e6], rep: [600, 800, 920], d: ['Homokkör, lelátó, startgép', 'Gyeppálya, fedett tribün', 'Nemzetközi pálya, villanyfénnyel'], up: 'Reggelente vágtaedzés, és minden évszak 2., 6. és 10. napján galoppfutam a saját pályádon, nézőkkel és nagy díjakkal. A tanya legdrágább építkezése, a fenntartása is sokba kerül.' },
 };
+// Építési idő valódi időben, az árból számolva: base másodperc az első, cost Ft-os épület, és az árral nő, legfeljebb max másodperc.
+// Az azonnali befejezés gem × √perc arany patkó, reklámért naponta a monetization.js CFG.limit.epit szerint; ha már csak min másodperc van hátra, nem kínáljuk fel.
+export const EPIT = { base: 4, cost: 160e3, pow: 1.1, max: 4 * 3600, gem: 1.2, min: 10 };
 // a nagy telepek napi fenntartása szintenként; a többi épületé szint × szint × 900 Ft
 export const UPK = { camp: [0, 4e3, 12e3, 30e3], walker: [0, 3e3, 9e3, 24e3], solar: [0, 4e3, 13e3, 34e3], therapy: [0, 3e3, 10e3, 26e3], galopp: [0, 60e3, 160e3, 380e3], fogat: [0, 40e3, 110e3, 250e3], hotel: [0, 18e3, 60e3, 160e3, 380e3] };
 // eddig a szintig változik az épület alakja, fölötte zászlókkal és díszekkel gazdagodik

@@ -25,6 +25,7 @@ export const PLOT = { // középpont, forgatás, helyigény (sz, m), kamera-táv
   ...Object.fromEntries(Object.entries(D.SITES8).map(([k, [x, z, w, d]]) => [k, [x, z, 0, w, d, { walker: 40, solar: 34, therapy: 46 }[k]]])),
   ...Object.fromEntries(Object.entries(D.SITES9).map(([k, [x, z, w, d]]) => [k, [x, z, 0, w, d, 52]])),
 };
+const FLAT = { round: 1, paddock: 1, sand: 1, jump: 1, trail: 2, foal: 1, rideg: 1, galopp: 2, fogat: 1, camp: 1 }, OPEN = { therapy: 1, walker: 1, truck: 1, hay: 2, solar: 2 }; // építkezéskor: FLAT: pálya vagy karám, nincs fala (2: a közepe bővítéskor is szabad); OPEN: bővítéskor nem kell elé állvány (2: nyitott az eleje, az állvány az eresz elé kerül)
 export const LV = (S, k) => k === 'assoc' ? S.assoc?.lv || 0 : k === 'coop' ? S.coop?.lv || 0 : S.b[k] || 0; // az egyesület és a szövetkezet szintje nem az épületek között van
 const IN = { stable: 1, barn: 1, big: 1, hall: 1 }; // itt a ló bent van, kívülről nem látszik
 const PAD = [[-32, 8, 20, 16], [-32, -11, 20, 16], [-32, 26, 20, 14]], HUB = [0, 2], RID = [-55, -66, 36, 32], SHOWN = 20; // RID: a ridegszállás legelője; SHOWN: ennyi ló van egyszerre a karámokban
@@ -50,7 +51,7 @@ export const edge = (x, z) => hypot(x, Math.max(0, Math.abs(z + 52) - 60)) > 158
 // tömör dolgok: épületek és bekerített pályák téglalapjai, díszek és kapuoszlopok körei; no: amelyik telek most járható
 export function solids(S, no) {
   const B = [], O = [...S.deco.map(d => [d.x, d.z, .9]), [-3, 46, .5], [3, 46, .5], [-5.4, 46, .4], [5.4, 46, .4], [-114, 20, 4.4], [112, -64, 2.4]];
-  for (const k in PLOT) { const l = LV(S, k), [x, z, , w, d] = PLOT[k]; if (!l || k === 'trail' || k === no) continue; if (k === 'paddock') [[-32, 8, 20, 16], [-32, -11, 20, 16], [-32, 26, 20, 14]].slice(0, Math.min(3, l)).forEach(p => B.push(p)); else if (k === 'hotel') { if (l < 3) { B.push([x + (l > 1 ? 1 : 2), z - 8, l > 1 ? 25 : 16.5, 11.5]); B.push(l > 1 ? [x - 15, z - 2, 9, 6] : [x - 11.2, z - 5, 7, 6]); O.push([x, z + 7.6, 2.7]); if (l > 1) B.push([x + 9.5, z + 3.4, 8, 5]); } else { B.push([x, z - 8.6, 34, 12.6], [x - 16.4, z - 5, 9, 17], [x + 16.4, z - 5, 9, 17], [x - 14.5, z + 9.6, 9, 6], [x + 14, z + 10, 9, 7]); O.push([x, z + 9.2, 3]); } } else { const f = k === 'rideg' || k === 'big' || k === 'galopp' || k === 'fogat' ? .97 : .86; B.push([x, z, w * f, d * f]); } } return [B, O];
+  for (const k in PLOT) { const l = LV(S, k) || (S.epit?.[k] ? 1 : 0), [x, z, , w, d] = PLOT[k]; if (!l || k === 'trail' || k === no) continue; if (k === 'paddock') [[-32, 8, 20, 16], [-32, -11, 20, 16], [-32, 26, 20, 14]].slice(0, Math.min(3, l)).forEach(p => B.push(p)); else if (k === 'hotel') { if (l < 3) { B.push([x + (l > 1 ? 1 : 2), z - 8, l > 1 ? 25 : 16.5, 11.5]); B.push(l > 1 ? [x - 15, z - 2, 9, 6] : [x - 11.2, z - 5, 7, 6]); O.push([x, z + 7.6, 2.7]); if (l > 1) B.push([x + 9.5, z + 3.4, 8, 5]); } else { B.push([x, z - 8.6, 34, 12.6], [x - 16.4, z - 5, 9, 17], [x + 16.4, z - 5, 9, 17], [x - 14.5, z + 9.6, 9, 6], [x + 14, z + 10, 9, 7]); O.push([x, z + 9.2, 3]); } } else { const f = k === 'rideg' || k === 'big' || k === 'galopp' || k === 'fogat' ? .97 : .86; B.push([x, z, w * f, d * f]); } } return [B, O];
 }
 const LOOP = [[106, 52], [98, 56.4], [60, 55], [0, 54], [-60, 55], [-80, 54.6], [-87, 46], [-87, 0], [-87, -40], [-87, -84], [-82, -96], [-70, -98.4], [0, -98.4], [70, -98.4], [82, -96], [87, -84], [87, -40], [87, 6], [83.3, 19], [83.3, 45], [94, 55]]; // a körút pontjai; keleten kikerüli a szálló oldalszárnyát
 // a kocsi utasai: a csapat fajtája szerint öltöztetve
@@ -64,19 +65,19 @@ export class World {
     this.r = renderer; this.scene = new T.Scene(); this.scene.fog = new T.Fog(0xd9f0fb, 130, 430); this.cam = new T.PerspectiveCamera(32, 1, 1, 900);
     this.t = { x: 0, z: 0 }; this.dist = 54; this.yaw = .42; this.pitch = .62; this.goal = null; this.plan = 0; this.planOn = false; this.time = 0;
     this.sky = makeSky(); this.scene.add(this.sky); this.hemi = new T.HemisphereLight(0xe4f2ff, 0x7c7a4c, .9); this.scene.add(this.hemi); this.sun = makeSun(); this.scene.add(this.sun, this.sun.target);
-    this.land = new T.Group(); this.built = new T.Group(); this.decos = new T.Group(); this.life = new T.Group(); this.scene.add(this.land, this.built, this.decos, this.life); this.act = new Map(); this.walk = []; this.bk = {}; this.season = -1; this.staff = []; this.pops = [];
+    this.land = new T.Group(); this.built = new T.Group(); this.works = new T.Group(); this.wk = {}; this.decos = new T.Group(); this.life = new T.Group(); this.scene.add(this.land, this.built, this.works, this.decos, this.life); this.act = new Map(); this.walk = []; this.bk = {}; this.season = -1; this.staff = []; this.pops = [];
     this.wx = new Weather(); this.scene.add(this.wx.o); this.fields = new Fields(this.scene); this.fr = 0;
     this.ghost = new T.Group(); this.scene.add(this.ghost); const ring = new T.Mesh(new T.RingGeometry(.92, 1, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffc52e, transparent: true, opacity: .95, depthTest: false })); ring.visible = false; ring.renderOrder = 5; this.ring = ring; this.scene.add(ring); this.sel = null;
   }
   recolor() { for (const s of this.staff) { this.life.remove(s.p); free(s.p); } this.staff = []; this.syncStaff(); }
-  setState(S) { this.S = S; for (const a of this.act.values()) this.drop(a); this.act.clear(); for (const w of this.walk) { this.life.remove(w.p); free(w.p); } this.walk = []; for (const s of this.staff) { this.life.remove(s.p); free(s.p); } this.staff = []; for (const k of ['cT', 'hT']) { this[k]?.free(); this[k] = null; } this.camp9?.free(); this.fk = null; this.wipe(); this.season = -1; this.sync(true); }
+  setState(S) { this.S = S; for (const k in this.wk) { dispose(this.wk[k].o); this.works.remove(this.wk[k].o); } this.wk = {}; for (const a of this.act.values()) this.drop(a); this.act.clear(); for (const w of this.walk) { this.life.remove(w.p); free(w.p); } this.walk = []; for (const s of this.staff) { this.life.remove(s.p); free(s.p); } this.staff = []; for (const k of ['cT', 'hT']) { this[k]?.free(); this[k] = null; } this.camp9?.free(); this.fk = null; this.wipe(); this.season = -1; this.sync(true); }
   wipe() { dispose(this.built); this.built.clear(); this.bk = {}; }
   drop(a) { this.ride(a, false); free(a.o); this.life.remove(a.o); }
   /* ---- felépítés ---- */
   sync(first) {
     const S = this.S, s = M.seasonOf(S); if (s !== this.season) { this.season = s; this.buildLand(s); this.wipe(); this.dk = ''; first = true; }
     let paint = first; for (const k in PLOT) { const lv = LV(S, k), key = lv + ''; if (this.bk[k]?.key === key) continue; paint = true; const old = this.bk[k]; if (old) { dispose(old.o); this.built.remove(old.o); } const o = this.makeB(k, lv); o.userData.plot = k; this.built.add(o); this.bk[k] = { key, o, pop: first || !old ? 1 : 0 }; }
-    const dk = JSON.stringify(S.deco) + s; if (dk !== this.dk) { this.dk = dk; dispose(this.decos); this.decos.clear(); A.setSeason(s); S.deco.forEach((d, i) => { const o = A.DECO3D[d.k](); o.position.set(d.x, 0, d.z); o.rotation.y = d.r; o.userData.deco = i; this.decos.add(o); }); paint = true; } if (paint) { this.paint(); if (this.lamps) this.lamps.dirty = true; }
+    this.syncWorks(); const dk = JSON.stringify(S.deco) + s; if (dk !== this.dk) { this.dk = dk; dispose(this.decos); this.decos.clear(); A.setSeason(s); S.deco.forEach((d, i) => { const o = A.DECO3D[d.k](); o.position.set(d.x, 0, d.z); o.rotation.y = d.r; o.userData.deco = i; this.decos.add(o); }); paint = true; } if (paint) { this.paint(); if (this.lamps) this.lamps.dirty = true; }
     if (this.name !== S.name || this.tk !== this.bk.truck.o) { this.name = S.name; this.tk = this.bk.truck.o; this.sign(); }
     this.fields.sync(S, s); M.boxNos(S);
     const ids = new Set(S.horses.map(h => h.id)); for (const [id, a] of this.act) if (!ids.has(id)) { this.drop(a); this.act.delete(id); }
@@ -84,6 +85,18 @@ export class World {
     { let i = 0; for (const a of this.act.values()) a.r = !a.h.out && !(S.b.foal && (a.h.age < 3 || a.h.preg)) ? i++ : 0; this.rota = Math.max(1, Math.ceil(i / SHOWN)); } // sok lónál csapatokban, váltva mennek ki
     this.syncStaff();
   }
+  // építkezések: amíg egy épület készül, állvány és anyag áll a telkén; üres telken a falak a munkával együtt nőnek
+  syncWorks() {
+    const S = this.S, E = S.epit || {}; for (const k in this.wk) { const w = this.wk[k]; if (E[k] && w.l === S.b[k]) continue; dispose(w.o); this.works.remove(w.o); delete this.wk[k]; }
+    for (const k in E) if (PLOT[k] && !this.wk[k]) {
+      const l = S.b[k], pad = k === 'paddock' && PAD[l < PAD.length ? l : 0], [x, z] = pad || PLOT[k], [w, d] = pad ? [pad[2], pad[3]] : PLOT[k].slice(3), flat = FLAT[k]; let up = null, y = flat ? 2.4 : 4.2;
+      if (l && flat !== 2) { const b = new T.Box3().setFromObject(this.bk[k].o), W = Math.min(14, (b.max.x - b.min.x) * .6), X = clamp((b.max.x + b.min.x) / 2 - x, -3, 3), low = flat || OPEN[k] === 1, wall = low ? null : OPEN[k] ? b.max.z : this.wall(k, x + X, W); up = { x: pad ? 0 : X, w: low ? Math.min(W, 9) : W, h: wall == null ? 0 : Math.min(6, Math.max(2.6, b.max.y * .6)), z: wall != null ? wall - z + .15 : pad ? d / 2 + .3 : b.max.z - z + .2 }; if (up.h) y = up.h + .9; }
+      const o = A.worksite(w, d, up, flat); o.position.set(x, 0, z); o.userData.plot = k; this.works.add(o); this.wk[k] = { l, o, at: [x, z + (up?.h ? up.z : 0), y] };
+    }
+  }
+  // hol a homlokzat: elölről öt sugár, fejmagasság fölött; ami messze kilóg (tornác, lámpa), azt kihagyja
+  wall(k, x, w) { const o = this.bk[k].o, r = new T.Raycaster(), dir = new T.Vector3(0, 0, -1), Z = []; o.updateMatrixWorld(true); for (const q of [-.45, -.22, 0, .22, .45]) { r.set(new T.Vector3(x + q * w, 2.7, PLOT[k][1] + 60), dir); const h = r.intersectObject(o, true)[0]; if (h) Z.push(h.point.z); } if (!Z.length) return null; Z.sort((a, b) => a - b); const m = Z[Z.length >> 1]; return Math.max(...Z.filter(q => q < m + 3)); }
+  siteAt(k) { return this.wk[k]?.at || [PLOT[k][0], PLOT[k][1], 5]; }
   sign() { if (this.signs) for (const m of this.signs) { m.removeFromParent(); dispose(m); } this.signs = []; const m = A.label(this.name, 5.2, .82, '#47214f', '#ffd76a'); m.position.set(0, 4.62, 46.33); const b = m.clone(); b.rotation.y = Math.PI; b.position.z = 45.67; this.signs.push(m, b); this.scene.add(m, b);
     const L = {}, V = []; this.bk.truck?.o.traverse(g => g.userData.names && V.push(g)); for (const g of V) for (const [x, y, z, w, h, ry, c] of g.userData.names) { const q = (L[c] ||= A.label(this.name, 1, h / w, '', c)).clone(); q.scale.setScalar(w); q.position.set(x, y, z); q.rotation.y = ry; g.add(q); this.signs.push(q); } } // a név a lószállítókra is felkerül
   makeB(k, l) {
@@ -149,6 +162,7 @@ export class World {
   update(dt, sp) {
     this.time += dt; const S = this.S, t = this.time, mv = dt * Math.max(1, sp * .8); if (this.hero) A.poseHorse(this.hero, 'idle', 0, t); this.light(this.low ? 505 : this.planOn ? 700 : this.clock(S, dt), dt); TM.value = this.time; const cp = this.cam.position; this.grass.mesh.visible = this.plan < .5 && this.dist < 105; this.grass.at(this.t.x + (cp.x - this.t.x) * .22, this.t.z + (cp.z - this.t.z) * .22);
     for (const k in this.bk) { const b = this.bk[k]; if (b.pop < 1) { b.pop = Math.min(1, b.pop + dt * 1.5); const e = 1 + Math.sin(b.pop * Math.PI * 2.5) * .12 * (1 - b.pop); b.o.children.forEach(c => c.scale.set(1, b.pop < 1 ? Math.max(.05, ss(b.pop, 0, .4)) * e : 1, 1)); } }
+    for (const k in this.wk) { const g = this.wk[k].o.userData.grow; if (g && S.epit[k]) g.scale.y = .1 + .9 * M.buildAt(S, k); }
     if (S.b.walker) { const q = this.bk.walker?.o.children[0]?.userData.spin; this.wa = (this.wa || 0) + (M.walkN(S) ? mv * WV / WALKR[Math.min(3, S.b.walker)] : 0); if (q) q.rotation.y = this.wa; }
     this.outings(dt, mv, t); this.ducks ||= new Ducks(this.scene, Kit); this.ducks.run(t, this.season !== 3 && cp.z < 30 && !(this.S.phase !== 'day' && this.planOn), this.wxAt?.z < -190 ? [this.wxAt.x, this.wxAt.z] : null); this.fr++; { const f = this.cam.getWorldDirection(new T.Vector3()), c = this.cam.position; for (const a of this.act.values()) { if (a.h.id === this.skip) { a.o.visible = false; continue; } const dx = a.o.position.x - c.x, dy = -c.y, dz = a.o.position.z - c.z, l = Math.hypot(dx, dy, dz); a.far = l > 58 || dx * f.x + dy * f.y + dz * f.z < l * .4; this.horse(a, dt, mv, t); } } // ami messze vagy a kamera mögött van, ritkábban mozdul
     for (let i = this.walk.length - 1; i >= 0; i--) { const w = this.walk[i]; if (this.along(w, w.p, mv * 3.4)) { this.life.remove(w.p); free(w.p); this.walk.splice(i, 1); } else { w.ph += mv * 2.3 / w.p.userData.k; A.posePerson(w.p, 'walk', w.ph, { t }); this.near(w.p); } }
@@ -216,7 +230,7 @@ export class World {
   ground(x, y) { const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x, y), this.cam); const o = r.ray.origin, d = r.ray.direction, k = -o.y / d.y; return k > 0 ? V2(o.x + d.x * k, o.z + d.z * k) : null; }
   pick(x, y) {
     let best = null, bd = .09 * (this.cam.aspect < 1 ? 1.25 : 1); const v = new T.Vector3(); for (const a of this.act.values()) if (a.o.visible) { v.set(a.o.position.x, 1.1 * a.o.userData.s, a.o.position.z).project(this.cam); const d = Math.hypot((v.x - x) * Math.min(1, this.cam.aspect), v.y - y); if (d < bd) { bd = d; best = a; } } if (best) return { horse: best.h.id };
-    const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x, y), this.cam); const d = r.intersectObjects(this.decos.children, true)[0], g = this.ground(x, y); if (d) { let o = d.object; while (o && o.userData.deco == null) o = o.parent; if (o) return { deco: o.userData.deco }; } const b = r.intersectObjects(this.built.children, true)[0]; if (b) { let o = b.object; while (o && !o.userData.plot) o = o.parent; if (o) return { plot: o.userData.plot }; }
+    const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x, y), this.cam); const d = r.intersectObjects(this.decos.children, true)[0], g = this.ground(x, y); if (d) { let o = d.object; while (o && o.userData.deco == null) o = o.parent; if (o) return { deco: o.userData.deco }; } const b = r.intersectObjects([...this.built.children, ...this.works.children], true)[0]; if (b) { let o = b.object; while (o && !o.userData.plot) o = o.parent; if (o) return { plot: o.userData.plot }; }
     if (g) { const i = this.fields.at(g.x, g.z); if (i >= 0) return { land: i }; } if (g) for (const k in PLOT) { const [px, pz, , w, dd] = PLOT[k]; if (Math.abs(g.x - px) < w * .44 && Math.abs(g.z - pz) < dd * .44) return { plot: k }; } return null;
   }
   project(x, y, z) { const v = new T.Vector3(x, y, z).project(this.cam); return { x: (v.x + 1) / 2 * this.W, y: (1 - v.y) / 2 * this.H, ok: v.z < 1 }; }

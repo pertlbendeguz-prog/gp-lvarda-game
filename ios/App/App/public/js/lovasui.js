@@ -6,7 +6,7 @@ const { ft, ftk, K, cap } = M; let U;
 const tenC = v => v > 69 ? '#d93a3a' : v > 39 ? '#e59a1c' : '';
 export const tenRow = h => `<div class="attr"><span>Feszültség</span>${U.bar(M.ten(h), 100, tenC(M.ten(h)))}<b>${Math.round(M.ten(h))}</b></div>`;
 const still = h => h.still > 1 ? h.still + ' napja nem mozgott' : h.still ? 'Tegnap nem mozgott' : 'Tegnap is mozgott';
-const promo = (k, x) => { const b = D.BUILD[k], S = U.G.S; return `<div class="note" style="margin-top:8px"><b>${b.n}</b><p class="sml">${x}</p><div style="margin-top:9px">${U.btn('open|bld|' + k, `Megnézem<span class="sml">${S.rep < b.rep[0] ? U.csill(b.rep[0]) + ' csillagtól' : ftk(b.cost[0])}</span>`, 'sm sec wide')}</div></div>`; };
+const promo = (k, x) => { const b = D.BUILD[k], S = U.G.S; return `<div class="note" style="margin-top:8px"><b>${b.n}</b><p class="sml">${x}</p><div style="margin-top:9px">${U.btn('open|bld|' + k, S.epit[k] ? U.epIn(k) : `Megnézem<span class="sml">${S.rep < b.rep[0] ? U.csill(b.rep[0]) + ' csillagtól' : ftk(b.cost[0])}</span>`, 'sm sec wide')}</div></div>`; };
 const lungeBtn = (S, h, c = 'sm') => { const p = M.lungeProblem(S, h); return U.btn('lunge|' + h.id, p || 'Futószár', c + (p ? ' sec' : ''), !!p); };
 const sexC = r => r.sex === 'k' ? 'f' : 'm', short = n => U.esc(n);
 const tile = (S, r, c = '', x = '') => `<button class="ft ${c} ${sexC(r)}" data-a="open|tree|${r.id}">${U.pic(K.face(r))}<b>${short(r.n)}</b>${x ? `<small>${x}</small>` : ''}</button>`;
