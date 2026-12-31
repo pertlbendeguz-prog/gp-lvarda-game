@@ -243,6 +243,9 @@ export function coachPlans(S) {
 export const gearGain = (S, h, a, u = F.sadLikely(S, h, a)) => (u?.sad ? F.sadFit(S, h, u, a).g : 1) * (Q.ownSad(S) ? 1.04 : 1) * (F.padE(h) === a ? 1.06 : 1);
 export const canTrain = (S, a) => [S.b.jump, S.b.sand, S.b.trail][a] > 0;
 export const PLACE = ['jump', 'sand', 'trail'];
+const trainMax = S => 1 + S.staff.instr + (S.b.hall ? 1 : 0) + (S.staff.coach ? 1 : 0), trainReady = (S, h, T) => h.plan && !h.td && !h.busy && canTrain(S, h.plan.a) && F.trainable(S, h) && !h.shown && !S.guests.some(g => g.h === h.id && g.s === 'wait' && g.t < T + 60) && enLeft(S, h) >= 28;
+// a soron következő edzések lovai: ők már előre kimennek a pályára
+export const trainNext = S => S.phase !== 'day' || S.t < 400 || S.t >= 1100 ? [] : S.horses.filter(h => trainReady(S, h, S.t)).slice(0, trainMax(S)).map(h => h.id);
 
 /* ---------- az idő múlása ---------- */
 // egy óra lezárása; h hiányozhat, ha a ló közben új gazdához került: a vendég akkor is fizet
@@ -267,10 +270,9 @@ export function tick(S, dt) {
     }
   }
   if (T >= 480 && T < 1110 && Math.floor(T / 15) !== Math.floor(t0 / 15)) {
-    let run = S.horses.filter(h => h.busy?.tr).length; const max = 1 + S.staff.instr + (S.b.hall ? 1 : 0) + (S.staff.coach ? 1 : 0);
-    for (const h of S.horses) if (run < max && h.plan && !h.td && !h.busy && canTrain(S, h.plan.a) && F.trainable(S, h) && !h.shown) {
-      const soon = S.guests.some(g => g.h === h.id && g.s === 'wait' && g.t < T + 60), r = S.riders.find(x => x.id === h.plan.r) || null;
-      if (soon || enLeft(S, h) < 28 || (r && S.horses.some(o => o.busy?.r === r.id))) continue; h.busy = { at: PLACE[h.plan.a], till: T + 60, tr: 1, r: r?.id, ...F.takeSad(S, h, h.plan.a) }; h.td = 1; run++; emit('train', h);
+    let run = S.horses.filter(h => h.busy?.tr).length; const max = trainMax(S);
+    for (const h of S.horses) if (run < max && trainReady(S, h, T)) {
+      const r = S.riders.find(x => x.id === h.plan.r) || null; if (r && S.horses.some(o => o.busy?.r === r.id)) continue; h.busy = { at: PLACE[h.plan.a], till: T + 60, tr: 1, r: r?.id, ...F.takeSad(S, h, h.plan.a) }; h.td = 1; run++; emit('train', h);
     }
   }
   Q.dayTick(S, t0, T); N.dayTick8(S, t0, T); E9.campTick(S, t0, T); if (t0 < 1020 && T >= 1020 && on(S, 'mgr')) autoShow(S);
