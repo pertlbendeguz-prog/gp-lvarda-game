@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.module.min.js';
 const { sin, cos, PI, max, min, abs, floor, hypot, sqrt } = Math, P2 = PI * 2, C = h => new T.Color(h), V = (x, y, z) => new T.Vector3(x, y, z), clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = T.MathUtils.smoothstep;
 export const seed = s => () => { s = (s * 16807 + 11) % 2147483647; return s / 2147483647; };
-export const TM = { value: 0 }, WET = { value: 0 }, SNOW = { value: 0 }, QL = { grass: 9000, keep: 1, sh: 2048 }; // közös óra a szélhez; a részletesség a telefonhoz igazodik
+export const TM = { value: 0 }, WET = { value: 0 }, SNOW = { value: 0 }, QL = { grass: 14500, keep: 1, sh: 2048, lod: 1, l: 1 }; // közös óra a szélhez; a részletesség a telefonhoz igazodik
 
 /* ---------- zajtextúra: R szálirány, G felhős zaj, B kövek/fugák, A finom szemcse ---------- */
 let NT = null;
@@ -156,8 +156,9 @@ const ENV = new WeakMap();
 export function bakeEnv(gl, sky, scene, ground = 0x6f7f45, k = .55) { let E = ENV.get(gl); if (!E) { E = { p: new T.PMREMGenerator(gl), s: new T.Scene(), g: new T.Mesh(new T.CircleGeometry(400, 20).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: ground })) }; E.g.position.y = -3; ENV.set(gl, E); } const u = sky.material.uniforms, o = scene.userData.env, par = sky.parent, P = sky.position.clone(); u.sd.value = 0; E.g.material.color.set(ground); E.s.add(sky, E.g); sky.position.set(0, 0, 0); const tm = gl.toneMapping; gl.toneMapping = T.NoToneMapping; const rt = E.p.fromScene(E.s, 0, 1, 900); gl.toneMapping = tm; u.sd.value = 1; sky.position.copy(P); par?.add(sky); scene.environment = rt.texture; scene.environmentIntensity = k; scene.userData.env = rt; o?.dispose(); }
 export function makeSun(size = QL.sh, r = 44) { const s = new T.DirectionalLight(0xfff0d2, 3); s.castShadow = true; s.shadow.mapSize.set(size, size); s.shadow.bias = -.0004; s.shadow.normalBias = .035; s.shadow.radius = 2.2; Object.assign(s.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 10, far: 260 }); return s; }
 
-// takarékosabb rajzolás: 0 szép, 1 kevesebb fű, 2 kisebb árnyéktérkép is, 3 fű alig
-export function quality(l, sun) { QL.keep = [1, .6, .45, .2][l]; QL.sh = l > 1 ? 1024 : 2048; if (sun && sun.shadow.mapSize.x !== QL.sh) { sun.shadow.mapSize.set(QL.sh, QL.sh); sun.shadow.map?.dispose(); sun.shadow.map = null; } }
+// rajzolási fokozatok: képsűrűség, fű, árnyéktérkép, milyen messziről részletes a ló és az ember. 0: Szép, 1–5: Automata (akadozásnál lép lejjebb), 6: Takarékos
+export const QLV = [[2.5, 1, 2048, 1.6], [2, .62, 2048, 1], [1.75, .37, 2048, 1], [1.5, .37, 2048, 1], [1.25, .28, 1024, .85], [1, .12, 1024, .7], [1, 0, 1024, .55]];
+export function quality(l, sun) { QL.l = l; [, QL.keep, QL.sh, QL.lod] = QLV[l]; if (sun && sun.shadow.mapSize.x !== QL.sh) { sun.shadow.mapSize.set(QL.sh, QL.sh); sun.shadow.map?.dispose(); sun.shadow.map = null; } }
 
 export class Weather {
   constructor() { const n = 900, R = this.R = 26, p = this.p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([(Math.random() - .5) * 2 * R, Math.random() * 26, (Math.random() - .5) * 2 * R], i * 3); this.n = n; const lg = new T.BufferGeometry(), sg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 6), 3)); sg.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 15); g.addColorStop(0, '#fff'); g.addColorStop(.5, '#ffffffcc'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); this.rain = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xd4e2ee, transparent: true, opacity: .42, depthWrite: false })); this.snow = new T.Points(sg, new T.PointsMaterial({ map: new T.CanvasTexture(c), size: .19, transparent: true, depthWrite: false, opacity: .95 })); this.o = new T.Group(); this.o.add(this.rain, this.snow); for (const q of [this.rain, this.snow]) { q.frustumCulled = false; q.visible = false; } }
