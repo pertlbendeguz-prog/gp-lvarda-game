@@ -44,7 +44,7 @@ Az App Store-hoz szükséges lépések (termékek, AdMob, adatlap): `APP_STORE.m
 - Az ikon forrása a `tools/ikon.svg`, ebből készülnek a `www/icons` képei és az iPhone-app ikonja. Az androidos ikonokat és az indítóképet a `node tools/android-ikon.cjs` rajzolja újra belőle.
 - Az `ios/App/App/public` a `www` másolata. Módosítás után `npm run sync`, ellenőrzés: `npm run check`. Az androidos app a `www` mappát fordításkor magától bemásolja.
 - Helyi próba: `npx serve www`.
-- Új verziónál növeld a `www/sw.js` elején a verziószámot, új fájlnál pedig vedd fel az ottani listába is, különben internet nélkül nem indul a játék.
+- Új verziónál növeld a verziószámot a `www/sw.js` elején, a `www/js/data.js` elején (`VER`, ez látszik a Beállítások alján) és a `package.json`-ban, új fájlnál pedig vedd fel az ottani listába is, különben internet nélkül nem indul a játék.
 - Androidra helyben: `npm ci && npx cap sync android`, majd az `android` mappában `./gradlew assembleDebug` (JDK 21 és Android SDK kell hozzá).
 
 A three.js (MIT), valamint a Sansita, az Asap és a Caveat betűtípus (SIL OFL) szabadon terjeszthető.
