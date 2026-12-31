@@ -3,8 +3,8 @@ import * as D from './data.js';
 import * as M from './sim.js';
 import { ic } from './icons.js';
 const { ft, ftk } = M; let U; // { G, btn, bar, pips, pic, tag, esc, csill, num1, st5, shot, A }
-const need = k => { const b = D.BUILD[k], S = U.G.S; return `<div class="note"><b>Ehhez ${b.n.toLowerCase()} kell.</b><p class="sml">${b.up}</p></div><div style="margin-top:12px">${U.btn('open|bld|' + k, `Megnézem, ${ftk(b.cost[0])} Ft${S.rep < b.rep[0] ? `<span class="sml">${U.csill(b.rep[0])} csillagtól</span>` : ''}`, 'wide')}</div>`; };
-const whenX = d => d < 1 ? 'Ma' : d < 2 ? 'Holnap' : d + ' nap múlva', ups = k => { const S = U.G.S, b = D.BUILD[k], c = b.cost[S.b[k]]; return c == null ? '' : `<div style="margin-top:16px">${U.btn('open|bld|' + k, `Fejlesztés: ${b.d[S.b[k]]}<span class="sml">${ftk(c)}</span>`, 'sec wide')}</div>`; };
+const need = k => { const b = D.BUILD[k], S = U.G.S; return `<div class="note"><b>Ehhez ${b.n.toLowerCase()} kell.</b><p class="sml">${b.up}</p></div><div style="margin-top:12px">${U.btn('open|bld|' + k, S.epit[k] ? U.epIn(k) : `Megnézem, ${ftk(b.cost[0])} Ft${S.rep < b.rep[0] ? `<span class="sml">${U.csill(b.rep[0])} csillagtól</span>` : ''}`, 'wide')}</div>`; };
+const whenX = d => d < 1 ? 'Ma' : d < 2 ? 'Holnap' : d + ' nap múlva', ups = k => { const S = U.G.S, b = D.BUILD[k], c = b.cost[S.b[k]]; return c == null ? '' : `<div style="margin-top:16px">${U.btn('open|bld|' + k, S.epit[k] ? U.epIn(k) : `Fejlesztés: ${b.d[S.b[k]]}<span class="sml">${ftk(c)}</span>`, 'sec wide')}</div>`; };
 export const carrPic = k => U.shot('kocsi_' + k, () => U.carriage(k, M.colHex(U.G.S), 0), [.62, .3, .72], 1.2);
 // edzhető lovak listája kapcsolóval; t: 'g' vágta, 'h' hám
 function trainList(t) {

@@ -26,7 +26,7 @@ import { sfx, wake, setSound, horseVoice, buzz } from './audio.js';
 import { scape, setAmb, horseSay, quiet } from './hangtaj.js';
 import { shore } from './patak.js';
 import { onBack, onPause, edges, droid, copyText, shareText } from './android.js';
-import { G, open, close, sheetBack, drawSheet, modal, unmodal, hud, bubbles, evening, eventBox, result, away, news, testAd, toast, pop, esc, btn, st5, $, shot } from './ui.js';
+import { G, open, close, sheetBack, drawSheet, modal, unmodal, hud, bubbles, epTick, evening, eventBox, result, away, news, testAd, toast, pop, esc, btn, st5, $, shot } from './ui.js';
 
 const PACE = 7; // játékperc / másodperc az 1-es sebességen: egy nap kb. két perc
 const boxes = []; let chal = null; const chalIn = () => { const r = /#p=/.test(location.hash) && M.P.palRead(location.hash); if (r) { chal = r; try { history.replaceState(null, '', location.pathname + location.search); } catch {} } return !!r; };
@@ -48,12 +48,12 @@ function titleBox(f) {
   const nf = $('#nf'); if (nf) nf.onsubmit = e => { e.preventDefault(); wake(); const S = M.newGame($('#nm').value.trim()); S.intro = 0; if (EN) S.horses[0].n = tr(S.horses[0].n); begin(S); film = new Film(world, S, () => { film = null; hud(); save(true); }); };
 }
 function begin(S, quiet, at) {
-  M.upgrade(S); G.S = S; title = false; world.low = false; world.star(null); sess = Date.now(); $('#title').innerHTML = ''; $('#hud').hidden = false; close(); unmodal(); world.setState(S); G.paused = false; G.speed = 1; world.yaw = .42; world.t.x = 0; world.t.z = 10; world.dist = 90; const h = S.horses[0]; world.focus(S.day === 1 ? 0 : -4, S.day === 1 ? -3 : 2, S.day === 1 ? 40 : 52); M.dailyRoll(S); B.starter(S); if (S.news) { const n = S.news; S.news = 0; if (n === 89) boxes.push(() => news(8), () => news(9)); else boxes.push(() => news(n)); } if (S.n32) { S.n32 = 0; boxes.push(() => news(11)); } if (chal) boxes.push(() => challenge()); if (!G.set.v3) { G.set.v3 = 1; keepSet(); if (S.day > 1) boxes.push(() => news(10)); } const o = at ? M.offline(S, Date.now() - at, B.vip()) : null; if (o) { off = o; boxes.push(() => away(o)); } if (!quiet) save(true); boxes.push(pending); nextBox(); hud(); if (S.day === 1 && S.t < 370) S.t = 372;
+  M.upgrade(S); G.S = S; title = false; const done = M.buildTick(S); world.low = false; world.star(null); sess = Date.now(); $('#title').innerHTML = ''; $('#hud').hidden = false; close(); unmodal(); world.setState(S); G.paused = false; G.speed = 1; world.yaw = .42; world.t.x = 0; world.t.z = 10; world.dist = 90; const h = S.horses[0]; world.focus(S.day === 1 ? 0 : -4, S.day === 1 ? -3 : 2, S.day === 1 ? 40 : 52); M.dailyRoll(S); B.starter(S); if (S.news) { const n = S.news; S.news = 0; if (n === 89) boxes.push(() => news(8), () => news(9)); else boxes.push(() => news(n)); } if (S.n32) { S.n32 = 0; boxes.push(() => news(11)); } if (S.n33) { S.n33 = 0; boxes.push(() => news(12)); } if (chal) boxes.push(() => challenge()); if (!G.set.v3) { G.set.v3 = 1; keepSet(); if (S.day > 1) boxes.push(() => news(10)); } const o = at ? M.offline(S, Date.now() - at, B.vip()) : null; if (o) { off = o; boxes.push(() => away(o, done)); } else for (const k of done) toast(D.BUILD[k].n + ' elkészült', 'good'); if (!quiet) save(true); boxes.push(pending); nextBox(); hud(); if (S.day === 1 && S.t < 370) S.t = 372;
 }
 // egymás után jövő ablakok: újdonságok, távolléti bevétel, aztán ami a mentésben nyitva maradt
 let off = null, hid = 0, tie = null; const pending = () => { const S = G.S; if (S.phase === 'eve') evening(); else if (S.ev?.on) eventBox(); }, nextBox = () => { const f = boxes.shift(); if (f) { f(); if (!G.modal) nextBox(); } };
 async function reward(done) { let ok; try { ok = await B.reward(testAd); } catch { no('Most nincs elérhető reklám. Próbáld meg később.'); return false; } if (ok) done(); else toast('Jutalom csak végignézett reklámért jár'); return ok; }
-function resume() { B.check(); if (title || show || !G.S) return; const ms = hid ? Date.now() - hid : 0; hid = 0; const n = M.dailyRoll(G.S); if (!G.modal && !boxes.length) { const o = M.offline(G.S, ms, B.vip()); if (o) { off = o; close(); away(o); } } if (n) hud(); }
+function resume() { B.check(); if (title || show || !G.S) return; const ms = hid ? Date.now() - hid : 0; hid = 0; const n = M.dailyRoll(G.S); if (!G.modal && !boxes.length) { const o = M.offline(G.S, ms, B.vip()); if (o) { off = o; close(); away(o, M.buildTick(G.S)); } } if (n) hud(); }
 
 /* ---------- a szimuláció eseményei ---------- */
 const at = g => LOCAT[world.loc(D.LESSON[g.k].at)] || [0, 0]; let sync = false;
@@ -88,7 +88,9 @@ const ACT = {
   offl: async x => { if (!off) return; const o = off; if (x === '2' && !(await reward(() => { }))) return; off = null; unmodal(); M.pay(G.S, o.m * (x === '2' || B.noAds() ? 2 : 1), 'Távollét'); sfx('coin'); save(true); hud(); nextBox(); },
   buyp: async k => { const r = await B.buy(k); if (r === 'pending') toast('A vásárlás jóváhagyásra vár'); else if (r === 'err') no('A vásárlás nem ment végbe. Ha az App Store mégis levonta, a következő indításkor jóváírjuk.'); re(); }, restore: async () => { try { const n = await B.restore(); toast(n ? 'Visszaállítva' : 'Nincs mit visszaállítani', n ? 'good' : ''); } catch { no('A visszaállítás nem sikerült'); } re(); }, privacy: () => B.privacyForm().catch(() => no('Most nem érhető el')),
   jump: () => { unmodal(); tie(); },
-  build: k => { if (M.build(G.S, k)) { close(); world.sync(); const [x, z, , , , d] = PLOT[k]; world.focus(x, k === 'galopp' ? z + 6 : z, d); buzz('HEAVY'); toast(D.BUILD[k].n + ' elkészült', 'good'); save(true); } },
+  build: k => { if (M.build(G.S, k)) { world.sync(); lookAt(k); sfx('build'); buzz('HEAVY'); toast(D.BUILD[k].n + ': elkezdődött a munka', 'good'); save(true); } },
+  rush: k => { if (M.buildRush(G.S, k)) { lookAt(k); ready([k]); } },
+  rushad: k => { const S = G.S, used = () => S.ads.epit || 0; if (S.epit[k] && used() < B.CFG.limit.epit) return reward(() => { if (used() < B.CFG.limit.epit && M.built(S, k)) { S.ads.epit = used() + 1; lookAt(k); ready([k]); } }); }, // ha a reklám alatt magától elkészült, nem fogy az alkalom
   place: k => { close(); G.place = { k, x: world.t.x, z: world.t.z, r: 0 }; world.setGhost(k); world.focus(world.t.x, world.t.z, Math.min(world.dist, 42)); placer(); }, prot: () => { G.place.r += Math.PI / 4; moveG(); }, pno: () => endPlace(), pok: () => { const p = G.place; if (!p.ok) return no('Ide nem fér el'); if (M.placeDeco(G.S, p.k, p.x, p.z, p.r)) { sfx('build'); world.sync(); const q = D.DECO[p.k]; if (q.g ? !G.S.free[p.k] : G.S.money < q.c) endPlace(); else { p.x += 3; moveG(); } } else no('Nincs rá elég pénz'); }, ddel: i => { unmodal(); M.removeDeco(G.S, +i); world.sync(); sfx('coin'); },
   er: (r, h) => { G.er = +r; open('enter', h); }, ride: (id, watch) => compete(H(id), !!watch), prac: (id, a, c) => practice(H(id), +a, c), tour: id => tour(H(id)), swim: id => tour(H(id), true), home: () => { unmodal(); leaveShow(); nextBox(); },
   ans: i => { const S = G.S; M.answerEvent(S, +i); unmodal(); sfx('tap'); world.sync(); hud(); }, next: () => { unmodal(); if (G.stroll) { G.stroll = 0; $('#place').innerHTML = ''; $('#hud').hidden = false; $('#needs').hidden = false; } M.startDay(G.S); M.dailyRoll(G.S); lead.clear(); world.sync(); G.paused = false; const b = G.S.born; if (b) { G.S.born = 0; if (H(b)) open('horse', b); } else if (G.S.guests.length && !M.on(G.S, 'boss')) open('plan'); { const S = G.S, x = M.isAuc(S) && S.auc && !S.auc.done ? 'Ma lóárverés van' : M.isFes(S) ? 'Ma lovasünnep van' : M.isHarv(S) && M.evTodo(S) ? 'Ma szüreti felvonulás van' : M.dayOf(S) === 3 && S.auc ? 'Megjöttek az árverés tételei' : M.campOn(S) && S.day === S.camp.d0 ? 'Megérkeztek a táborozók' : ''; if (x) toast(x + '. Gazdaság, Események.'); M.goals(S); if (!G.modal) story(); } save(true); hud(); },
@@ -256,11 +258,21 @@ function tap(x, y) { if (G.stroll) return; if (G.place) { const g = world.ground
 let lv = 0; function setQ(l) { lv = l; const m = Math.min(devicePixelRatio || 1, 2); pr = Math.max(1, Math.min(m, [2, 1.75, 1.5, 1.25, 1][l])); gl.setPixelRatio(pr); quality([0, 1, 1, 2, 3][l], world.sun); if (show?.sun && show.sun !== world.sun) quality([0, 1, 1, 2, 3][l], show.sun); size(); }
 function size() { const w = innerWidth, h = innerHeight; gl.setSize(w, h, false); world.resize(w, h); show?.resize(w, h); }
 
+/* ---------- építkezés ---------- */
+const lookAt = k => { close(); const [x, z, , , , d] = PLOT[k]; world.focus(x, k === 'galopp' ? z + 6 : z, d); };
+// elkészült épületek: üzenet, a nyitott lap frissítése (ha épp nem írsz bele), mentés; a tanyát a 'build' esemény rajzolja újra
+function ready(L) {
+  if (!L.length) return; for (const k of L) toast(D.BUILD[k].n + ' elkészült', 'good'); buzz('HEAVY'); if (G.sheet && ![...$('#sheet').querySelectorAll('input')].some(e => e === document.activeElement || e.value !== e.defaultValue)) drawSheet();
+  if (show instanceof Barn && L.some(k => k === 'stable' || k === 'barn' || k === 'big')) show.refresh(); hud(); save(true);
+}
+// valódi időben megy, szünetben is; verseny, lovaglás és felugró ablak közben megvárja, amíg végzel
+let epT = 0; function works(dt) { if ((epT += dt) < .2) return; epT = 0; if (title || film || !Object.keys(G.S.epit).length) return; if (!G.modal && !G.place && (!show || show instanceof Barn || show instanceof TackHall || show instanceof Village)) ready(M.buildTick(G.S)); epTick(); }
+
 /* ---------- hurok ---------- */
 function loop(t) {
   requestAnimationFrame(loop); const dt = Math.min(.1, last ? (t - last) / 1000 : .016); last = t; if (document.hidden) return; const S = G.S; edges(!!show);
   if (!G.set.gfx) { if (dt > .036) { if ((slow += dt) > 3.2 && lv < 4) { setQ(lv + 1); slow = 0; } } else slow = Math.max(0, slow - dt * .5); }
-  if (show) { show.update(dt); if (show) show.render(); sound(dt, S); return; }
+  works(dt); if (show) { show.update(dt); if (show) show.render(); sound(dt, S); return; }
   const stop = title || film || G.paused || G.sheet || G.modal || G.place || world.planOn; if (!stop && S.phase === 'day') { M.tick(S, dt * PACE * G.speed); for (const g of S.guests) if (g.s === 'wait' && g.h && g.t - S.t < 42 && !lead.has(g.id)) { lead.add(g.id); world.visitor(g, false); } }
   if (!title && !film && !G.sheet && !G.modal && !G.place && !G.stroll) { if (boxes.length) nextBox(); else pending(); } // ami egy jelenet vagy lap miatt sorban maradt: újdonság, esti elszámolás, esemény
   if (sync) { sync = false; world.sync(); } if (title) { world.yaw += dt * .035; } film?.run(dt); world.update(dt, stop ? 1 : G.speed); if (title || film) guide.free(); if (!title) { hud(); bubbles(); if (!film) guide.run(dt); sound(dt, S); if ((saveT += dt) > 12 && !stop) { saveT = 0; save(false); } } world.render();

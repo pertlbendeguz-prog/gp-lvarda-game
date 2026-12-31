@@ -212,6 +212,23 @@ export function treeKit(kind, sd = 1, far = 0) {
   }
   return k.mesh();
 }
+// építkezés: állványzat az épület előtt (d: ilyen messze a közepétől), anyagok, és az üres telken növő falak
+function scaf(k, w, h, d) { const n = Math.max(1, Math.round(w / 2.6)); for (let i = 0; i <= n; i++) { const x = -w / 2 + i * w / n; for (const z of [d, d + 1.3]) k.cyl(.05, .05, h + 1, 0xb8bcc4, x, 0, z, 6); } for (let y = 1.9; y < h + .5; y += 1.9) { k.box(w, .07, 1.2, 0xb98a4a, 0, y, d + .65, 0, 0, 0, 8); k.beam([-w / 2, y + .9, d + 1.3], [w / 2, y + .9, d + 1.3], .035, 0xb8bcc4, 6); } for (let i = 0; i < n; i += 2) { const x = -w / 2 + i * w / n; k.beam([x, 0, d + 1.3], [x + w / n, h, d + 1.3], .03, 0xb8bcc4, 6); } }
+function stock(k, x, z) { k.box(1.6, .7, 1, 0xb0563a, x, 0, z + 1, .2, 0, 0, 4); k.ball(.9, 0xd9c08a, x + .2, .1, z - .9, 2, .55, 5); k.add(new T.CylinderGeometry(.55, .4, 1, 16), 0xf0b52e, x + 2, .95, z + .8, 0, 0, .7, false, 0); for (const e of [-.4, .4]) k.box(.08, .7, .08, 0x3b3f46, x + 2 + e, 0, z + .8); }
+export function scaffold(w, h, d) { const k = new Kit(); scaf(k, w, h, d); stock(k, w / 2 + 1.6, d); return k.mesh(); }
+// egy telek építkezése. w, d: a telek mérete; up: ha már áll valami, elé kerülnek az anyagok és h magas állvány { x, w, h, z } (x: közepe, z: homlokzata); flat: pálya vagy karám, nincs fala. A userData.grow a munkával együtt nő
+export function worksite(w, d, up, flat) {
+  const G = new T.Group(), k = new Kit(), g = new Kit(), X = w * .42, Z = d * .42, cone = (x, z) => { k.box(.42, .05, .42, 0x3b3f46, x, 0, z); k.add(new T.ConeGeometry(.17, .62, 14), 0xf0742a, x, .36, z); k.cyl(.105, .13, .12, 0xffffff, x, .3, z, 14); };
+  const planks = (x, z, r) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 4 - i; j++) { const o = (j + i / 2 - 1.5) * .3; k.box(3, .13, .26, WOODL, x + Math.sin(r) * o, .06 + i * .15, z + Math.cos(r) * o, r, 0, 0, 8); } }, grow = () => { const q = new T.Group(); q.add(g.mesh()); G.add(q); G.userData.grow = q; };
+  if (up) { if (up.h) { const q = new Kit(); scaf(q, up.w, up.h, up.z); const m = q.mesh(); m.position.x = up.x; G.add(m); } stock(k, Math.min(X - 1.4, up.x + up.w / 2 + 1.5), up.z + .6); planks(up.x - up.w / 2 + 1.8, up.z + 2.4, .1); for (const i of [-1, 0, 1]) cone(up.x + i * up.w * .42, up.z + 3.3); }
+  else if (flat) { for (const [a, b] of [[-.62, .5], [.62, .5], [.62, -.5], [-.62, -.5]]) g.ball(Math.min(3.2, Math.max(1.5, w * .055)), 0xd9c08a, a * X, 0, b * Z, 2, .5, 5); grow(); planks(X * .1, Z * .35, .2); planks(-X * .35, -Z * .2, 1.2); for (let i = 0; i < 6; i++) k.cyl(.07, .07, 1.2, WOODL, -X * .1 + i * .34, 0, -Z * .45, 6); stock(k, X * .2, -Z * .1); for (const [a, b] of [[-.8, .9], [0, .95], [.8, .9]]) cone(a * X, b * Z); }
+  else {
+    const W = Math.min(X * 1.5, 24), E = Math.min(Z * 1.15, 10), H = 3, B = 0xb0563a, z0 = -Z * .2, n = Math.max(3, Math.round(W / 2.6)); k.box(W + .7, .22, E + .7, STONE, 0, 0, z0);
+    for (const b of [-1, 1]) { for (const e of [-1, 1]) g.box(W * .34, H, .32, B, e * W * .33, .2, z0 + b * E / 2, 0, 0, 0, 4); g.box(.32, H, E, B, b * (W / 2 - .16), .2, z0, 0, 0, 0, 4); for (let i = 0; i <= n; i++) { const x = -W / 2 + .2 + i * (W - .4) / n; g.beam([x, H + .2, z0 + b * E / 2], [x, H + 1.9, z0], .09, WOODL, 4); } } g.box(W * .34, H * .4, .32, B, 0, .2, z0 - E / 2, 0, 0, 0, 4); g.beam([-W / 2, H + 1.95, z0], [W / 2, H + 1.95, z0], .1, WOODL, 4);
+    grow(); scaf(k, W * .8, 3.2, z0 + E / 2 + .35); if (w > 11) stock(k, Math.min(X - 2.4, W / 2 + 1), z0 + E / 2 + 1.2); planks(-W * .3, Math.min(Z - .3, z0 + E / 2 + 2.6), .1);
+  }
+  G.add(k.mesh()); return G;
+}
 // erdő példányosítva; ami messze van, abból egyszerűbb változat készül. spots: [fajta, x, y, z, méret, forgás]
 export function forest(s, spots, near = 105) {
   setSeason(s); const G = new T.Group(), by = {}, m4 = new T.Matrix4(), q = new T.Quaternion(), up = V(0, 1, 0), tint = C(0xffffff); for (const t of spots) (by[t[0] + '|' + (Math.hypot(t[1], t[3]) > near ? 1 : 0)] ||= []).push(t); // near: 1e9 mind részletes, 0 mind egyszerű
