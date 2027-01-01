@@ -1,6 +1,6 @@
 // 3D modellek kódból: lovak, emberek, épületek, növények. Külső képfájl nincs.
 import * as T from '../vendor/three.module.min.js';
-import { has, dbl, size } from './sim.js';
+import { has, dbl, size, marks, legyes } from './sim.js';
 import * as D from './data.js';
 import { buildHorse, poseHorse } from './horse.js';
 import { M, Leaves, leafMesh, seed } from './look.js';
@@ -57,18 +57,34 @@ export class Kit {
 }
 
 /* ---------- ló: szín és jegyek a génekből, a test a horse.js-ben ---------- */
+// színskálák: 0 a legvilágosabb, 99 a legsötétebb árnyalat
+const ramp = (L, t) => { t = Math.max(0, Math.min(.999, t / 99)) * (L.length - 1); const i = Math.floor(t); return mix(C(L[i]), C(L[i + 1]), t - i); };
+const PEJ = [0x94694a, 0x7e5339, 0x6a402e, 0x583227, 0x412820, 0x2a1e1a], SARGA = [0xa37a55, 0x8f6042, 0x7b4b35, 0x683b2b, 0x523025, 0x3b2420], FAKO = [0xc9b094, 0xb79877, 0xa07d5d, 0x836246, 0x624835], IZA = [0xd1b898, 0xc6a582, 0xb18a65, 0x94694a], FEK = [0x3a2c26, 0x2b2422, 0x211e1f, 0x1a191c, 0x151519], VAD = [0xbfa68a, 0xa98c6f, 0x8e7157, 0x705845], VOR = [0xc29e82, 0xab8063, 0x91664b], EGER = [0x8d8781, 0x736d68, 0x5c5653, 0x46413f];
+const SOCKH = [[0, .122, .2, .335, .5], [0, .124, .215, .39, .575]]; // pártás, csüdig, szárig, harisnyás: elöl és hátul
 export function coatColors(h) {
-  const g = h.g, e = has(g, 'E'), a = has(g, 'A'), c1 = has(g, 'C'), c2 = dbl(g, 'C'), flax = D.BREEDS[h.b].flax; let body, pt, mane;
-  if (c2) { body = C(0xf0dfc0); pt = C(0xead3ac); mane = C(0xfaf1df); }
-  else if (!e) { body = C(c1 ? 0xd9a441 : h.id % 3 ? 0x9a4a22 : 0x7a3418); pt = c1 ? C(0xcf9a3c) : body.clone().multiplyScalar(.82); mane = c1 ? C(0xf8ecd2) : flax ? C(0xf0dcae) : C(0x8d3f1b); }
-  else if (a) { body = C(c1 ? 0xcfa25a : h.id % 3 === 0 ? 0x5b2c18 : h.id % 3 === 1 ? 0x7d3f1e : 0x6b3218); pt = C(0x1d1512); mane = C(0x17110f); }
-  else { body = C(c1 ? 0x3a2f2a : 0x2e282a); pt = C(0x161316); mane = C(0x131013); }
-  const G = has(g, 'G'), age = h.age; let gw = 0; if (G) { gw = T.MathUtils.clamp((age - 1.5) / 11, .12, 1); body = mix(body, C(0xeeeeee), .25 + gw * .72); pt = mix(pt, C(0x9a9aa0), .15 + gw * .7); mane = mix(mane, C(0xf4f4f4), .2 + gw * .75); if (gw < .7) body = mix(body, C(0x6e727c), .45 * (1 - gw)); }
-  return { body, pt, mane, G, gw, dap: G && gw > .15 && gw < .8, roan: has(g, 'R'), tob: has(g, 'T') && !has(g, 'L'), leo: has(g, 'L') ? dbl(g, 'L') ? 2 : 1 : 0, met: D.BREEDS[h.b].met || 0, pts: e && a && !c2, sock: h.sock, blaze: h.blaze, s: h.id * 1.37 + 2 };
+  const g = h.g, mk = marks(h), B = D.BREEDS[h.b], t = mk[6], x = mk[7], f = n => { const v = Math.sin((x + 1) * (n * 12.9898 + 4.1)) * 43758.5453; return v - Math.floor(v); }; // f: a ló saját véletlenei
+  const e = has(g, 'E'), a = has(g, 'A'), c1 = has(g, 'C'), c2 = dbl(g, 'C'), d = has(g, 'D'); let body, pt, mane, hi, pts = 0, soot = 0, pang = .25, eye = mk[8] & 6;
+  if (c2) { body = mix(C(0xefe3cc), C(0xe3cfae), f(1)); pt = C(0xdcb9a0); mane = C(0xf3ead8); hi = C(0xefd9c6); eye = 6; }
+  else if (d) { body = ramp(!e ? VOR : a ? VAD : EGER, t); pt = C(!e ? 0x6e3a24 : 0x1f1a18); mane = !e ? C(0x7c452c) : C(0x1c1816); hi = mix(body, C(0xe2d3ba), .5); pts = e ? 1 : .35; pang = .5; }
+  else if (!e) {
+    body = ramp(c1 ? IZA : SARGA, t); pt = body.clone().multiplyScalar(.8); hi = mix(body, C(0xd9bd9c), .42); pang = t < 30 ? .5 : .22;
+    if (c1) { mane = mix(C(0xf0e6cf), C(0xe0cda6), f(2)); pang = .45; } else { const q = B.flax ? 0 : f(3); mane = q < .15 ? mix(C(0xe2cfa6), C(0xc9a877), f(4)) : q < .36 ? mix(body, C(0xd2a878), .5) : q < .8 ? body.clone().multiplyScalar(.86) : body.clone().multiplyScalar(.55); } // lenszőkétől a sötétig
+  } else if (a) { body = ramp(c1 ? FAKO : PEJ, t); pt = C(0x1a1513); mane = C(0x15110f); hi = mix(body, C(0xb88f6a), t > 86 ? .3 : .38); pts = 1; soot = f(5) < .4 ? .25 + f(6) * .55 : t > 70 ? .3 : 0; pang = t < 25 ? .5 : t > 86 ? .6 : .28; }
+  else { body = c1 ? mix(C(0x3d3029), C(0x2a2321), t / 99) : ramp(FEK, t); pt = body.clone().multiplyScalar(.8); mane = C(t < 30 && !c1 ? 0x241b18 : 0x131114); hi = mix(body, C(0x6a4a36), .35); pang = t < 40 ? .5 : .06; }
+  const ro = has(g, 'R'); { const k = .95 + f(7) * .1, w = (f(8) - .5) * .05; body.r *= k * (1 + w); body.g *= k; body.b *= k * (1 - w); } // két egyforma árnyalat se legyen azonos
+  const G = has(g, 'G'), age = h.age; let gw = 0, grey = 0, dap = 0, flea = 0; if (G) {
+    gw = T.MathUtils.clamp((age - .8) / (9 + f(9) * 8), 0, 1); const W = C(0xe9e8e6), ac = mix(C(0x3b3d43), body, age < 5 ? .22 : .08); // csikóként színes, aztán acélszürke, almás, végül fehér
+    body = mix(mix(body, ac, Math.min(1, gw * 4)), W, Math.pow(gw, 1.55)); pt = mix(mix(pt, C(0x3a3b40), Math.min(1, gw * 3)), C(0xb9b8b8), Math.pow(gw, 2.2)); hi = mix(body, W, .4); mane = mix(mane, f(10) < .45 ? C(0x4a4b52) : C(0xe6e4e0), Math.min(1, gw * 1.6)); if (gw > .7) mane = mix(mane, W, (gw - .7) / .3); pts = .85 * (1 - gw); soot *= 1 - gw; pang *= .5;
+    grey = Math.min(1, gw * 3) * (1 - gw * .7) * .42; dap = Math.max(0, 1 - Math.abs(gw - .42) * 2.1) * (.55 + f(11) * .45); flea = legyes(g, age, mk) ? .85 : 0;
+  } else if (!ro && !c2 && h.age > 3 && f(12) < .22) dap = -(.25 + f(13) * .35);
+  const tb = has(g, 'T') && !has(g, 'L'), ov = tb && f(14) < (h.b === 'paint' ? .42 : .14), L = has(g, 'L'), lt = !L ? 0 : dbl(g, 'L') ? f(15) < .78 ? 2 : 4 : f(15) < .68 ? 1 : f(15) < .84 ? 3 : 2, z = mk[1] / 99, fj = mk[0];
+  const sd = 2 + x * .6137, face = [fj === 1 ? .034 + z * .014 : fj === 2 || fj === 3 ? .013 + z * .024 : 0, fj === 3 || fj === 4 ? .006 + z * .009 : fj === 5 ? .019 + z * .022 : fj === 6 ? .064 + z * .022 : 0, fj === 3 ? .34 + f(16) * .16 : fj === 4 ? .38 + f(16) * .2 : fj === 5 ? f(16) < .3 ? .44 : .66 : .7, mk[8] & 1 && fj !== 6 ? .012 + f(17) * .016 : 0];
+  return { body, pt, mane, hi, G, gw, pts, dap, roan: ro ? 1 : 0, s: sd, face, socks: [0, 1, 2, 3].map(i => { const v = mk[2 + i]; return v ? SOCKH[i >> 1][v] * (1 + (f(20 + i) - .5) * (v > 1 ? .26 : .06)) : 0; }),
+    misc: [.3 + f(18) * .9, eye + (fj === 1 ? 8 : 0), grey, mk[8] & 8 ? 1 : 0], ext: [soot, pang, d && !G ? 1 : 0, flea], leo: [lt, B.met || 0, lt === 1 ? -.28 + f(19) * .5 : 0, f(15)], tob: tb ? [ov ? 2 : 1, sd, ov ? .44 + f(21) * .1 : .48 + f(21) * .17 - (dbl(g, 'T') ? .025 : 0), 0] : [0, 0, 0, 0] };
 }
-// új test: egybefüggő, csontvázas háló; a jegyek magasságát a zoknik bitjei adják
+// új test: egybefüggő, csontvázas háló
 export function makeHorse3D(h) {
-  const K = coatColors(h), B = D.BREEDS[h.b], H = [.46, .27, .5, .3]; K.socks = [0, 1, 2, 3].map(i => K.sock >> i & 1 ? H[i] - (h.id % 3) * .035 : 0); K.dap = K.dap ? 1 - Math.abs(K.gw - .45) * 1.2 : 0; K.shine = Math.max(0, Math.min(1, (h.clean ?? 75) / 100));
+  const K = coatColors(h), B = D.BREEDS[h.b]; K.shine = Math.max(0, Math.min(1, (h.clean ?? 75) / 100));
   const G = buildHorse(K, { s: size(h), w: B.w, hs: B.hs, hair: (B.hair || 1) * (h.age < 1.5 ? .5 : 1), baby: h.age < 3 ? 1 - h.age / 3 : 0, sad: h.sad, pad: D.PADS[h.pad] || h.col }); G.userData.detail(true); return G;
 }
 export { poseHorse, mount, unmount, spot, bitAt, setReins, freeHorse, saddleMesh, padMesh, bridleMesh, STRIDE, GAITS } from './horse.js';

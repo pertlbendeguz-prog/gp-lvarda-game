@@ -1,6 +1,14 @@
 // Frissítések: mi változott az egyes verziókban. A Beállítások aljáról nyílik, a legújabb van elöl.
 // Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. Ha a sor végén 1 áll, csak ott látszik, ahol fogadni is lehet. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
 export const UPD = [
+  ['3.11.0', '2027-01-01', 'Ahány ló, annyi szín', 'Every horse looks different', [
+    ['Újrarajzoltuk a lovak színeit. Minden színnek több árnyalata van a világospejtől a hollófeketéig, az izabella és a fakó pedig már nem sárgán virít.', 'We repainted the horses. Every colour now has several shades, from light bay to jet black, and palomino and buckskin are no longer bright yellow.'],
+    ['Változatos jegyek: csillag, csík, keskeny hóka, hóka, lámpás és orrfolt, a négy lábon külön-külön magasságú fehér, néha csókaszem. A ló lapján ki is írjuk.', 'Varied markings: star, strip, narrow blaze, blaze, bald face and snip, white of a different height on each leg, and sometimes a blue eye. The horse page lists them.'],
+    ['Minden tarkának máshol vannak a foltjai, és kétféle tarka van. A sörényük és a farkuk is kétszínű lehet.', 'Every pinto has its patches in different places, and there are two kinds of pinto pattern. Their manes and tails can be two-coloured as well.'],
+    ['Minden fajta csak a saját színeiben születik: a fríz fekete, a gidrán sárga, a haflingi világos sörényű. Akinek nem létező színe volt, a fajtájához illőt kapott.', 'Breeds are only born in their own colours: Friesians are black, Gidrans are chestnut and Haflingers have a pale mane. Horses with a colour their breed does not have were given a fitting one.'],
+    ['Három új szín a Színkönyvben, tarkán, deresen és párducfoltosan is: a vadas fakó, a vörösfakó és az egérfakó. Huculnál és criollónál keresd.', 'Three new colours in the colour book, also as pinto, roan and leopard: bay dun, red dun and grullo. Look for them in Huculs and Criollos.'],
+    ['A csikó a jegyeit is a szüleitől örökli, de mindig van benne meglepetés.', 'Foals inherit their markings from their parents too, but there is always a surprise.'],
+  ]],
   ['3.10.0', '2027-01-01', 'Ügető a lóversenypályán', 'Trotting at the racetrack', [
     ['Új versenyszám: az ügető. Minden évszak 1., 5. és 9. napján kétkerekű szulkyval indulhatsz a galopp-pályádon. Te hajtasz, vagy a hajtódra bízod.', 'A new discipline: trotting. On days 1, 5 and 9 of every season you can race with a two-wheeled sulky on your racetrack. Drive yourself or leave it to your driver.'],
     ['Végig ügetni kell. Ha túlhajtod, a ló vágtába ugrik és lelassul, a harmadik beugrásért pedig kizárás jár. Az új Ütem sáv mutatja, meddig mehetsz el.', 'The horse has to trot all the way. Push too hard and it breaks into a canter and slows down; the third time it is disqualified. The new Rhythm bar shows how far you can go.'],
