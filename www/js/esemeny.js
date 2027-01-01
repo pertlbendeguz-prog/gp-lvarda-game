@@ -23,7 +23,7 @@ export const isHarv = (S, d = S.day) => dayIn(d) === 9 && sea(d) === 2;
 export const nextEv = (S, f) => { let d = S.day; while (!f(S, d) && d < S.day + 60) d++; return d; };
 // egy nap eseményei a naptárhoz: [ikon, név, lap]
 export function dayEv(S, d) {
-  const L = [], n = dayIn(d); if ([4, 8, 12].includes(n)) { const o = M.showOn(S, d); L.push(['cup', D.DISC[o.disc].n + (o.fin ? ', évadzáró' : ''), 'show']); } if (S.b.galopp && n % 4 === 2) L.push(['gallop', 'Galoppfutam', 'galopp|fut']); if (S.b.fogat && n % 4 === 3) L.push(['cart', 'Hajtóverseny', 'fogat|cup']); if (M.isWes(S, d)) L.push(['hordo', 'Hordókerülés', 'rodeo|fut']);
+  const L = [], n = dayIn(d); if ([4, 8, 12].includes(n)) { const o = M.showOn(S, d); L.push(['cup', D.DISC[o.disc].n + (o.fin ? ', évadzáró' : ''), 'show']); } if (S.b.galopp && n % 4 === 2) L.push(['gallop', 'Galoppfutam', 'galopp|fut']); if (M.isUg(S, d)) L.push(['szulky', 'Ügetőverseny', 'galopp|ug']); if (S.b.fogat && n % 4 === 3) L.push(['cart', 'Hajtóverseny', 'fogat|cup']); if (M.isWes(S, d)) L.push(['hordo', 'Hordókerülés', 'rodeo|fut']);
   if (isAuc(S, d)) L.push(['hammer', 'Lóárverés', 'arv']); if (isFes(S, d)) L.push(['flag', 'Lovasünnep', 'unnep']); if (isHarv(S, d)) L.push(['grape', 'Szüreti felvonulás', 'szuret']); if (S.camp && d >= S.camp.d0 && d < S.camp.d0 + D.CAMPD) L.push(['tent', 'Lovas tábor', 'tabor']); if (M.isClass(S, d)) L.push(['school', 'Iskolai lovasóra', 'falu|main']); return L;
 }
 

@@ -9,9 +9,9 @@ export function upgradeFeed(S) {
   S.fdk ??= { z: 0, l: 0, r: 0 }; S.fdp ??= { z: 900, l: 1100, r: 500 }; S.fdo ??= 1; S.fda ??= 0; for (const k of ['fed', 'fcsik']) S.st[k] ??= 0;
 }
 /* ---------- kinek mi kell ---------- */
-const worker = (S, h) => !!(h.job || h.plan || S.guests.some(g => g.h === h.id) || h.gt || h.ht);
+const worker = (S, h) => !!(h.job || h.plan || S.guests.some(g => g.h === h.id) || h.gt || h.ht || h.wt || h.ut);
 export function feedNeed(S, h) {
-  if (h.sick) return 'kimelo'; if (h.age < 3) return 'csiko'; if (h.preg) return 'kanca'; if (M.retired(h) || h.age >= 19) return 'kimelo'; if (!h.own && !h.job) return 'konnyu'; if (h.plan?.r != null || h.gt) return 'verseny'; return worker(S, h) || h.trained ? 'munka' : 'konnyu';
+  if (h.sick) return 'kimelo'; if (h.age < 3) return 'csiko'; if (h.preg) return 'kanca'; if (M.retired(h) || h.age >= 19) return 'kimelo'; if (!h.own && !h.job) return 'konnyu'; if (h.plan?.r != null || h.gt || h.ut) return 'verseny'; return worker(S, h) || h.trained ? 'munka' : 'konnyu';
 }
 export const feedOf = h => h.fd || ZERO;
 export const hasFeed = h => !!h.fd && sum(h.fd) > 0;

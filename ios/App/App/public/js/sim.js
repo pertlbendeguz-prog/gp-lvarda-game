@@ -12,6 +12,7 @@ import * as TI from './titok.js';
 import * as WE from './western.js';
 import * as KA from './kartya.js';
 import * as SZ from './szena.js';
+import * as UG from './ugeto.js';
 export * from './gazda.js';
 export * from './birtok.js';
 export * from './mozgas.js';
@@ -22,6 +23,8 @@ export * from './titok.js';
 export * from './western.js';
 export * from './kartya.js';
 export * from './szena.js';
+export * from './ugeto.js';
+export * from './fogadas.js';
 export * as P from './palya.js';
 export * as K from './csalad.js';
 export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -102,7 +105,7 @@ export function upgrade(S) {
     let back = 0; S.deco = S.deco.filter(d => { const hit = Object.values(D.SITES).some(([x, z, w, q]) => Math.abs(d.x - x) < w / 2 + D.DECO[d.k].r && Math.abs(d.z - z) < q / 2 + D.DECO[d.k].r); if (hit) back += D.DECO[d.k].c || 0; return !hit; });
     if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Új telket mértek ki, ezért néhány díszed árát visszakaptad: ' + ft(back) + '.', k: '' }); } calcBeauty(S); S.rev = 3; S.news = 1;
   }
-  if ((S.rev || 2) < 4) { S.news = old ? 3 : 2; S.rev = 4; } S.gem ??= 10; S.hayPrice0 ??= S.hayPrice; F.upgrade5(S); F.upgrade6(S); Q.upgrade7(S); const r9 = S.rev < 9, r0 = S.rev; N.upgrade8(S); K.upgradeTree(S); E9.upgrade9(S); FE.upgradeFeed(S); KO.upgradeFalu(S); PA.upgradePal(S); TI.upgradeTitok(S); WE.upgradeWest(S);
+  if ((S.rev || 2) < 4) { S.news = old ? 3 : 2; S.rev = 4; } S.gem ??= 10; S.hayPrice0 ??= S.hayPrice; F.upgrade5(S); F.upgrade6(S); Q.upgrade7(S); const r9 = S.rev < 9, r0 = S.rev; N.upgrade8(S); K.upgradeTree(S); E9.upgrade9(S); FE.upgradeFeed(S); KO.upgradeFalu(S); PA.upgradePal(S); TI.upgradeTitok(S); WE.upgradeWest(S); UG.upgradeUg(S);
   // 3.2: a régi sorszámok az új célok közé csúsznak; a 9-esnél régebbi mentéseket a korábbi lépések már a helyükre tették
   if (S.rev < 10) { if (r0 === 9) { const was = D.GOALS.filter(g => !(g[6] > 5)), at = was[S.goal]; S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1; } S.rev = 10; S.n32 = 1; }
   // 3.6: western és kártyák
@@ -343,7 +346,7 @@ function nightEnd(S, notes, grant) {
   F.nightAfter(S, notes); N.nightNote(S, notes);
   if (S.money < 0) { S.debt = (S.debt || 0) + 1; if (S.debt >= 5) { S.debt = 0; const c = 300e3; S.money += c; addRep(S, -40); notes.push(['bad', 'A falu összefogott, és ' + ft(c) + ' gyorssegélyt adott. A hírneved megsínylette.']); } else notes.push(['bad', 'Mínuszban vagy. Adj el egy lovat, vagy bocsáss el valakit.']); } else S.debt = 0;
   S.st.closed++; const dbl = S.day - 1 <= S.dbl ? .5 : 1, inc = S.led.reduce((a, e) => a + (e[0] === 'Vendégek' ? e[1] * dbl : ['Bértartás', 'Tagdíj', 'Büfé', 'Vendégház', 'Szövetkezet', 'Szálló', 'Kocsikázás', 'Nyeregkölcsönző', 'Lóterápia', 'Malom', 'Iskola'].includes(e[0]) ? e[1] : 0), 0); S.ema = S.ema * .82 + inc * .18;
-  const net = S.led.reduce((a, e) => a + (['Építkezés', 'Lóvásár', 'Díszek', 'Képzés', 'Távollét', 'Ajándék', 'Pénzváltás', 'Csomag', 'Földvétel', 'Alapítás', 'Felszerelés', 'Támogatás', 'Rendezvény', 'Falufejlesztés', 'Pista bácsi', 'Ládák'].includes(e[0]) ? 0 : e[1]), 0); S.hist.push(Math.round(net)); if (S.hist.length > 24) S.hist.shift();
+  const net = S.led.reduce((a, e) => a + (['Építkezés', 'Lóvásár', 'Díszek', 'Képzés', 'Távollét', 'Ajándék', 'Pénzváltás', 'Csomag', 'Földvétel', 'Alapítás', 'Felszerelés', 'Támogatás', 'Rendezvény', 'Falufejlesztés', 'Pista bácsi', 'Ládák', 'Fogadás'].includes(e[0]) ? 0 : e[1]), 0); S.hist.push(Math.round(net)); if (S.hist.length > 24) S.hist.shift();
   S.sum = { grant, day: S.day - 1, led: S.led.map(e => [...e]), notes, g: S.guests.map(g => ({ n: g.n, k: g.k, st: g.stars, s: g.s })), gains: S.horses.filter(h => S.gains?.[h.id] > .3).map(h => [h.n, +S.gains[h.id].toFixed(1)]) };
   for (const x of notes) S.log.unshift({ d: S.day - 1, x: x[1], k: x[0] }); fix(S); refresh(S); goals(S); emit('eve', S.sum);
 }
