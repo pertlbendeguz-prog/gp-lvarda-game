@@ -4376,5 +4376,10 @@ export default {
 "három harisnyás láb": "three legs with high white stockings",
 "négy kesely láb": "four white legs",
 "négy harisnyás láb": "four legs with high white stockings",
-"Tipp: két fakó szülő csikója néha krém, a tarka, a deres és a párducfoltos pedig bármelyik szülőtől jöhet. Párducfoltos csikóhoz appaloosa kell, a vadas színekhez hucul vagy criollo.": "Tip: the foal of two buckskins is sometimes cream, while pinto, roan and leopard can come from either parent. You need an Appaloosa for a leopard foal, and a Hucul or a Criollo for the dun colours."
+"Tipp: két fakó szülő csikója néha krém, a tarka, a deres és a párducfoltos pedig bármelyik szülőtől jöhet. Párducfoltos csikóhoz appaloosa kell, a vadas színekhez hucul vagy criollo.": "Tip: the foal of two buckskins is sometimes cream, while pinto, roan and leopard can come from either parent. You need an Appaloosa for a leopard foal, and a Hucul or a Criollo for the dun colours.",
+"Díszek eltávolítása": "Remove decorations",
+"Koppints arra a díszre, amelyiket eltávolítanád.": "Tap the decoration you want to remove.",
+"Eltávolítom": "Remove it",
+"{}. {} visszajár.": "{}. You get {} back.",
+"{}. A raktárba kerül, később újra leteheted.": "{}. It goes into storage, and you can place it again later."
 };

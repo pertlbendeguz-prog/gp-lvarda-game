@@ -7,6 +7,7 @@ export const UPD = [
     ['Minden tarkának máshol vannak a foltjai, és kétféle tarka van. A sörényük és a farkuk is kétszínű lehet.', 'Every pinto has its patches in different places, and there are two kinds of pinto pattern. Their manes and tails can be two-coloured as well.'],
     ['Minden fajta csak a saját színeiben születik: a fríz fekete, a gidrán sárga, a haflingi világos sörényű. Akinek nem létező színe volt, a fajtájához illőt kapott.', 'Breeds are only born in their own colours: Friesians are black, Gidrans are chestnut and Haflingers have a pale mane. Horses with a colour their breed does not have were given a fitting one.'],
     ['Három új szín a Színkönyvben, tarkán, deresen és párducfoltosan is: a vadas fakó, a vörösfakó és az egérfakó. Huculnál és criollónál keresd.', 'Three new colours in the colour book, also as pinto, roan and leopard: bay dun, red dun and grullo. Look for them in Huculs and Criollos.'],
+    ['A letett díszeket el is távolíthatod: Építés, Díszek, Díszek eltávolítása. Az árának a fele visszajár, az arany patkós dísz pedig a raktárba kerül.', 'You can now remove decorations you have placed: Build, Decorations, Remove decorations. You get half the price back, and decorations bought with golden horseshoes go into storage.'],
     ['A csikó a jegyeit is a szüleitől örökli, de mindig van benne meglepetés.', 'Foals inherit their markings from their parents too, but there is always a surprise.'],
   ]],
   ['3.10.0', '2027-01-01', 'Ügető a lóversenypályán', 'Trotting at the racetrack', [

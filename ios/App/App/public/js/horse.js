@@ -54,7 +54,7 @@ vec3 coat(vec3 p,vec3 n,out float ro){float sd=uK.x,ax=abs(p.x),px=length(fwidth
  float wh=0.;
  if(uT.x>0.){float t=tarka(p,uT);wh=smoothstep(-.008,.01,t+(hr-.5)*.022);c=mix(c,c*.78,smoothstep(-.05,-.005,t)*.5);}
  // párducfolt: 1 takarós far, 2 egészen foltos, 3 hópelyhes, 4 alig foltos
- if(uL.x>0.){float b=vn(p*3.1+sd*1.3)*.2-.1,ex=uL.z;float m=uL.x<1.5?smoothstep(.03,-.03,p.z-ex+b*2.6)*smoothstep(.66,.86,p.y+b*1.6):uL.x<2.5||uL.x>3.5?smoothstep(.46,.72,p.y+b)*(1.-he*.5):0.;
+ if(uL.x>0.){float b=vn(p*3.1+sd*1.3)*.2-.1,ex=uL.z;float m=uL.x<1.5?smoothstep(.03,-.03,p.z-ex+b*2.6+(vn(p*vec3(8.,9.,8.)+sd*1.9)-.5)*.3+(1.2-p.y)*sin(sd)*.5+(hr-.5)*.09)*smoothstep(.66,.86,p.y+b*1.6):uL.x<2.5||uL.x>3.5?smoothstep(.46,.72,p.y+b)*(1.-he*.5):0.;
   float vs=vn(p*2.3+sd),d=wor(p*vec3(10.5,10.,8.6)*(.86+.3*vs)+sd*2.3+vn(p*8.)*.5),d2=wor(p*vec3(21.,19.,18.)+sd*5.1+vn(p*12.)*.3),sz=.22+.2*vn(p*3.7+sd*2.);if(uL.x>3.5)sz-=.16;
   float e1=smoothstep(sz+.03,sz-.03,d+(hr-.5)*.06),e2=smoothstep(.2,.13,d2+(hr-.5)*.05)*(uL.x>3.5?.4:.9),sp=max(e1,e2),ha=smoothstep(sz+.11,sz+.02,d)*(1.-sp);
   vec3 w=vec3(.8,.78,.74)*(.93+.14*lo);w=mix(w,c,.06+.22*smoothstep(.45,.8,vn(p*5.+sd))*(1.-uL.w));vec3 dk=mix(uBody,uPt,.35)*.9;c=mix(c,mix(mix(w,mix(w,dk,.35),ha),dk,sp),m);
