@@ -1,6 +1,6 @@
 // A 2.5 új telepei: nagy nyergesház, lovas szálló, hajtópálya, galopp-pálya, és a kocsikázás megállói. A homlokzat mindig +z felé néz.
 import { T, C, Kit, BLD, fence, flagpole, label, saddleMesh, seed } from './art.js';
-import { crest } from './telep.js';
+import { crest, tractor } from './telep.js';
 import { carriage } from './kocsi.js';
 import { SNOW } from './look.js';
 const { sin, cos, PI, hypot, atan2, abs, max, min, floor, round } = Math, P2 = PI * 2, WALL = 0xf6efe0, WALL2 = 0xe9dcc2, STONE = 0xa79a8a, TILE = 0xb5482c, WOOD = 0x7a4a2a, WOODL = 0xa8733f, GREEN = 0x2f5d4a, PLUM = 0x5a2a6b, GOLD = 0xd8a52c, DARK = 0x2a1a14, COPPER = 0x3f7a6a, SLATE = 0x4a5160, WHITE = 0xfbfaf6, IRON = 0x24262b;
@@ -36,6 +36,37 @@ BLD.tackh = l => {
   const X = [[-3.4, 0], [3.4, 0], [-6.4, .15], [6.4, -.15]].slice(0, min(4, l + 1)); X.forEach(([x, r], i) => { const z = pz + 1.35; k.beam([x - .55, .98, z], [x + .55, .98, z], .07, WOODL, 8, .07, 12); for (const e of [-.45, .45]) { k.beam([x + e, 0, z - .35], [x + e, 1, z], .04, WOOD, 5); k.beam([x + e, 0, z + .35], [x + e, 1, z], .04, WOOD, 5); } const s = saddleMesh(['ugro', 'uni', 'western', 'dij'][i], 0); s.position.set(x, 1.0, z); s.rotation.y = PI / 2 + r; s.scale.setScalar(1.15); s.children.forEach(q => { q.position.y = -1.56; }); G.add(s); });
   k.add(new T.TorusGeometry(.56, .05, 7, 28), WOOD, -L / 2 + .6, .62, pz + .25, 0, -.18, 0, false, 1); for (let i = 0; i < 6; i++) { const a = i * PI / 6; k.beam([-L / 2 + .6 - cos(a) * .52, .62 - sin(a) * .52, pz + .25], [-L / 2 + .6 + cos(a) * .52, .62 + sin(a) * .52, pz + .25], .024, WOOD, 5); } for (const x of [L / 2 - .5, L / 2 - 1.3]) { k.cyl(.3, .26, .7, WOODL, x, .2, pz - .5, 14, 0, 0, 0, 12); }
   G.add(k.mesh()); const s = label('Nyergesház', 3.4, .62, '#47214f', '#ffd76a'); if (l > 2) s.position.set(0, by + 5.02, zf + .22); else s.position.set(0, by + 2.12, zf + 2.36); G.add(s); return G;
+};
+
+/* ================= bálatelep ================= */
+// letakart bálasor a z tengely mentén: hat hosszú hengernyi bála gúlában, rajta ponyva, kötelek és nehezéknek gumiabroncsok
+const TARP = [[-2, .45], [-1.97, .95], [-1.8, 1.32], [-1.2, 2.34], [-.6, 3.36], [-.32, 3.6], [0, 3.68], [.32, 3.6], [.6, 3.36], [1.2, 2.34], [1.8, 1.32], [1.97, .95], [2, .45]];
+function balasor(k, x, z, len, col, ry = 0) {
+  const c = cos(ry), s = sin(ry), P = (a, y, b) => [x + a * c + b * s, y, z - a * s + b * c], R = .62, n = round(len / 1.3);
+  for (const [u, y] of [[-1.26, 0], [0, 0], [1.26, 0], [-.63, 1.1], [.63, 1.1], [0, 2.2]]) { const Y = .14 + R + y, [px, , pz] = P(u, 0, 0); k.add(cylZ(R, len, 18), y ? 0xd2a640 : 0xe2b84e, px, Y, pz, ry, 0, 0, false, 6); for (const e of [-1, 1]) for (const q of [.3, .52]) { const [a, , b] = P(u, 0, e * (len / 2 + .005)); k.add(new T.TorusGeometry(R * q * 1.5, .022, 4, 16), 0xb98a2e, a, Y, b, ry, 0, 0, false, 6); } }
+  for (let i = 0; i <= n; i += 2) { const [a, , b] = P(0, 0, -len / 2 + .3 + i * (len - .6) / n); k.box(4, .14, .5, WOOD, a, 0, b, ry, 0, 0, 1); }
+  // ponyva: a bálák között kicsit beesik
+  const L = len - .55, N = n * 3, W = TARP.length, V = [], I = []; for (let i = 0; i <= N; i++) for (const [u, y] of TARP) { const t = i / N, q = .05 * abs(sin(t * n * PI)); V.push(u * (1.02 - q * .5), y + .03 - q * (y > 1 ? 1 : 0) + (y < .5 ? .07 * sin(t * 21 + u) : 0), (t - .5) * L); } for (let i = 0; i < N; i++) for (let j = 0; j < W - 1; j++) { const a = i * W + j, b = a + W; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setIndex(I); g.computeVertexNormals(); k.add(g, col, x, 0, z, ry, 0, 0, false, 0);
+  const hem = (b, r, o, cl) => { for (let j = 0; j < W - 1; j++) k.beam(P(TARP[j][0] * o, TARP[j][1] + .04 * (o > 1.01), b), P(TARP[j + 1][0] * o, TARP[j + 1][1] + .04 * (o > 1.01), b), r, cl, 5, r, 0); }; for (const e of [-1, 1]) hem(e * L / 2, .045, 1, C(col).multiplyScalar(.72));
+  const m = max(2, round(len / 2.6)); for (let i = 0; i < m; i++) { const b = (-.5 + (i + .5) / m) * L; hem(b, .022, 1.03, 0xf3e3c3); for (const e of [-1, 1]) { const [a, , d] = P(e * 2.12, 0, b); k.add(new T.TorusGeometry(.25, .09, 7, 16).rotateY(PI / 2), 0x26262b, a, .62, d, ry, 0, e * -.1, false, 0); } }
+}
+// nyitott elejű bálacsarnok, lépcsősen berakott nagy bálákkal; orom: az oromzata néz előre
+function csarnok(k, x, z, w, d, H, roof, orom) {
+  const zf = z + d / 2, zb = z - d / 2, n = 3; k.box(w + .5, .14, d + .8, 0xb9ac9a, x, 0, z, 0, 0, 0, 13); k.box(w, 1, .24, STONE, x, 0, zb + .12, 0, 0, 0, 4); k.box(w, H - 1, .14, WOODL, x, 1, zb + .1, 0, 0, 0, 8); for (const e of [-1, 1]) { k.box(.24, 1, d, STONE, x + e * (w / 2 - .12), 0, z, 0, 0, 0, 4); k.box(.14, H - 1, d, WOODL, x + e * (w / 2 - .1), 1, z, 0, 0, 0, 8); }
+  const X = orom ? [-w / 2 + .18, w / 2 - .18] : Array.from({ length: n + 1 }, (_, i) => -w / 2 + .18 + i * (w - .36) / n); for (const q of X) { k.box(.34, H, .34, WOOD, x + q, 0, zf - .17); k.box(.5, .4, .5, 0xcfc5b5, x + q, 0, zf - .17, 0, 0, 0, 4); for (const e of [-1, 1]) if (abs(q + e * .9) < w / 2) k.beam([x + q, H - 1, zf - .17], [x + q + e * .9, H - .12, zf - .17], .08, WOODL, 4); } k.box(w + .2, .34, .36, WOODL, x, H - .2, zf - .17);
+  if (orom) { k.tri(w + .1, 2.9, .2, WALL, x, H, zf - .14); k.tri(w + .1, 2.9, .2, WOODL, x, H, zb + .12); for (const e of [-1, 0, 1]) k.beam([x + e * w * .22, H + .1, zf], [x + e * w * .22, H + (e ? 1.55 : 2.7), zf], .07, WOODL, 4); k.roof(d + 1.5, 3.1, w + 1.4, roof, x, H - .04, z, PI / 2); } else { for (const e of [-1, 1]) k.tri(d, 2.3, .16, WOODL, x + e * (w / 2 - .1), H, z, PI / 2); k.roof(w + .7, 2.5, d + 1.6, roof, x, H - .04, z); }
+  const r = seed(round(x * 7) + 90), bw = 2.1, nx = floor((w - .9) / bw), ly = floor((H - .55) / .96); for (let j = 0; j < 4; j++) for (let i = 0; i < nx; i++) { const top = j < 2 ? ly : ly - (j - 1) * 2 - (r() < .4 ? 1 : 0); for (let y = j < 2 ? max(0, ly - 5) : 0; y < top; y++) { if (j === 0 && y < top - 1) continue; const bx = x + (i - (nx - 1) / 2) * bw, bz = zb + 1 + j * 1.55, by = .14 + y * .96, a = (r() - .5) * .05; k.box(bw - .07, .92, 1.45, C(0xf4bf58).lerp(C(0xcf9138), r() * .6), bx, by, bz, a, 0, 0, 6); for (const q of [-.55, .55]) k.box(.05, .94, 1.47, 0xe9dcc2, bx + q, by, bz, a, 0, 0, 0); } }
+}
+BLD.bala = l => {
+  const G = new T.Group(), k = new Kit(), Z = 0x3f6f55, K2 = 0x4f7390, top = l > 8, roof = top ? TILE : 0x5e7a68, H = top ? 5.6 : l > 5 ? 5 : 4.1, z = top ? -2.9 : -1.9;
+  // 1–4: egyre több letakart bálasor; 5–6: az első csarnok; 7–8: a második és a harmadik; 9–10: magas, cserepes csarnokok
+  const rows = l < 8 ? [[-.5, K2], [4.2, Z], [8.9, K2], [13.6, Z]].slice(l < 7 ? 0 : 2, min(4, l)) : []; for (const [x, c] of rows) balasor(k, x, .2, 11.6, c); if (l > 7) for (const [x, c] of [[10.7, K2], [-10.7, Z]].slice(0, l - 7)) balasor(k, x, 5.5, 9, c, PI / 2);
+  if (l > 4) csarnok(k, -10.6, z, 10, 8.4, H, roof); if (l > 6 && l < 10) csarnok(k, 0, z, 10, 8.4, H, roof); if (l > 7) csarnok(k, 10.6, z, 10, 8.4, H, roof); if (l > 9) csarnok(k, 0, z + .3, 11, 9, H + .6, roof, true);
+  // kint maradt bálák, lámpák, traktor, tábla
+  const g = cylZ(.62, 1.25, 18), F = l > 7 ? [[-4.6, 4.3, .5], [4.5, 4.6, -.4]] : l > 4 ? [[-14.4, 4.6, .4], [-13, 5.1, .9], [-6.4, 5, -.5]] : [[-9, 1.6, .4], [-10.4, 2.4, 1.1], [-8.6, 3.4, -.3]]; for (const [x, b, a] of F) { k.add(g, 0xd2a640, x, .62, b, a, 0, 0, false, 6); for (const e of [-1, 1]) for (const q of [.28, .46]) k.add(new T.TorusGeometry(q, .02, 4, 16), 0xb98a2e, x + sin(a) * e * .63, .62, b + cos(a) * e * .63, a, 0, 0, false, 6); } if (l > 4) for (const e of top ? [-5.2, 5.2] : [-15.6, -5.2]) lampp(k, e, top ? 2.9 : 3.3, 3.6);
+  const w = l > 9 ? 4.2 : l > 4 ? 3.6 : 1.8, s = label('Bálatelep', w, w * (l > 9 ? .19 : .233), l > 4 ? '#47214f' : '#f6efe0', l > 4 ? '#ffd76a' : '#47214f'); if (l > 9) s.position.set(0, H + .98, z + 4.98); else if (l > 4) s.position.set(l > 7 ? 0 : -10.6, H - .3, z + 5.12); else { k.box(1.9, 1.3, .1, WALL, -12.4, .8, 5.6, .12); for (const e of [-.8, .8]) k.box(.12, 1.1, .12, WOOD, -12.4 + e, 0, 5.5); s.position.set(-12.39, 1.48, 5.67); s.rotation.y = .12; }
+  G.add(k.mesh(), s); if (l > 5) { const t = tractor({ col: l > 9 ? 0x2d6fb7 : 0xc23a2c }); t.position.set(l > 7 ? 1.6 : -10.4, .02, 4.9); t.rotation.y = l > 7 ? .5 : 2.3; G.add(t); } return G;
 };
 
 /* ================= lovas szálló ================= */
