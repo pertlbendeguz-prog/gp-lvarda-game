@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.8.2'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
+export const VER = '3.8.3'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -394,16 +394,16 @@ export const CAMPA = {
   film: { n: 'Filmest', i: 'film', f: 2.8, s: .2, t: 0, eve: 1, d: 'Esőnapra való.' },
   tanc: { n: 'Táncház', i: 'play', f: 3.2, s: .2, t: 1.6, eve: 1, d: 'Csizmában az igazi.' },
 };
-// az ünnep műsorszámai. f: mennyire való hozzá a ló; w: súlya; g: hangulata; cue: a gomb felirata a nagy pillanatokban
+// az ünnep műsorszámai. f: mennyire való hozzá a ló; big: csak nagy ló (póni nem); even: egyforma termetűek kellenek; w: súlya; g: hangulata; cue: a gomb felirata a nagy pillanatokban
 export const ACTS = {
-  otos: { n: 'Puszta-ötös', n2: 5, w: 5, g: 'gyors', f: h => h.v[2] * .7 + h.calm * .3, min: 30, cue: 'Hajrá!', no: 'Öt erős ló kell hozzá', d: 'Öt ló vágtában, a csikós a két hátsó hátán áll.' },
+  otos: { n: 'Puszta-ötös', n2: 5, w: 5, g: 'gyors', f: h => h.v[2] * .7 + h.calm * .3, min: 30, big: 1, even: 1, cue: 'Hajrá!', no: 'Öt erős, nagy ló kell hozzá, póni nem jó', d: 'Öt ló vágtában, a csikós a két hátsó hátán áll.' },
   ugro: { n: 'Ugróbemutató', n2: 1, w: 4, g: 'gyors', f: h => h.v[0], cue: 'Ugrás!', no: 'Ugróló kell hozzá', d: 'Egyre magasabb akadályok.' },
   dij: { n: 'Díjlovas kűr', n2: 1, w: 4, g: 'szép', f: h => h.v[1], cue: 'Most!', no: 'Díjló kell hozzá', d: 'Passzázs, nyújtott ügetés, piaffe.' },
   fogat: { n: 'Fogatparádé', n2: 2, w: 4, g: 'szép', f: h => h.v[2], cue: 'Köszönj!', no: 'Kocsi és két ló kell hozzá', d: 'A saját kocsijaid ünneplőben.' },
-  vagta: { n: 'Vágtabemutató', n2: 3, w: 3, g: 'gyors', f: h => h.v[2], cue: 'Vágta!', no: 'Három ló kell hozzá', d: 'Három ló fej fej mellett.' },
-  szabad: { n: 'Szabadidomítás', n2: 1, w: 3, g: 'szép', f: (h, M) => M.calmE(h), cue: 'Jelezz!', no: 'Nyugodt ló kell hozzá', d: 'Szár nélkül, csak intésre.' },
-  karikas: { n: 'Karikás ostor', n2: 1, w: 3, g: 'vidám', f: (h, M) => M.calmE(h) * .5 + h.v[2] * .5, cue: 'Csatt!', no: 'Bátor ló kell hozzá', d: 'Üvegeket ver le a csikós, lóhátról.' },
-  pony: { n: 'Pónikeringő', n2: 3, w: 2, g: 'vidám', f: (h, M) => M.size(h) < .88 ? 30 + h.calm * .7 : 0, min: 30, cue: 'Integess!', no: 'Három póni kell hozzá', d: 'Gyerekek virágos pónikon.' },
+  vagta: { n: 'Vágtabemutató', n2: 3, w: 3, g: 'gyors', f: h => h.v[2], even: 1, cue: 'Vágta!', no: 'Három hasonló termetű ló kell hozzá', d: 'Három ló fej fej mellett.' },
+  szabad: { n: 'Szabadidomítás', n2: 1, w: 3, g: 'szép', f: (h, M) => M.calmE(h), cue: 'Jelezz!', no: 'Nyugodt ló kell hozzá', d: 'Ágaskodik és meghajol, szár nélkül, csak intésre.' },
+  karikas: { n: 'Karikás ostor', n2: 1, w: 3, g: 'vidám', f: (h, M) => M.calmE(h) * .5 + h.v[2] * .5, big: 1, cue: 'Csatt!', no: 'Bátor, nagy ló kell hozzá, póni nem jó', d: 'Üvegeket ver le a csikós, lóhátról.' },
+  pony: { n: 'Pónikeringő', n2: 3, w: 2, g: 'vidám', f: (h, M) => M.size(h) < .88 ? 30 + h.calm * .7 : 0, min: 30, cue: 'Integess!', no: 'Három póni kell hozzá', d: 'Gyerekek pónikon, virágos karikákon át.' },
   csiko: { n: 'Csikók szabadon', n2: 1, w: 2, g: 'vidám', cue: 'Játssz!', no: 'Csikó kell hozzá', f: () => 1, d: 'A tenyészeted kicsinyei.' },
 };
 // árusok az ünnepen. c: költség, e: bevétel vendégenként, wx: melyik időben kelendő
