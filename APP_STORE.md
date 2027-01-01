@@ -43,7 +43,7 @@ A játék nem személyre szabott (`npa`), gyermekbarát beállítással kér rek
 - **Adatvédelmi URL**: https://pertlbendeguz-prog.github.io/gp-lvarda-game/adatvedelem.html . Olvasd át, és írd bele a saját kapcsolattartási adatodat. Nem jogi tanács, közzététel előtt érdemes szakemberrel megnézetni.
 - **App Privacy**: a Google hirdetési SDK miatt a reklámhoz kötődő adatokat be kell jelölni a Google AdMob útmutatója szerint. A játék maga semmit nem gyűjt.
 - **Kategória**: Játék, Szimuláció. Ne a Gyerekek (Kids) kategóriát válaszd, ott harmadik fél reklámjára külön, szigorú szabályok vannak.
-- **Korhatár-kérdőív**: jelöld be, hogy van benne reklám és vásárlás.
+- **Korhatár-kérdőív**: jelöld be, hogy van benne reklám és vásárlás. Ha zsákmányládára (loot box) kérdez rá: a munkatársládák véletlen lapokat adnak, de pénzért és a boltban vásárolt patkóért nem vehetők, az esélyek a játékban látszanak (Emberek, Kártyák, „Honnan lesz láda? Esélyek”).
 
 ## 5. Próba kiadás előtt
 

@@ -1,12 +1,17 @@
 Egy öreg ló, három box és egy üres rét: ennyivel indulsz. A többi rajtad múlik. Ha jól csinálod, egyszer egy 52 boxos istálló udvarán sétálnak majd a lovak, amelyeket te neveltél.
 
 ÉPÍTSD FEL A TANYÁT
-• 27 épület, a legtöbb több szinten: istállók, karámok, ugrópálya, fedeles lovarda, lovas szálló, galopp-pálya
+• 28 épület, a legtöbb több szinten: istállók, karámok, ugrópálya, fedeles lovarda, lovas szálló, galopp-pálya, western aréna
 • Saját kaszálók, lovászok, edzők, és vendégek, akiknek te választasz lovat
 • A tanya a szemed előtt nő: bármikor körülnézhetsz benne 3D-ben, és be is mehetsz az istállóba
 
+GYŰJTSD ÖSSZE A CSAPATODAT
+• Ládák, bennük munkatársak kártyái: 38 ember öt ritkaságban, a lovászfiútól a rodeókirálynőig
+• Van, aki több pénzt hoz, van, aki több vendéget, jobb csikókat vagy gyorsabb építkezést
+• A ládákat játékkal szerzed, valódi pénzért nem vehetők, és az esélyeket a játék pontosan kiírja
+
 NEVELD A LOVAIDAT
-• 16 fajta, köztük gidrán, nóniusz, hucul és lipicai
+• 24 fajta, köztük gidrán, nóniusz, hucul, lipicai, appaloosa és musztáng
 • A csikók a szüleiktől öröklik a színüket és a tehetségüket
 • Családfa, vérvonalak, színkönyv: alapíts saját vonalat
 • Saját etetési terv minden lónak: zab, lucerna, répa
@@ -14,7 +19,7 @@ NEVELD A LOVAIDAT
 
 ÜLJ NYEREGBE
 • Díjugratás, díjlovaglás és terepverseny a falunapi kupától a világbajnokságig
-• Galoppfutamok, és hajtás kettes vagy négyes fogattal
+• Galoppfutamok, hajtás kettes vagy négyes fogattal, és western hordókerülés
 • Kilovaglás a réteken, a dombok között és a patak mentén
 • Építs saját ugrópályát, és hívd ki a barátaidat egy linkkel
 • A versenyt te lovagolod, nem csak nézed
