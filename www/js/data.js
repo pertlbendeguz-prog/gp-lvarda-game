@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.8.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
+export const VER = '3.8.1'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -56,7 +56,8 @@ export const LESSON = {
 // Épületek: ár szintenként, szükséges hírnév szintenként
 export const BUILD = {
   stable: { n: 'Istálló', cost: [0, 380e3, 1.3e6, 4.2e6, 12e6, 28e6, 60e6], rep: [0, 0, 140, 340, 600, 740, 860], d: ['3 box', '6 box', '10 box', '14 box', '20 box', '24 box', '28 box'], up: 'Több ló fér el, és jobban pihennek éjjel.' },
-  hay:    { n: 'Szénatároló', cost: [0, 160e3, 700e3, 2e6, 6e6, 14e6, 15e6, 16e6, 18e6, 20e6, 22e6, 24e6, 27e6, 30e6, 34e6, 39e6], rep: [0, 0, 150, 300, 420, 520, 570, 620, 660, 700, 740, 780, 810, 840, 870, 900], d: ['30 adag', '90 adag', '220 adag', '500 adag', '900 adag', '1500 adag', '2100 adag, letakart bálasor', '2900 adag, két bálasor', '3900 adag, három bálasor', '5200 adag, négy bálasor', '6700 adag, bálacsarnok', '8500 adag, magasabb csarnok és traktor', '10 700 adag, két csarnok', '13 300 adag, három csarnok', '16 400 adag, magas csarnokok cseréptetővel', '20 000 adag, nagy középső csarnok'], up: 'Itt áll a széna és a szenázs. A hetedik szinttől letakart bálasorok, később csarnokok épülnek mellé. Nyáron olcsón bevásárolhatsz télre.' },
+  hay:    { n: 'Szénatároló', cost: [0, 160e3, 700e3, 2e6, 6e6, 14e6, 17e6, 21e6, 25e6, 30e6], rep: [0, 0, 150, 300, 420, 520, 620, 700, 780, 860], d: ['30 adag', '90 adag', '220 adag', '500 adag', '900 adag', '1500 adag', '2200 adag', '3100 adag', '4200 adag', '5500 adag'], up: 'Itt áll a széna és a szenázs. Nyáron olcsón bevásárolhatsz télre.' },
+  bala:   { n: 'Bálatelep', cost: [1e6, 2e6, 3.6e6, 6e6, 9e6, 13e6, 18e6, 24e6, 31e6, 39e6], rep: [200, 260, 330, 410, 490, 570, 650, 720, 790, 850], d: ['+600 adag, letakart bálasor', '+1400 adag, két bálasor', '+2400 adag, három bálasor', '+3700 adag, négy bálasor', '+5200 adag, bálacsarnok', '+7000 adag, magasabb csarnok és traktor', '+9200 adag, két csarnok', '+11 800 adag, három csarnok', '+14 900 adag, magas csarnokok cseréptetővel', '+18 500 adag, nagy középső csarnok'], up: 'A szénatároló mellett áll, és hozzáadódik a férőhelyéhez.' }, // a Szénatároló lapján fejleszthető, a tároló alatt
   round:  { n: 'Futószárkör', cost: [0, 220e3, 5e6], rep: [0, 40, 480], d: ['Egy kör', 'Nagyobb, kerített kör', 'Puha gumitalaj'], up: 'Több kezdő vendég, jobb élmény.' },
   paddock:{ n: 'Karámok', cost: [0, 200e3, 650e3, 1.8e6, 7e6, 18e6], rep: [0, 0, 160, 380, 580, 760], d: ['1 karám', '2 karám', '3 karám', 'Legelő itatóval', 'Gyógynövényes legelő', 'Vetett gyep, árnyékolók'], up: 'A lovak jobb kedvűek és gyorsabban regenerálódnak.' },
   sand:   { n: 'Homokos pálya', cost: [180e3, 620e3, 3.4e6, 11e6, 26e6], rep: [0, 130, 360, 600, 800], d: ['Alap pálya', 'Tükrös díjlovas négyszög', 'Versenytalaj', 'Öntözőrendszer', 'Olimpiai négyszög'], up: 'Oktatás és díjlovas edzés.' },
@@ -88,10 +89,10 @@ export const BUILD = {
 // Az azonnali befejezés gem × √perc arany patkó, reklámért naponta a monetization.js CFG.limit.epit szerint; ha már csak min másodperc van hátra, nem kínáljuk fel.
 export const EPIT = { base: 4, cost: 160e3, pow: 1.1, max: 4 * 3600, gem: 1.2, min: 10 };
 // a nagy telepek napi fenntartása szintenként; a többi épületé szint × szint × 900 Ft
-export const UPK = { hay: [0, 900, 3600, 8100, 14400, 22500, 32400, 34e3, 36e3, 39e3, 42e3, 46e3, 50e3, 55e3, 61e3, 68e3, 76e3], western: [0, 7e3, 30e3, 90e3], camp: [0, 4e3, 12e3, 30e3], walker: [0, 3e3, 9e3, 24e3], solar: [0, 4e3, 13e3, 34e3], therapy: [0, 3e3, 10e3, 26e3], galopp: [0, 60e3, 160e3, 380e3], fogat: [0, 40e3, 110e3, 250e3], hotel: [0, 18e3, 60e3, 160e3, 380e3] };
+export const UPK = { bala: [0, 1e3, 2e3, 3e3, 5e3, 7e3, 10e3, 13e3, 17e3, 22e3, 28e3], hay: [0, 900, 3600, 8100, 14400, 22500, 32400, 36e3, 40e3, 44e3, 48e3], western: [0, 7e3, 30e3, 90e3], camp: [0, 4e3, 12e3, 30e3], walker: [0, 3e3, 9e3, 24e3], solar: [0, 4e3, 13e3, 34e3], therapy: [0, 3e3, 10e3, 26e3], galopp: [0, 60e3, 160e3, 380e3], fogat: [0, 40e3, 110e3, 250e3], hotel: [0, 18e3, 60e3, 160e3, 380e3] };
 // eddig a szintig változik az épület alakja, fölötte zászlókkal és díszekkel gazdagodik
 export const ARTMAX = { bala: 10, western: 3, camp: 3, walker: 3, solar: 3, therapy: 3, stable: 5, hay: 10, round: 2, paddock: 4, sand: 3, club: 3, jump: 3, trail: 2, tack: 2, foal: 2, vet: 2, truck: 4, hall: 2, smith: 3, academy: 3, inn: 4, barn: 4, big: 1, rideg: 5, tackh: 4, hotel: 4, fogat: 3, galopp: 3 };
-export const BOXES = [3, 6, 10, 14, 20, 24, 28], BARN = [0, 12, 28, 48, 72], BIG = 52, RIDEG = [0, 4, 8, 14, 24, 40], HAYCAP = [30, 90, 220, 500, 900, 1500, 2100, 2900, 3900, 5200, 6700, 8500, 10700, 13300, 16400, 20000];
+export const BOXES = [3, 6, 10, 14, 20, 24, 28], BARN = [0, 12, 28, 48, 72], BIG = 52, RIDEG = [0, 4, 8, 14, 24, 40], HAYCAP = [30, 90, 220, 500, 900, 1500, 2200, 3100, 4200, 5500], BALA = [0, 600, 1400, 2400, 3700, 5200, 7000, 9200, 11800, 14900, 18500]; // BALA: ennyivel több fér el a bálateleppel
 
 export const DECO = {
   virag:  { n: 'Virágágyás', c: 25e3, r: 1.2, b: 2 },
@@ -365,7 +366,7 @@ export const WALKER = [0, 10, 28, 70], WSLOT = [0, 4, 6, 8]; // naponta ennyi l�
 export const SITES9 = { camp: [-77, -26, 13.6, 30] };
 // 3.6: a western aréna a körút túloldalán
 export const SITES10 = { western: [107, -16, 33, 40] };
-// 3.7: a szénatároló bővítése (a 7. szinttől) a tároló és a két nagy istálló között
+// 3.7: a bálatelep a szénatároló és a két nagy istálló között
 export const SITES11 = { bala: [32.5, -37.8, 32, 15] };
 export const STARN = [['Napsugár Királynő', 'Ezüst Hattyú', 'Tiszavirág', 'Aranyfürt', 'Holdvarázs', 'Déli Szél', 'Hajnalpír', 'Selyemfény'], ['Kincsem Öröksége', 'Vihar Herceg', 'Aranysas', 'Fekete Gyémánt', 'Csillagvető', 'Tündöklő', 'Szélkirály', 'Pusztafi']];
 // a szomszéd lovardák az árverésen. t: mi tetszik neki; w: milyen gyorsan licitál
