@@ -14,7 +14,7 @@ const face = (k, now) => now || FC.has(k) ? `<img src="${draw(k)}" alt="">` : `<
 export const ladaPic = k => U.shot('lada_' + k, () => chestMesh(k), [.5, .42, .92], 1);
 
 /* ---------- egy kártya ---------- */
-const dec = v => U.num1(v), effX = (e, v) => D.KAEFF[e].x.replace('{v}', dec(v));
+const dec = v => U.num1(v), effX = (e, v) => D.KAEFF[e].x.replace('{v}', dec(Math.min(D.KAEFF[e].m ?? 1e9, v)));
 const effs = (k, l, m = 1) => D.CARD[k].e.map((e, i) => `<li>${ic(D.KAEFF[e].i)}<span>${effX(e, M.kaBase(k, i, l) * m)}</span></li>`).join('');
 const teamTag = t => `<span class="tag">${D.CSAPAT[t]}</span>`, rarTag = r => `<span class="tag rt r${r}">${D.RITKA[r]}</span>`;
 // gyűjtés állása: hány azonos lap kell a következő szinthez
@@ -46,7 +46,7 @@ export function cards() {
     ${tot.length ? `<h3>Ezt adják együtt</h3><ul class="ke">${tot.map(([e, v]) => `<li>${ic(D.KAEFF[e].i)}<span>${effX(e, v)}</span></li>`).join('')}</ul><p class="sml mut">A kártyák munkatársai nem kérnek bért.</p>` : '<p class="sml mut" style="margin-top:8px">Nyiss ki egy ládát: az első három munkatársad magától munkába áll. Bért nem kérnek.</p>'}
     <h3 id="kgy">Gyűjtemény, ${n}/${all.length}</h3><div class="note row sml" style="margin-bottom:4px">${ic('medal')}<div class="g"><b>${K.pe} pecsét.</b> Bármelyik kártya lapján beválthatod arra, akit szeretnél.</div></div>${chips(G.kf || 'all', FIL.map(([k, x]) => [k, x, k === 'uj' ? all.filter(q => M.kaUpOk(S, q)).length : null]).filter(x => x[0] !== 'uj' || x[2]), 'kaf')}<div class="kg">${list.map(k => mini(S, k, 'open|kartya|' + k)).join('')}</div>${list.length ? '' : '<p class="mut">Ilyen kártya most nincs.</p>'}`;
 }
-const teamShort = k => { const S = U.G.S, C = D.CARD[k], E = D.KAEFF[C.e[0]], v = M.kaBase(k, 0, S.ka.c[k].l) * M.osszMul(M.kaTeam(S)[C.t] || 1); return dec(v) + (E.x.includes('{v}%') ? '%' : ''); };
+const teamShort = k => { const S = U.G.S, C = D.CARD[k], E = D.KAEFF[C.e[0]], v = Math.min(E.m ?? 1e9, M.kaBase(k, 0, S.ka.c[k].l) * M.osszMul(M.kaTeam(S)[C.t] || 1)); return dec(v) + (E.x.includes('{v}%') ? '%' : ''); };
 
 export function CARDUI(u) {
   U = u; const { G, btn, bar, esc, gem } = u;
