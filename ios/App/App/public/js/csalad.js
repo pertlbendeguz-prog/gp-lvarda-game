@@ -5,10 +5,15 @@ const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) || 1; }, seeded = s => { let v = hash(s) % 2147483647 || 7; return () => { v = v * 48271 % 2147483647; return v / 2147483647; }; };
 
 export function upgradeTree(S) {
-  S.reg ??= {}; S.lines ??= []; S.tn ??= []; S.szk ??= {}; S.lnn ??= 1;
+  S.reg ??= {}; S.lines ??= []; S.tn ??= []; S.lnn ??= 1; if (typeof S.szk === 'number') { S.szv = S.szk; S.szk = coatBook(S); } S.szk ??= {};
   if (S.regok) return; S.regok = 1; for (const h of S.horses) if (h.own) put(S, h); for (const h of S.horses) if (h.home) S.szk[coatKey(h.g)] ??= S.day;
   // a régi csikók születése visszamenőleg bekerül a naplóba, az életkorukból számolva
   if (!S.tn.length) S.tn = S.horses.filter(h => h.home && h.par).map(h => ({ d: Math.max(1, Math.round(S.day - Math.min(3, h.age) * 6 - Math.max(0, h.age - 3) * 12)), k: 'szul', id: h.id, x: h.n + ' megszületett: ' + h.par[0] + ' és ' + h.par[1] + ' csikója' })).sort((a, b) => b.d - a.d).slice(0, 60);
+}
+// a 3.8.0-ban a „Ki kapjon szenázst?” gomb egy számmal írta felül a színkönyvet; a naplóból és a törzskönyvből újra összeáll
+function coatBook(S) {
+  const o = {}, add = (c, d) => { if (COATS.includes(c)) o[c] = Math.min(o[c] ?? d, d); }; for (const e of S.tn) { const m = e.k === 'szin' && /: ([^:]+)$/.exec(e.x); if (m) add(m[1], e.d); }
+  const L = Object.values(S.reg), d0 = Math.min(S.day, ...L.map(r => r.d || S.day)); for (const r of L) if (r.home && r.g) add(coatKey(r.g), r.d || d0); return o; // akinek nincs napja, a könyv megnyitása előtt született
 }
 /* ---------- törzskönyvi lap: ami akkor is megmarad, ha a ló már nincs a tanyán ---------- */
 const best = h => h.p.indexOf(Math.max(...h.p));

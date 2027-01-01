@@ -1,6 +1,12 @@
 // Frissítések: mi változott az egyes verziókban. A Beállítások aljáról nyílik, a legújabb van elöl.
 // Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
 export const UPD = [
+  ['3.9.1', '2027-01-01', 'Nem fagy le a játék csikó születésekor', 'The game no longer freezes when a foal is born', [
+    ['Javítva: ha a Széna lapon átállítottad, ki kapjon szenázst, a következő csikó születésekor a játék megállt, nem haladt az idő, és a képet sem lehetett mozgatni.', 'Fixed: if you had changed who gets haylage on the Hay page, the game stopped when the next foal was born. Time stood still and the view could not be moved.'],
+    ['A megakadt mentések betöltéskor maguktól megjavulnak: az éjszaka befejeződik, a csikó megszületik, és a színkönyv is visszaáll.', 'Saves that got stuck repair themselves when loaded: the night finishes, the foal is born and the coat colour book is restored.'],
+    ['A szenázst tényleg azok a lovak kapják, akiket kiválasztottál.', 'Haylage now really goes to the horses you chose.'],
+    ['Ha mégis becsúszna egy hiba, attól még megy tovább a nap.', 'If something still goes wrong, the day carries on.'],
+  ]],
   ['3.9.0', '2027-01-01', '23 új munkatárskártya', '23 new team member cards', [
     ['A gyűjtemény 38 lapról 61-re nőtt. A Vendégváró, az Istálló, a Sport és a Gazdaság csapat is 14 lapos, a ritkaságok mindenhol ugyanúgy oszlanak el. Legendásból öt helyett kilenc van.', 'The collection grew from 38 cards to 61. The Hospitality, Stable, Sport and Farm teams have 14 cards each, with the same spread of rarities. There are nine Legendary cards instead of five.'],
     ['Négy epikus csapatvezető: Eleonóra, Boldizsár, Mirkó és Kálmán. Amíg dolgoznak, a csapattársaik erősebbek.', 'Four Epic team leaders: Eleonóra, Boldizsár, Mirkó and Kálmán. While they work, their teammates are stronger.'],

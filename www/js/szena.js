@@ -12,7 +12,7 @@ export function splitHay(S) {
   const back = V38.reduce((q, [c], i) => q + (paid[i] ? c - D.BUILD.bala.cost[i] : 0), 0); if (back > 0) { S.money += back; S.log.unshift({ d: S.day, x: 'A bálatelep újra külön épül, olcsóbban. A különbözet visszajárt: ' + M.ft(back) + '.', k: 'good' }); }
 }
 export function upgradeSzena(S) {
-  S.szn ??= 0; S.szk ??= 1; S.klim ??= { a: 0, t: 0, r: M.seasonOf(S) === 0 && M.dayOf(S) < 9 ? M.yearOf(S) - 1 : M.yearOf(S), f: 0, p: '', nw: '' }; S.szer ??= { l: [], a: [], nx: S.day + 1, w: 0, id: 1 };
+  S.szn ??= 0; S.szv ??= 1; S.klim ??= { a: 0, t: 0, r: M.seasonOf(S) === 0 && M.dayOf(S) < 9 ? M.yearOf(S) - 1 : M.yearOf(S), f: 0, p: '', nw: '' }; S.szer ??= { l: [], a: [], nx: S.day + 1, w: 0, id: 1 };
   for (const k of ['ownluc', 'ownszn', 'szer', 'szerk', 'aszaly']) S.st[k] ??= 0; for (const l of S.land) if (l) { l.c ??= 0; l.m ??= 0; }
 }
 
@@ -69,10 +69,11 @@ export function bring(S, i, notes) {
 
 /* ---------- etetés: ki eszik szenázst ---------- */
 export const SZK = ['Senki', 'Versenyző', 'Dolgozó is', 'Mindenki'];
-const wants = (S, h) => S.szk > 2 || S.szk > 0 && { verseny: 1, munka: S.szk > 1 }[M.feedNeed(S, h)];
-export const szN = S => S.szk ? S.horses.filter(h => wants(S, h)).length : 0;
+// szv: kié a szenázs (0–3). A 3.8.0 és a 3.9.0 között ez tévedésből a színkönyv mezőjébe (szk) íródott, lásd csalad.js upgradeTree
+const wants = (S, h) => S.szv > 2 || S.szv > 0 && { verseny: 1, munka: S.szv > 1 }[M.feedNeed(S, h)];
+export const szN = S => S.szv ? S.horses.filter(h => wants(S, h)).length : 0;
 // az esti széna: kinek jut szenázs, és mennyi réti széna kell a többieknek
-export function ration(S) { const g = grazeN(S) || M.GRAZE[M.seasonOf(S)], k = M.kaM(S, 'szena') * eatMul(S), on = S.szn > 0 && S.szk > 0, ids = new Set(); let z = S.szn || 0, n = 0; for (const h of S.horses) { const q = (h.out ? g : 1) * k; if (on && z >= q && wants(S, h)) { z -= q; ids.add(h.id); } else n += q; } return { ids, left: z, need: n ? Math.max(1, Math.ceil(n - 1e-6)) : 0 }; }
+export function ration(S) { const g = grazeN(S) || M.GRAZE[M.seasonOf(S)], k = M.kaM(S, 'szena') * eatMul(S), on = S.szn > 0 && S.szv > 0, ids = new Set(); let z = S.szn || 0, n = 0; for (const h of S.horses) { const q = (h.out ? g : 1) * k; if (on && z >= q && wants(S, h)) { z -= q; ids.add(h.id); } else n += q; } return { ids, left: z, need: n ? Math.max(1, Math.ceil(n - 1e-6)) : 0 }; }
 // visszaadja, kik maradtak éhesek
 export function eatNight(S, notes) { const r = ration(S), eat = Math.min(S.hay, r.need), L = S.horses.filter(h => !r.ids.has(h.id)), n = r.need ? Math.min(L.length, Math.ceil((r.need - eat) / r.need * L.length)) : 0; S.hay -= eat; S.hown = M.hayOwn(S); S.szn = r.left < .05 ? 0 : Math.round(r.left * 100) / 100; for (const h of S.horses) if (r.ids.has(h.id)) h.sz = 1; else delete h.sz; if (n) notes.push(['bad', n + ' lónak nem jutott széna. Rendelj a Lovak lapon.']); return new Set(L.slice(0, n).map(h => h.id)); }
 export const szEn = h => h.sz ? 6 : 0, szPow = h => h.sz ? 1.5 : 0;

@@ -34,7 +34,8 @@ let listener = () => {};
 export const onEvent = f => { listener = f; };
 export const LAST = D.TIERS.length - 1;
 export const lvE = l => l <= 3 ? l : 3 + (l - 3) * .5; // a magasabb szintek már kisebb lépések
-export const emit = (k, d) => listener(k, d);
+let hush = false; // csendes javítás közben nem szól a felületnek
+export const emit = (k, d) => hush || listener(k, d);
 
 /* ---------- genetika ---------- */
 const DOM = { E: 'E', A: 'A', C: 'C', G: 'G', T: 'T', R: 'R', L: 'L' }; // L: párducfolt; a 3.6 előtti lovakban még nincs benne, ott üresnek számít
@@ -110,7 +111,7 @@ export function upgrade(S) {
   F.upgradeBala(S);
   // 3.8: háromféle bála, aszály, szerződések; a mesterségek közé két új lépcső került
   SZ.upgradeSzena(S); if (S.rev < 13) { S.rev = 13; if (S.day > 1 && !o36) S.n37 = 1; if (rv > 4 && S.tr.gazda > 4) S.tr.gazda += S.tr.gazda > 7 ? 2 : 1; } else if (S.rev < 14 && S.day > 1 && !S.n37) S.n38 = 1; S.rev = 14; // 3.8.1: a bálatelep megint külön sor
-  if (r9 && (S.news === 89 || S.news === 9)) S.news8 = F.trackAll(S); return S;
+  if (r9 && (S.news === 89 || S.news === 9)) S.news8 = F.trackAll(S); mendNight(S); return S;
 }
 
 /* ---------- segédek ---------- */
@@ -313,30 +314,48 @@ export function endDay(S) {
   for (const r of S.riders) { r.idle++; if (r.idle > 4) r.mood = clamp(r.mood - 7); }
   for (const r of S.riders.filter(r => r.mood < 12)) { dropRider(S, r); notes.push(['bad', r.n + ' kilépett, mert alig lovagolhatott.']); }
   // éjszaka
-  const winter = season === 3, wEnd = winter && seasonOf({ day: S.day + 1 }) !== 3, hq = ((S.hq ?? .6) - .6) * 10, feed = (S.coop?.lv > 3 ? 5 : 0) + KA.kaV(S, 'ejjel'), well = KA.kaM(S, 'egeszseg'); S.day++; S.rep = Math.max(20, S.rep * .992); const sol = S.b.solar ? new Set(N.solarSet(S).map(h => h.id)) : null;
-  for (const h of [...S.horses]) {
-    const fed = !hungry.has(h.id), o = h.out ? F.outNight(S, h, season, fed) : null; if (fed) h.en = clamp(h.en + (h.sz ? SZ.szEn(h) : hq) + feed);
-    if (o) { h.en = clamp(h.en + o.en); h.clean = clamp(h.clean + o.clean); h.mood = clamp(h.mood + o.mood); h.hp = clamp(h.hp + o.hp); if (winter) h.wd = (h.wd || 0) + 1; if (h.age < 3) { h.tough = (h.tough || 0) + 1; if (h.tough % 4 === 0 && h.tough < 17) h.p[2] = Math.min(99, h.p[2] + 1); } if (wEnd) { if (h.wd > 8) S.st.winter++; h.wd = 0; } }
-    else {
-      const bed = h.bed ?? 70; h.bed = clamp(bed - 24); h.wd = 0;
-      h.en = clamp(h.en + (fed ? 34 : 10) + lvE(S.b.paddock) * 6 + lvE(S.b.stable) * 3 + (h.age > 18 ? -6 : 0) - (bed < 25 ? 6 : 0)); h.clean = clamp(h.clean - 14 - (S.wx === 'rain' ? 10 : 0) + S.b.tack * 2 - (bed < 35 ? 8 : 0));
-      h.mood = clamp(h.mood + (fed ? 0 : -18) + (h.mood < 60 + Math.min(4, S.b.paddock) * 8 ? 6 : -2) - (h.clean < 30 ? 6 : 0) - (bed < 25 ? 4 : 0)); h.hp = clamp(h.hp + (h.en > 45 && fed ? 4 : -5) + (h.clean < 25 ? -6 : 0));
-    }
-    if (fed) FE.feedHorse(S, h); N.nightHorse(S, h, sol); const baby = h.age < 3, a0 = h.age; h.age = +(h.age + (baby ? 1 / 6 : 1 / 12)).toFixed(3); if (baby) { teach(S, h, 1); if (S.b.foal > 1) h.v = h.v.map((x, i) => Math.min(h.p[i], x + .6 + S.b.foal * .1)); }
-    if (baby && h.age >= 2.99) { h.age = 3; if (h.tough > 9) S.st.wild++; if (h.home) { S.st.grown++; notes.push(['good', h.n + ' hároméves lett, mostantól munkába állhat.']); } }
-    if (a0 < 26 && h.age >= 26) notes.push(['', h.n + ' nyugdíjba ment. A karámban boldogan éldegél tovább.']);
-    if (h.sick) { h.sick--; if (!h.sick) { h.told = 0; notes.push(['good', h.n + ' meggyógyult.']); } }
-    else if (R() < (.006 + (h.hp < 45 ? .05 : 0) + (o ? o.ill : winter ? .006 : 0) - Math.min(2, S.b.vet) * .003 - Math.max(0, skill(S, 'med') - 1) * .003) * well) { h.sick = 4; h.told = 0; h.hp = clamp(h.hp - 15); notes.push(['bad', h.own ? h.n + ' köhög. Hívj hozzá állatorvost.' : h.n + ' köhög. Szólj a gazdájának: ' + h.owner + '.']); }
-    if (h.preg && S.day >= h.preg.due) {
-      const f = birth(S, h); if (F.room(S)) { if (h.out && F.outN(S) < F.outCap(S)) f.out = 1; else F.settle(S, f); S.horses.push(f); S.st.foals++; notes.push(['good', 'Megszületett ' + f.n + '! ' + cap(coatName(f.g, 5)) + ' ' + (f.sex === 'k' ? 'kancacsikó' : 'méncsikó') + '.']); S.born = [S.born || []].flat().concat(f.id); } else { const p = Math.round(value(f) * .8 / 1e3) * 1e3; pay(S, p, 'Csikó'); S.st.foals++; notes.push(['', 'Csikó született, de nem volt neki hely, ezért jó helyre eladtad: ' + ft(p) + '.']); } h.preg = null;
-    }
+  const c = nightCtx(S, season, hungry, notes); S.day++; S.rep = Math.max(20, S.rep * .992);
+  for (const h of [...S.horses]) nightOne(S, h, c);
+  nightEnd(S, notes, grant);
+}
+const nightCtx = (S, season, hungry, notes) => ({ season, hungry, notes, winter: season === 3, wEnd: season === 3 && seasonOf({ day: S.day + 1 }) !== 3, hq: ((S.hq ?? .6) - .6) * 10, feed: (S.coop?.lv > 3 ? 5 : 0) + KA.kaV(S, 'ejjel'), well: KA.kaM(S, 'egeszseg'), sol: S.b.solar ? new Set(N.solarSet(S).map(h => h.id)) : null });
+function nightOne(S, h, c) {
+  const { season, hungry, notes, winter, wEnd, hq, feed, well, sol } = c;
+  const fed = !hungry.has(h.id), o = h.out ? F.outNight(S, h, season, fed) : null; if (fed) h.en = clamp(h.en + (h.sz ? SZ.szEn(h) : hq) + feed);
+  if (o) { h.en = clamp(h.en + o.en); h.clean = clamp(h.clean + o.clean); h.mood = clamp(h.mood + o.mood); h.hp = clamp(h.hp + o.hp); if (winter) h.wd = (h.wd || 0) + 1; if (h.age < 3) { h.tough = (h.tough || 0) + 1; if (h.tough % 4 === 0 && h.tough < 17) h.p[2] = Math.min(99, h.p[2] + 1); } if (wEnd) { if (h.wd > 8) S.st.winter++; h.wd = 0; } }
+  else {
+    const bed = h.bed ?? 70; h.bed = clamp(bed - 24); h.wd = 0;
+    h.en = clamp(h.en + (fed ? 34 : 10) + lvE(S.b.paddock) * 6 + lvE(S.b.stable) * 3 + (h.age > 18 ? -6 : 0) - (bed < 25 ? 6 : 0)); h.clean = clamp(h.clean - 14 - (S.wx === 'rain' ? 10 : 0) + S.b.tack * 2 - (bed < 35 ? 8 : 0));
+    h.mood = clamp(h.mood + (fed ? 0 : -18) + (h.mood < 60 + Math.min(4, S.b.paddock) * 8 ? 6 : -2) - (h.clean < 30 ? 6 : 0) - (bed < 25 ? 4 : 0)); h.hp = clamp(h.hp + (h.en > 45 && fed ? 4 : -5) + (h.clean < 25 ? -6 : 0));
   }
+  if (fed) FE.feedHorse(S, h); N.nightHorse(S, h, sol); const baby = h.age < 3, a0 = h.age; h.age = +(h.age + (baby ? 1 / 6 : 1 / 12)).toFixed(3); if (baby) { teach(S, h, 1); if (S.b.foal > 1) h.v = h.v.map((x, i) => Math.min(h.p[i], x + .6 + S.b.foal * .1)); }
+  if (baby && h.age >= 2.99) { h.age = 3; if (h.tough > 9) S.st.wild++; if (h.home) { S.st.grown++; notes.push(['good', h.n + ' hároméves lett, mostantól munkába állhat.']); } }
+  if (a0 < 26 && h.age >= 26) notes.push(['', h.n + ' nyugdíjba ment. A karámban boldogan éldegél tovább.']);
+  if (h.sick) { h.sick--; if (!h.sick) { h.told = 0; notes.push(['good', h.n + ' meggyógyult.']); } }
+  else if (R() < (.006 + (h.hp < 45 ? .05 : 0) + (o ? o.ill : winter ? .006 : 0) - Math.min(2, S.b.vet) * .003 - Math.max(0, skill(S, 'med') - 1) * .003) * well) { h.sick = 4; h.told = 0; h.hp = clamp(h.hp - 15); notes.push(['bad', h.own ? h.n + ' köhög. Hívj hozzá állatorvost.' : h.n + ' köhög. Szólj a gazdájának: ' + h.owner + '.']); }
+  nightFoal(S, h, notes);
+}
+function nightFoal(S, h, notes) {
+  if (!h.preg || S.day < h.preg.due) return;
+  const f = birth(S, h); if (F.room(S)) { if (h.out && F.outN(S) < F.outCap(S)) f.out = 1; else F.settle(S, f); S.horses.push(f); S.st.foals++; notes.push(['good', 'Megszületett ' + f.n + '! ' + cap(coatName(f.g, 5)) + ' ' + (f.sex === 'k' ? 'kancacsikó' : 'méncsikó') + '.']); S.born = [S.born || []].flat().concat(f.id); } else { const p = Math.round(value(f) * .8 / 1e3) * 1e3; pay(S, p, 'Csikó'); S.st.foals++; notes.push(['', 'Csikó született, de nem volt neki hely, ezért jó helyre eladtad: ' + ft(p) + '.']); } h.preg = null;
+}
+function nightEnd(S, notes, grant) {
   F.nightAfter(S, notes); N.nightNote(S, notes);
   if (S.money < 0) { S.debt = (S.debt || 0) + 1; if (S.debt >= 5) { S.debt = 0; const c = 300e3; S.money += c; addRep(S, -40); notes.push(['bad', 'A falu összefogott, és ' + ft(c) + ' gyorssegélyt adott. A hírneved megsínylette.']); } else notes.push(['bad', 'Mínuszban vagy. Adj el egy lovat, vagy bocsáss el valakit.']); } else S.debt = 0;
   S.st.closed++; const dbl = S.day - 1 <= S.dbl ? .5 : 1, inc = S.led.reduce((a, e) => a + (e[0] === 'Vendégek' ? e[1] * dbl : ['Bértartás', 'Tagdíj', 'Büfé', 'Vendégház', 'Szövetkezet', 'Szálló', 'Kocsikázás', 'Nyeregkölcsönző', 'Lóterápia', 'Malom', 'Iskola'].includes(e[0]) ? e[1] : 0), 0); S.ema = S.ema * .82 + inc * .18;
   const net = S.led.reduce((a, e) => a + (['Építkezés', 'Lóvásár', 'Díszek', 'Képzés', 'Távollét', 'Ajándék', 'Pénzváltás', 'Csomag', 'Földvétel', 'Alapítás', 'Felszerelés', 'Támogatás', 'Rendezvény', 'Falufejlesztés', 'Pista bácsi', 'Ládák'].includes(e[0]) ? 0 : e[1]), 0); S.hist.push(Math.round(net)); if (S.hist.length > 24) S.hist.shift();
   S.sum = { grant, day: S.day - 1, led: S.led.map(e => [...e]), notes, g: S.guests.map(g => ({ n: g.n, k: g.k, st: g.stars, s: g.s })), gains: S.horses.filter(h => S.gains?.[h.id] > .3).map(h => [h.n, +S.gains[h.id].toFixed(1)]) };
   for (const x of notes) S.log.unshift({ d: S.day - 1, x: x[1], k: x[0] }); fix(S); refresh(S); goals(S); emit('eve', S.sum);
+}
+/* Ha egy hiba félbeszakítja az esti zárást, a nap 'eve' állapotban marad összegzés nélkül, és onnan a játék nem tudna továbblépni.
+   Ez onnan folytatja, ahol abbamaradt: akinek már megvolt az éjszakája, azt nem viszi végig még egyszer. Betöltéskor és a játékhurokból is hívjuk. */
+export function mendNight(S) {
+  if (S.phase !== 'eve' || S.sum) return false; hush = true; const notes = [], go = f => { try { return f(); } catch (e) { console.error(e); } }, mid = S.day > S.st.days; let L = [...S.horses];
+  const c = nightCtx({ ...S, day: S.day - (mid ? 1 : 0) }, seasonOf({ day: S.day - (mid ? 1 : 0) }), new Set(), notes); if (!mid) { S.day++; S.rep = Math.max(20, S.rep * .992); }
+  else { // ellés közben szakadt meg: a félig bejegyzett csikó lapja törlődik, az ellés megismétlődik, a sorban utána jövő lovaké pedig lefut
+    const i = L.findIndex(h => h.preg && S.day >= h.preg.due), e = S.tn[0]; if (i > -1) { if (e?.k === 'szul' && e.d === S.day && !S.horses.some(h => h.id === e.id)) { delete S.reg[e.id]; S.tn.shift(); } go(() => nightFoal(S, L[i], notes)); } L = i < 0 ? [] : L.slice(i + 1);
+  }
+  for (const h of L) go(() => nightOne(S, h, c)); go(() => nightEnd(S, notes, null)); S.sum ||= { grant: null, day: S.day - 1, led: S.led.map(e => [...e]), notes, g: [], gains: [] }; hush = false; return true;
 }
 export const cap = s => s[0].toUpperCase() + s.slice(1);
 function birth(S, m) {
