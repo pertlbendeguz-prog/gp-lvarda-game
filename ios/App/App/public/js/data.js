@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.9.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
+export const VER = '3.9.1'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
