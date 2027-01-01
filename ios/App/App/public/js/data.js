@@ -1,38 +1,39 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.10.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
+export const VER = '3.11.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
 
 // Fajták: [név, méret, zömökség, potenciál ugrás/díjlovaglás/állóképesség, nyugalom, ár-szorzó, színgének]
-// Színgének: valószínűség, hogy egy allél domináns (E fekete, A agouti, C krém, G szürkülő, T tarka, R deres)
+// Színgének (g): valószínűség, hogy egy allél domináns (E fekete, A agouti, C krém, G szürkülő, T tarka, R deres, L párducfoltos, D vadas). Ami nincs felsorolva, a fajtában nem fordul elő.
+// mj: fejjegy és lábjegy hajlama, harmadiknak a legnagyobb fejjegy, ami még előfordul (szin.js, FEJ); sh: az árnyalat közepe és szórása, 0 világos, 99 sötét
 export const BREEDS = {
-  sport:   { n: 'Magyar sportló',      s: 1.02, w: 1.0,  p: [68, 64, 60], calm: 52, x: 1.15, g: { E: .7, A: .7 } },
-  osztrak: { n: 'Osztrák sportló',     s: 1.03, w: 1.0,  p: [72, 66, 58], calm: 58, x: 1.2,  g: { E: .7, A: .75 } },
-  furioso: { n: 'Furioso-North Star',  s: 1.02, w: 1.03, p: [66, 62, 66], calm: 55, x: 1.1,  g: { E: .85, A: .7 } },
-  gidran:  { n: 'Gidrán',              s: 1.0,  w: .98,  p: [70, 58, 70], calm: 42, x: 1.15, g: { E: 0, A: .5 } },
-  kisber:  { n: 'Kisbéri félvér',      s: 1.02, w: .95,  p: [73, 62, 72], calm: 38, x: 1.3,  g: { E: .4, A: .6 } },
-  noniusz: { n: 'Nóniusz',             s: 1.03, w: 1.12, p: [54, 58, 64], calm: 72, x: .9,   hs: 1.04, g: { E: .95, A: .35 } },
-  shagya:  { n: 'Shagya arab',         s: .95,  w: .93,  p: [60, 66, 78], calm: 50, x: 1.25, hs: .94, g: { E: .5, A: .6, G: .6 } },
-  lipicai: { n: 'Lipicai',             s: .97,  w: 1.08, p: [50, 80, 58], calm: 66, x: 1.35, g: { E: .7, A: .5, G: .8 } },
-  hucul:   { n: 'Hucul',               s: .84,  w: 1.1,  p: [48, 46, 76], calm: 80, x: .65,  hs: 1.05, g: { E: .8, A: .8, T: .15 } },
-  hafling: { n: 'Haflingi',            s: .87,  w: 1.12, p: [46, 54, 66], calm: 84, x: .75,  g: { E: 0, A: .5 }, flax: 1 },
-  friz:    { n: 'Fríz',                s: 1.02, w: 1.1,  p: [44, 78, 54], calm: 70, x: 1.35, hs: 1.03, g: { E: 1, A: 0 }, hair: 1.6 },
-  teliver: { n: 'Angol telivér',       s: 1.03, w: .9,   p: [74, 58, 82], calm: 26, x: 1.3,  hs: .97, g: { E: .6, A: .7 } },
-  conne:   { n: 'Connemara póni',      s: .85,  w: 1.02, p: [66, 58, 62], calm: 74, x: .95,  hs: .97, g: { E: .6, A: .7, G: .3, C: .25 } },
-  shetl:   { n: 'Shetlandi póni',      s: .62,  w: 1.2,  p: [34, 34, 52], calm: 78, x: .4,   hs: 1.12, g: { E: .5, A: .5, T: .35, R: .15 }, hair: 1.4 },
-  mura:    { n: 'Muraközi',            s: 1.06, w: 1.28, p: [36, 46, 70], calm: 90, x: .8,   hs: 1.07, g: { E: .25, A: .5, R: .1 }, flax: 1 },
-  quarter: { n: 'Quarter horse',       s: .95,  w: 1.1,  p: [52, 60, 64], calm: 76, x: 1.0,  g: { E: .5, A: .6, C: .3, R: .25, T: .15 } },
+  sport:   { n: 'Magyar sportló',      s: 1.02, w: 1.0,  p: [68, 64, 60], calm: 52, x: 1.15, g: { E: .55, A: .65, G: .07 }, mj: [.55, .45], sh: [48, 32] },
+  osztrak: { n: 'Osztrák sportló',     s: 1.03, w: 1.0,  p: [72, 66, 58], calm: 58, x: 1.2,  g: { E: .58, A: .68, G: .08 }, mj: [.55, .48], sh: [50, 32] },
+  furioso: { n: 'Furioso-North Star',  s: 1.02, w: 1.03, p: [66, 62, 66], calm: 55, x: 1.1,  g: { E: .72, A: .62 }, mj: [.35, .22], sh: [64, 24] },
+  gidran:  { n: 'Gidrán',              s: 1.0,  w: .98,  p: [70, 58, 70], calm: 42, x: 1.15, g: { E: 0, A: .5 }, mj: [.72, .5], sh: [42, 34] },
+  kisber:  { n: 'Kisbéri félvér',      s: 1.02, w: .95,  p: [73, 62, 72], calm: 38, x: 1.3,  g: { E: .35, A: .7 }, mj: [.55, .45], sh: [34, 30], met: .45 },
+  noniusz: { n: 'Nóniusz',             s: 1.03, w: 1.12, p: [54, 58, 64], calm: 72, x: .9,   hs: 1.04, g: { E: .92, A: .42 }, mj: [.22, .08, 4], sh: [78, 16] },
+  shagya:  { n: 'Shagya arab',         s: .95,  w: .93,  p: [60, 66, 78], calm: 50, x: 1.25, hs: .94, g: { E: .5, A: .6, G: .52 }, mj: [.5, .35], sh: [45, 30] },
+  lipicai: { n: 'Lipicai',             s: .97,  w: 1.08, p: [50, 80, 58], calm: 66, x: 1.35, g: { E: .7, A: .5, G: .8 }, mj: [.12, .05, 3], sh: [60, 26] },
+  hucul:   { n: 'Hucul',               s: .84,  w: 1.1,  p: [48, 46, 76], calm: 80, x: .65,  hs: 1.05, g: { E: .82, A: .72, T: .1, D: .36 }, mj: [.14, .06, 3], sh: [46, 30] },
+  hafling: { n: 'Haflingi',            s: .87,  w: 1.12, p: [46, 54, 66], calm: 84, x: .75,  g: { E: 0, A: .5 }, mj: [.82, .12], sh: [36, 32], flax: 1 },
+  friz:    { n: 'Fríz',                s: 1.02, w: 1.1,  p: [44, 78, 54], calm: 70, x: 1.35, hs: 1.03, g: { E: 1, A: 0 }, mj: [.2, 0, 2], sh: [90, 8], hair: 1.6 },
+  teliver: { n: 'Angol telivér',       s: 1.03, w: .9,   p: [74, 58, 82], calm: 26, x: 1.3,  hs: .97, g: { E: .52, A: .74, G: .04 }, mj: [.62, .48], sh: [50, 32] },
+  conne:   { n: 'Connemara póni',      s: .85,  w: 1.02, p: [66, 58, 62], calm: 74, x: .95,  hs: .97, g: { E: .65, A: .68, G: .32, C: .24 }, mj: [.28, .2], sh: [42, 30] },
+  shetl:   { n: 'Shetlandi póni',      s: .62,  w: 1.2,  p: [34, 34, 52], calm: 78, x: .4,   hs: 1.12, g: { E: .55, A: .45, T: .3, R: .1, C: .1, D: .05 }, mj: [.35, .28], sh: [50, 36], hair: 1.4 },
+  mura:    { n: 'Muraközi',            s: 1.06, w: 1.28, p: [36, 46, 70], calm: 90, x: .8,   hs: 1.07, g: { E: .3, A: .5, R: .1 }, mj: [.68, .5], sh: [52, 30], flax: 1 },
+  quarter: { n: 'Quarter horse',       s: .95,  w: 1.1,  p: [52, 60, 64], calm: 76, x: 1.0,  g: { E: .42, A: .62, C: .22, R: .16, T: .05, D: .12 }, mj: [.62, .48], sh: [42, 32] },
   // 3.6: a western fajták és négy világjáró; L: párducfoltos szőr, met: fémes fény
-  appa:    { n: 'Appaloosa',           s: .96,  w: 1.05, p: [54, 56, 70], calm: 72, x: 1.1,  g: { E: .55, A: .6, L: .82 } },
-  paint:   { n: 'Paint horse',         s: .95,  w: 1.1,  p: [54, 60, 64], calm: 75, x: 1.1,  g: { E: .5, A: .6, C: .15, T: .85 } },
-  musztang:{ n: 'Musztáng',            s: .9,   w: 1.03, p: [52, 46, 80], calm: 44, x: .8,   g: { E: .7, A: .7, C: .2, R: .25, T: .12, L: .06 } },
-  criollo: { n: 'Criollo',             s: .9,   w: 1.12, p: [48, 52, 84], calm: 70, x: .95,  g: { E: .7, A: .7, C: .35, R: .3, T: .1 } },
-  morgan:  { n: 'Morgan',              s: .93,  w: 1.08, p: [56, 70, 68], calm: 74, x: 1.15, hs: .97, g: { E: .75, A: .65 }, hair: 1.3 },
-  andaluz: { n: 'Andalúz',             s: .98,  w: 1.08, p: [54, 84, 58], calm: 68, x: 1.5,  g: { E: .8, A: .6, G: .75 }, hair: 1.5 },
-  akhal:   { n: 'Ahal-teke',           s: .99,  w: .88,  p: [66, 66, 86], calm: 34, x: 1.6,  hs: .98, g: { E: .6, A: .65, C: .55 }, met: 1 },
-  shire:   { n: 'Shire',               s: 1.13, w: 1.3,  p: [32, 48, 66], calm: 90, x: 1.1,  hs: 1.06, g: { E: .8, A: .7, G: .2 }, hair: 1.25 },
-  ugeto:   { n: 'Magyar ügető',        s: .99,  w: .96,  p: [48, 62, 80], calm: 58, x: 1.2,  g: { E: .7, A: .72 } },
+  appa:    { n: 'Appaloosa',           s: .96,  w: 1.05, p: [54, 56, 70], calm: 72, x: 1.1,  g: { E: .52, A: .6, C: .07, R: .05, D: .05, L: .8 }, mj: [.4, .3], sh: [46, 36] },
+  paint:   { n: 'Paint horse',         s: .95,  w: 1.1,  p: [54, 60, 64], calm: 75, x: 1.1,  g: { E: .45, A: .6, C: .15, D: .05, T: .85 }, mj: [.85, .7], sh: [44, 34] },
+  musztang:{ n: 'Musztáng',            s: .9,   w: 1.03, p: [52, 46, 80], calm: 44, x: .8,   g: { E: .62, A: .7, C: .14, R: .16, D: .28, T: .12, L: .06, G: .05 }, mj: [.45, .38], sh: [46, 38] },
+  criollo: { n: 'Criollo',             s: .9,   w: 1.12, p: [48, 52, 84], calm: 70, x: .95,  g: { E: .65, A: .7, C: .2, R: .2, D: .4, T: .08 }, mj: [.5, .42], sh: [44, 34] },
+  morgan:  { n: 'Morgan',              s: .93,  w: 1.08, p: [56, 70, 68], calm: 74, x: 1.15, hs: .97, g: { E: .58, A: .64, C: .05 }, mj: [.35, .22], sh: [60, 30], hair: 1.3 },
+  andaluz: { n: 'Andalúz',             s: .98,  w: 1.08, p: [54, 84, 58], calm: 68, x: 1.5,  g: { E: .84, A: .58, G: .6 }, mj: [.25, .14], sh: [58, 28], hair: 1.5 },
+  akhal:   { n: 'Ahal-teke',           s: .99,  w: .88,  p: [66, 66, 86], calm: 34, x: 1.6,  hs: .98, g: { E: .58, A: .66, C: .46, G: .04 }, mj: [.5, .42], sh: [38, 34], met: 1 },
+  shire:   { n: 'Shire',               s: 1.13, w: 1.3,  p: [32, 48, 66], calm: 90, x: 1.1,  hs: 1.06, g: { E: .88, A: .58, G: .17 }, mj: [1.1, 1], sh: [62, 26], hair: 1.25 },
+  ugeto:   { n: 'Magyar ügető',        s: .99,  w: .96,  p: [48, 62, 80], calm: 58, x: 1.2,  g: { E: .6, A: .74, G: .03 }, mj: [.42, .34], sh: [56, 28] },
 };
 export const NAMES_K = ['Szellő', 'Csillag', 'Rege', 'Szikra', 'Boglárka', 'Fecske', 'Tündér', 'Holdfény', 'Mandula', 'Kökény', 'Pipacs', 'Mályva', 'Fruska', 'Ibolya', 'Napsugár', 'Dália', 'Zsálya', 'Berkenye', 'Délibáb', 'Kikelet', 'Sellő', 'Pille', 'Menta', 'Harmat'];
 export const NAMES_M = ['Villám', 'Vándor', 'Bajnok', 'Zafír', 'Buksi', 'Pajkos', 'Sudár', 'Betyár', 'Táltos', 'Zivatar', 'Bakony', 'Bátor', 'Dongó', 'Huszár', 'Koppány', 'Mokány', 'Nimród', 'Rigó', 'Sólyom', 'Vitéz', 'Zsivány', 'Bodza', 'Kormos', 'Toldi'];
