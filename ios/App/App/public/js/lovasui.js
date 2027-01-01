@@ -27,7 +27,7 @@ export function RIDEUI(u) {
       <h3>A legfeszültebbek</h3><div class="list">${L.slice(0, 24).map(h => `<div class="hr"><button data-a="open|horse|${h.id}" style="flex:none">${pic(h)}</button><span style="flex:1"><b>${esc(h.n)}</b><span class="sml" style="display:block">${still(h)}${h.own ? '' : ', bérló'}</span><span class="mini sml"><span>${ic('gallop')}${bar(M.ten(h), 100, tenC(M.ten(h)))}</span></span></span>${h.wk ? '<span class="tag g">Most jár</span>' : lungeBtn(S, h)}</div>`).join('')}</div>${L.length > 24 ? `<p class="sml mut">És még ${L.length - 24} ló, náluk nyugodtabbak.</p>` : ''}`;
     } },
     /* ---------- lóterápia ---------- */
-    ther: { t: 'Lóterápia', back: 'farm', b() {
+    ther: { t: 'Lóterápia', back: 'bld|therapy', b() {
       const S = G.S, l = S.b.therapy; if (!l) return `<p style="margin-bottom:12px">Nyugodt lovakkal segítesz beszélni, mozogni, bátorodni. A visszajárók fejlődését végigkísérheted.</p>${promo('therapy', D.BUILD.therapy.up)}`;
       const T = S.guests.filter(g => g.k === 'ter'), wait = T.filter(g => g.s === 'wait' && !g.h).length, H = S.horses.filter(h => M.canWork(S, h)).sort((a, b) => M.calmE(b) + (b.thb ? 12 : 0) - M.calmE(a) - (a.thb ? 12 : 0)).slice(0, 5);
       return `<div class="note"><div class="row">${ic('heart')}<div class="g"><b>${S.st.thok ? S.st.thok + ' ember jutott célba nálatok' : 'Még senki nem jutott célba'}</b><div class="sml">Naponta ${M.therCap(S)} foglalkozás.${S.staff.terap ? '' : ' Terapeutával több, és jobban sikerülnek.'}</div></div></div>${S.staff.terap ? '' : `<div style="margin-top:9px">${btn('open|people|staff', 'Terapeutát keresek', 'sm sec wide')}</div>`}</div>
