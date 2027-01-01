@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.8.6'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
+export const VER = '3.9.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -582,8 +582,18 @@ export const KAEFF = {
   pont:    { i: 'cup',   x: '+{v} erő minden versenyen', v: [.6, 1, 1.6, 2.5, 4] },
   dij:     { i: 'medal', x: '+{v}% versenydíj', v: [6, 10, 16, 24, 36] },
   west:    { i: 'kalap', x: '+{v}% western bevétel és western erő', v: [5, 8, 13, 20, 30] },
+  termes:  { i: 'tractor', x: '+{v}% termés a saját kaszálóidról', v: [6, 9, 14, 20, 30] },
+  falu:    { i: 'house', x: '+{v}% fizetség a falusi kérésekért és a szénaszerződésekért', v: [6, 9, 13, 19, 28], m: 80 },
+  nyugi:   { i: 'fence', x: '{v}%-kal lassabban lesznek feszültek a lovak', v: [8, 12, 18, 26, 38], m: 75 },
+  barat:   { i: 'saddle', x: '{v}%-kal gyorsabban mélyül a ló és a lovas barátsága', v: [10, 15, 22, 32, 45] },
+  rendez:  { i: 'tent',  x: '+{v}% bevétel a rendezvényekből, a táborból és az ünnepekből', v: [6, 10, 15, 22, 32] },
+  klub:    { i: 'door',  x: '+{v}% bevétel a bértartásból és a tagdíjakból', v: [6, 10, 15, 22, 32] },
+  ido:     { i: 'rain',  x: '+{v}% vendég esőben, hóban és kánikulában', v: [10, 16, 24, 36, 52], m: 120 },
+  pecset:  { i: 'mail',  x: '+{v} pecsét minden láda mellé', v: [1, 2, 2, 3, 4], int: 1 },
+  tars:    { i: 'chat',  x: 'A csapattársai {v}%-kal erősebbek', v: [4, 6, 9, 14, 20], m: 50 }, // csak a saját csapatának, magát nem erősíti; lásd kaMulAt
 };
 export const CSAPAT = { vendeg: 'Vendégváró', istallo: 'Istálló', sport: 'Sport', gazda: 'Gazdaság', western: 'Western' };
+// 61 lap. A négy fő csapatban egyformán 14 van: 4 gyakori, 3 nem mindennapi, 3 ritka, 2 epikus és 2 legendás; a westernben ritkaságonként egy. Minden hatást legalább két lap ad.
 // kártyák: n név, j munkakör, r ritkaság, e hatások (a második fél erővel), t csapat, d jellemzés; l: a 3D-s alak
 export const CARD = {
   bence:   { n: 'Bence', j: 'Lovászfiú', r: 0, e: ['csutak'], t: 'istallo', d: 'Mindig ő ér ki elsőnek az istállóba.', l: { k: 5141, h: 0x6b4226, top: 0x4f7a4a, hat: 'sapka' } },
@@ -597,6 +607,12 @@ export const CARD = {
   gabi:    { n: 'Gabi', j: 'Takarító', r: 0, e: ['csillag'], t: 'vendeg', d: 'Még a homokot is egyenesre fésüli.', l: { k: 5959, h: 0xc8862a, top: 0x5fb3a8, kendo: 0xf2e6c8 } },
   dodi:    { n: 'Dodi', j: 'Béreslegény', r: 0, e: ['epites'], t: 'gazda', d: 'Két zsák cement az egyik, kettő a másik vállán.', l: { k: 5160, h: 0x3a2416, top: 0xb5532a } },
   dome:    { n: 'Döme', j: 'Hordógurító', r: 0, e: ['west'], t: 'western', d: 'Három hordót egyszerre görget, egyenesen.', l: { k: 5271, h: 0xa8642c, top: 0x8a4a26, hat: 'western' } },
+  panni:   { n: 'Panni', j: 'Répahordó', r: 0, e: ['barat'], t: 'istallo', d: 'A zsebében mindig lapul egy répa.', l: { k: 5382, h: 0xc8862a, long: 1, top: 0xe5862a, hat: 'koszoru' } },
+  feri:    { n: 'Feri', j: 'Karámőr', r: 0, e: ['nyugi'], t: 'istallo', d: 'Kinyitja a kaput, és a lovak már mennek is.', l: { k: 5493, h: 0x8a5a30, top: 0x5f8ad0, hat: 'szalma' } },
+  jozsi:   { n: 'Józsi bácsi', j: 'Önkéntes', r: 0, e: ['ber'], t: 'istallo', d: 'Nyugdíjas, és csak a lovakért jön.', l: { k: 5504, h: 0xe4e2de, top: 0x7a4a2a, hat: 'sapka', beard: 1, mou: 1 } },
+  fanni:   { n: 'Fanni', j: 'Tagtoborzó', r: 0, e: ['klub'], t: 'sport', d: 'Akivel kétszer beszél, az harmadszorra már tag.', l: { k: 5615, h: 0x6b2f1a, long: 1, top: 0xd94a3a, hat: 'bojt' } },
+  soma:    { n: 'Soma', j: 'Hangosbemondó', r: 0, e: ['rendez'], t: 'sport', d: 'Mikrofon nélkül is elhallatszik a faluig.', l: { k: 5726, h: 0x2a1a12, top: 0xf0c020, hat: 'fules' } },
+  matyi:   { n: 'Matyi', j: 'Traktoros', r: 0, e: ['termes'], t: 'gazda', d: 'Egyenesebb rendet vág, mint a vonalzó.', l: { k: 5837, h: 0xa8642c, top: 0x2f7a3a, hat: 'sapka' } },
   nora:    { n: 'Nóra', j: 'Recepciós', r: 1, e: ['csillag'], t: 'vendeg', d: 'Mindenkinek tudja a nevét, a lovakét is.', l: { k: 6112, h: 0x2a1a12, long: 1, top: 0xf2f0ea } },
   lili:    { n: 'Lili', j: 'Fotós', r: 1, e: ['hirnev'], t: 'vendeg', d: 'A képeit az egész ország megosztja.', l: { k: 6334, h: 0xd94a6a, top: 0x2b2b33, hat: 'sapka' } },
   misi:    { n: 'Misi', j: 'Lókupec', r: 1, e: ['kupec'], t: 'gazda', d: 'Egy kézfogással többet ér el, mint más egy hétig.', l: { k: 6445, h: 0x4a2a18, top: 0x7a2f2f, hat: 'kalap', mou: 1 } },
@@ -606,6 +622,10 @@ export const CARD = {
   klari:   { n: 'Klári', j: 'Csikónevelő', r: 1, e: ['csiko'], t: 'istallo', d: 'A csikók utána mennek, mint a kiskacsák.', l: { k: 6889, h: 0xc8862a, long: 1, top: 0xe58aa8, kendo: 0x5f8ad0 } },
   joe:     { n: 'Kulacsos Jani', j: 'Gulyás', r: 1, e: ['west'], t: 'western', d: 'Füttyszóra fordítja a fél gulyát.', l: { k: 6190, h: 0x3a2416, top: 0xa8432a, hat: 'western', kend: 0xf0b13a } },
   peti:    { n: 'Zoli', j: 'Londiner', r: 1, e: ['szallo'], t: 'vendeg', d: 'Hat bőrönd, két lépcső, egy mosoly.', l: { k: 6201, h: 0x2a1a12, top: 0xa82a3a, hat: 'sapka' } },
+  hanna:   { n: 'Hanna', j: 'Patkógyűjtő', r: 1, e: ['kincs'], t: 'istallo', d: 'Amit a lovak elhagynak, azt ő megtalálja.', l: { k: 6312, h: 0xe0c080, long: 1, top: 0x6a5acd, kendo: 0xf0b13a } },
+  zsuzsi:  { n: 'Zsuzsi', j: 'Sörényfonó', r: 1, e: ['dij'], t: 'sport', d: 'Húsz perc, huszonöt tökéletes copf.', l: { k: 6423, h: 0xc04a1e, long: 1, top: 0x3a9a8a, szem: 0xd9508a } },
+  david:   { n: 'Dávid', j: 'Voltizsedző', r: 1, e: ['barat'], t: 'sport', d: 'A ló hátán állva issza meg a reggeli kakaóját.', l: { k: 6534, h: 0x3a2416, top: 0xa83a8a, hat: 'pant' } },
+  teri:    { n: 'Teri', j: 'Postás', r: 1, e: ['pecset'], t: 'gazda', d: 'Mindenre üt egy pecsétet, ha lehet, kettőt is.', l: { k: 6645, h: 0x8a4a26, long: 1, top: 0x1f3f7a, hat: 'sapka', kend: 0xf2c414 } },
   dora:    { n: 'Dr. Fodor Dóra', j: 'Lódoktor', r: 2, e: ['egeszseg'], t: 'istallo', d: 'Már az istállóajtóból látja, mi a baj.', l: { k: 7112, h: 0x5a2e1a, long: 1, top: 0xf6f6f2 } },
   mate:    { n: 'Máté', j: 'Szponzorvadász', r: 2, e: ['dij'], t: 'sport', d: 'Minden kupa mellé szerez egy borítékot.', l: { k: 7223, h: 0x2a1a12, top: 0x24344f, tie: 1 } },
   hedvig:  { n: 'Hedvig', j: 'Ünnepszervező', r: 2, e: ['vendeg'], t: 'vendeg', d: 'Nála még a kedd is ünnepnap.', l: { k: 7334, h: 0xd8b060, long: 1, top: 0x7a3fa0 } },
@@ -614,21 +634,34 @@ export const CARD = {
   tunde:   { n: 'Tünde', j: 'Kincskereső', r: 2, e: ['kincs'], t: 'gazda', d: 'Fémkeresővel megy a kúthoz is.', l: { k: 7667, h: 0xc04a1e, long: 1, top: 0x8a7a3a, hat: 'kalap' } },
   rita:    { n: 'Lasszós Rita', j: 'Rodeós', r: 2, e: ['west'], t: 'western', d: 'Amit egyszer kinézett, azt meg is fogja.', l: { k: 7778, h: 0x3a1a10, long: 1, top: 0x2a8a8f, hat: 'western', kend: 0xd94a3a } },
   agoston: { n: 'Ágoston', j: 'Főlovász', r: 2, e: ['csutak'], t: 'istallo', d: 'Negyven éve kel a kakas előtt.', l: { k: 7889, h: 0xd8d4cc, top: 0x3f5a34, hat: 'kalap', mou: 1 } },
+  tibor:   { n: 'Tibor', j: 'Sztárséf', r: 2, e: ['borra'], t: 'vendeg', d: 'Három fogás, három tapsvihar.', l: { k: 7990, h: 0x2a1a12, top: 0xf6f6f2, hat: 'szakacs', mou: 1, kend: 0xd94a3a } },
+  orsi:    { n: 'Orsi', j: 'Időjós', r: 2, e: ['ido'], t: 'vendeg', d: 'Ha ő mondja, esőben is kirándulóidő van.', l: { k: 7145, h: 0x5a2e1a, top: 0xf2c414, kendo: 0xf2c414, szem: 0x2b2b33 } },
+  samu:    { n: 'Samu', j: 'Lómasszőr', r: 2, e: ['nyugi'], t: 'istallo', d: 'Tíz perc a keze alatt, és minden ló ellágyul.', l: { k: 7256, h: 0x4a2a18, top: 0x8fb8a0, beard: 1, mou: 1, hat: 'pant' } },
+  irma:    { n: 'Irma', j: 'Klubelnök', r: 2, e: ['klub'], t: 'sport', d: 'Nála még senki sem felejtette el a tagdíjat.', l: { k: 7370, h: 0x2a1a12, long: 1, top: 0x1f5a6a, tie: 1, szem: 0xa82a3a } },
+  ilona:   { n: 'Ilona', j: 'Falugondnok', r: 2, e: ['falu'], t: 'gazda', d: 'Minden kapuhoz van kulcsa, minden asztalnál van széke.', l: { k: 7478, h: 0x8a4a26, long: 1, top: 0xb04a5a, hat: 'szalma', apron: 1 } },
   viki:    { n: 'Várady Viktória', j: 'Menedzser', r: 3, e: ['penz', 'vip'], t: 'gazda', d: 'Két telefon, három naptár, nulla késés.', l: { k: 8112, h: 0x1e140e, long: 1, top: 0x2b2b3a, tie: 1 } },
   balint:  { n: 'Bálint kapitány', j: 'Versenykapitány', r: 3, e: ['pont', 'dij'], t: 'sport', d: 'Ahol ő vezényel, ott szól a himnusz.', l: { k: 8223, h: 0x6b4226, top: 0x8f1f2f, hat: 'kobak', gold: 1 } },
   szofia:  { n: 'Szofia', j: 'Lósuttogó', r: 3, e: ['ejjel', 'edzes'], t: 'istallo', d: 'Nem ért a lovakhoz. Ért lóul.', l: { k: 8334, h: 0xe8d8b0, long: 1, top: 0x6a8fb0, kend: 0xf2f0ea } },
   arpad:   { n: 'Árpád gróf', j: 'Vendéglátó', r: 3, e: ['szallo', 'csillag'], t: 'vendeg', d: 'A kastélya elúszott, a modora maradt.', l: { k: 8445, h: 0xb8b2a8, top: 0x3a2a5a, hat: 'cilinder', mou: 1, tie: 1 } },
   seriff:  { n: 'Jakab seriff', j: 'Seriff', r: 3, e: ['west', 'hirnev'], t: 'western', d: 'A falu legjobb embere, ha rend kell és hír.', l: { k: 8556, h: 0x4a2a18, top: 0x6b4a2c, hat: 'western', kend: 0x8f1f2f, star: 1, mou: 1 } },
+  leona:   { n: 'Eleonóra', j: 'Háznagy', r: 3, e: ['tars', 'vip'], t: 'vendeg', d: 'Egy szemöldökmozdulat, és mindenki a helyén van.', l: { k: 8667, h: 0xd8d4cc, long: 1, top: 0x6a1f3a, tie: 1, szem: 0xe2b04a } },
+  boldi:   { n: 'Boldizsár', j: 'Ménesmester', r: 3, e: ['tars', 'szena'], t: 'istallo', d: 'Kétszáz lovat ismer meg a járásáról, behunyt szemmel.', l: { k: 8779, h: 0x6b5a48, top: 0x24445f, hat: 'kalap', tie: 1, mou: 1, beard: 1 } },
+  mirko:   { n: 'Mirkó', j: 'Vezetőedző', r: 3, e: ['tars', 'barat'], t: 'sport', d: 'Az öltözői beszédeire a lovak is felnyerítenek.', l: { k: 8890, h: 0x1e140e, top: 0xd9501f, hat: 'sapka', beard: 1, kend: 0xf6f2ea } },
+  kalman:  { n: 'Kálmán', j: 'Intéző', r: 3, e: ['tars', 'termes'], t: 'gazda', d: 'Hajnalban már tudja, ki mit fog elfelejteni.', l: { k: 8903, h: 0xb8b2a8, top: 0x4a5a2c, hat: 'kalap', tie: 1, mou: 1, szem: 0x8f959c } },
   aranka:  { n: 'Arany Aranka', j: 'Igazgató', r: 4, e: ['penz', 'vendeg'], t: 'vendeg', d: 'Amihez hozzáér, abból haszon lesz.', l: { k: 9112, h: 0xe6b84a, long: 1, top: 0xe0a82a, gold: 1 } },
   csaba:   { n: 'Csaba vezér', j: 'Lovasbajnok', r: 4, e: ['pont', 'edzes'], t: 'sport', d: 'Háromszoros világbajnok, és még mindig gyakorol.', l: { k: 9223, h: 0x2a1a12, top: 0xf6f2ea, hat: 'kobak', gold: 1, mou: 1 } },
   ilka:    { n: 'Tündér Ilka', j: 'Méntelepvezető', r: 4, e: ['csiko', 'kupec'], t: 'istallo', d: 'A csikói már állni is ügetve tanulnak.', l: { k: 9334, h: 0xc04a1e, long: 1, top: 0x4fae7a, gold: 1 } },
   zoli:    { n: 'Peti', j: 'Patkolókovács', r: 4, e: ['egeszseg', 'pont'], t: 'istallo', d: 'Jó pata, jó ló. Ennyi a titka.', l: { k: 6223, h: 0x1e140e, top: 0x6b4a2c, apron: 1, mou: 1, gold: 1 } }, // a zoli és a peti kulcs a régi mentések miatt maradt a helyén, csak a nevük cserélt gazdát
+  fulop:   { n: 'Fergeteges Fülöp', j: 'Porondmester', r: 4, e: ['rendez', 'ido'], t: 'vendeg', d: 'Ha ő konferál, jégesőben is telt ház van.', l: { k: 9556, h: 0x1e140e, top: 0xc2182b, hat: 'cilinder', tie: 1, mou: 1, gold: 1 } },
+  virag:   { n: 'Villám Virág', j: 'Olimpikon', r: 4, e: ['dij', 'hirnev'], t: 'sport', d: 'Két arany a nyakában, egy kockacukor a zsebében.', l: { k: 9667, h: 0x8a4a26, long: 1, top: 0x1f4fa8, hat: 'kobak', gold: 1 } },
+  matyas:  { n: 'Álruhás Mátyás', j: 'Igazságtevő', r: 4, e: ['falu', 'pecset'], t: 'gazda', d: 'Senki sem ismeri fel. A koronáját néha elfelejti levenni.', l: { k: 9778, h: 0x5a3a20, long: 1, top: 0x7a5a3a, hat: 'korona', kend: 0x8f1f2f, gold: 1 } },
+  kelemen: { n: 'Kőműves Kelemen', j: 'Várépítő', r: 4, e: ['epites', 'offline'], t: 'gazda', d: 'Amit nappal felrak, az estére is állva marad.', l: { k: 9889, h: 0x6b4226, top: 0x8f959c, hat: 'sisak', apron: 1, beard: 1, mou: 1, gold: 1 } },
   vilma:   { n: 'Vadnyugati Vilma', j: 'Rodeókirálynő', r: 4, e: ['west', 'vendeg'], t: 'western', d: 'Ha ő lovagol, megtelik a lelátó.', l: { k: 9445, h: 0xe8d8b0, long: 1, top: 0xd9307a, hat: 'western', gold: 1, kend: 0xf6f2ea } },
 };
 export const KAN = [[2, 4, 8, 14], [2, 3, 6, 10], [1, 2, 4, 6], [1, 2, 3, 4], [1, 1, 2, 3]]; // ennyi azonos lap kell a következő szinthez
 export const KAFT = [20e3, 50e3, 150e3, 500e3, 1.5e6], KAMUL = [1, 3, 8, 20]; // a szintlépés ára: ritkaság szorozva szinttel
 export const KAMAX = 5, KAPE = [1, 3, 10, 30, 90], KAHIV = [10, 30, 100, 300, 900]; // fölös lap ennyi pecsétet ér; ennyiért hívható egy választott kártya
-export const KAHELY = [[0, 3], [10, 4], [18, 5], [27, 6]]; // ennyi különböző kártyával ennyien dolgozhatnak egyszerre
+export const KAHELY = [[0, 3], [10, 4], [18, 5], [27, 6], [42, 7]]; // ennyi különböző kártyával ennyien dolgozhatnak egyszerre
 export const OSSZ = [[3, 1.2], [5, 1.35]]; // összhang: ennyi azonos csapatbeli ennyiszer erősebb
 export const PITY = [[3, 25], [4, 100]]; // ennyi lapon belül biztosan jön epikus, illetve legendás
 // ládák: c lapok száma, o esélyek százalékban, min: az első lap legalább ilyen (egylapos ládánál az o már ezzel számol), g ár arany patkóban, p pecsét jár mellé
@@ -692,7 +725,7 @@ export const TRACKS = {
   cowboy: { n: 'Cowboy', i: 'kalap', s: [
     ['Vegyél western nyerget', s => s.sad.western || 0, 1, 90e3, 2], ['Építs western arénát', s => s.b.western, 1, 300e3, 3], ['Tarts 10 western foglalkozást', s => s.st.west, 10, 420e3, 4], ['Kerüld meg hibátlanul a hordókat', s => s.st.wclean, 1, 600e3, 4], ['Nyerj egy hordókerülést', s => s.st.wwins, 1, 1.5e6, 6], ['Legyen 4 western fajtájú lovad', s => s.horses.filter(h => h.own && WESW[h.b] > 11).length, 4, 2e6, 6], ['Eddz egy lovat 75-ös westernre', s => Math.max(0, ...s.horses.map(h => h.wes || 0)), 75, 4e6, 8], ['Tarts 150 western foglalkozást', s => s.st.west, 150, 6e6, 9], ['Nyerj 12 hordókerülést', s => s.st.wwins, 12, 18e6, 15]] },
   gyujto: { n: 'Kártyagyűjtő', i: 'kartya', s: [
-    ['Nyiss ki 3 ládát', s => s.st.ladak, 3, 60e3, 2], ['Legyen 6 különböző kártyád', s => kn(s), 6, 180e3, 3], ['Legyen egy ritka munkatársad', s => krar(s, 2), 1, 360e3, 4], ['Fejlessz egy kártyát 3. szintre', s => klv(s), 3, 600e3, 4], ['Legyen 15 különböző kártyád', s => kn(s), 15, 1.5e6, 6], ['Legyen egy epikus munkatársad', s => krar(s, 3), 1, 2.4e6, 7], ['Nyiss ki 60 ládát', s => s.st.ladak, 60, 4.5e6, 9], ['Legyen egy legendás munkatársad', s => krar(s, 4), 1, 9e6, 12], ['Legyen 30 különböző kártyád', s => kn(s), 30, 18e6, 18]] },
+    ['Nyiss ki 3 ládát', s => s.st.ladak, 3, 60e3, 2], ['Legyen 6 különböző kártyád', s => kn(s), 6, 180e3, 3], ['Legyen egy ritka munkatársad', s => krar(s, 2), 1, 360e3, 4], ['Fejlessz egy kártyát 3. szintre', s => klv(s), 3, 600e3, 4], ['Legyen 15 különböző kártyád', s => kn(s), 15, 1.5e6, 6], ['Legyen egy epikus munkatársad', s => krar(s, 3), 1, 2.4e6, 7], ['Nyiss ki 60 ládát', s => s.st.ladak, 60, 4.5e6, 9], ['Legyen egy legendás munkatársad', s => krar(s, 4), 1, 9e6, 12], ['Legyen 30 különböző kártyád', s => kn(s), 30, 18e6, 18], ['Legyen 50 különböző kártyád', s => kn(s), 50, 30e6, 25]] },
   istallo: { n: 'Istállómester', i: 'build', s: [
     ['Nézz be az istállóba', s => s.st.inside, 1, 18e3, 1], ['Almozz ki 5 boxot magad', s => s.st.muck, 5, 36e3, 2], ['Legyen 10 lovad és bérlovad', s => s.horses.length, 10, 150e3, 3], ['Almozz ki 30 boxot', s => s.st.muck, 30, 300e3, 4], ['Építs nagyistállót', s => s.b.barn, 1, 680e3, 6], ['Legyen 25 ló a tanyán', s => s.horses.length, 25, 1.4e6, 7], ['Legyen 45 ló a tanyán', s => s.horses.length, 45, 3e6, 10], ['Nagyistálló 4. szint', s => s.b.barn, 4, 9e6, 15], ['Legyen 80 ló a tanyán', s => s.horses.length, 80, 18e6, 20]] },
   rideg: { n: 'Csikós', i: 'horse', s: [

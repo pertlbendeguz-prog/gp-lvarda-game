@@ -21,8 +21,12 @@ export const kaMul = l => 1 + .25 * (l - 1);
 export const kaBase = (k, i, l = 1) => { const c = D.CARD[k], E = D.KAEFF[c.e[i]], v = Math.min(E.m ?? 1e9, E.v[c.r] * (i ? .5 : 1) * kaMul(l)); return E.int ? Math.max(1, Math.round(v)) : Math.round(v * 10) / 10; };
 export const kaTeam = S => { const n = {}; for (const k of S.ka.on) n[D.CARD[k].t] = (n[D.CARD[k].t] || 0) + 1; return n; };
 export const osszMul = n => D.OSSZ.reduce((a, [q, m]) => n >= q ? m : a, 1);
+// csapatvezetők ('tars' hatás): ennyi százalékkal erősítik a t csapat dolgozóit; k: akire számoljuk, mert magát senki sem erősíti
+export const kaVez = (S, t, k) => { const o = osszMul(kaTeam(S)[t]); return S.ka.on.reduce((a, q) => { const c = D.CARD[q]; return q === k || c.t !== t ? a : c.e.reduce((b, e, i) => e === 'tars' ? b + Math.min(D.KAEFF.tars.m, kaBase(q, i, S.ka.c[q].l) * o) : b, a); }, 0); };
+// egy dolgozó kártya i. hatásának szorzója: összhang és csapatvezető együtt (a vezetők egymás vezetését nem erősítik)
+export const kaMulAt = (S, k, i = 0) => { if (!S.ka.on.includes(k)) return 1; const c = D.CARD[k], o = osszMul(kaTeam(S)[c.t]); return c.e[i] === 'tars' ? o : o * (1 + kaVez(S, c.t, k) / 100); };
 export function calcKa(S) {
-  const x = {}, T = kaTeam(S); for (const k of S.ka.on) { const c = D.CARD[k], m = osszMul(T[c.t]); c.e.forEach((e, i) => { x[e] = (x[e] || 0) + kaBase(k, i, S.ka.c[k].l) * m; }); }
+  const x = {}; for (const k of S.ka.on) D.CARD[k].e.forEach((e, i) => { if (e !== 'tars') x[e] = (x[e] || 0) + kaBase(k, i, S.ka.c[k].l) * kaMulAt(S, k, i); });
   for (const e in x) { const E = D.KAEFF[e]; x[e] = Math.min(E.m ?? 1e9, E.int ? Math.round(x[e]) : Math.round(x[e] * 10) / 10); } S.ka.x = x; return x;
 }
 // kaV: a dolgozó kártyák összesített hatása; kaX: szorzóként (+%), kaM: csökkentésként (−%)
@@ -66,9 +70,9 @@ export function openChest(S, k, now) {
     let lo = i ? 0 : C.min; K.p[0]++; K.p[1]++; if (K.p[1] >= D.PITY[1][1]) lo = 4; else if (K.p[0] >= D.PITY[0][1]) lo = Math.max(lo, 3);
     const r = rar(C.o, lo); if (r > 2) K.p[0] = 0; if (r > 3) K.p[1] = 0; L.push({ r, ...takeCard(S, who(S, r)) });
   }
-  K.pe += C.p; S.st.ladak++; L.sort((a, b) => a.r - b.r); // a legritkább a végére marad
+  const pe = C.p + kaV(S, 'pecset'); K.pe += pe; S.st.ladak++; L.sort((a, b) => a.r - b.r); // a legritkább a végére marad
   if (K.on.length < 3) for (const q of L) if (q.nw && K.on.length < 3) { K.on.push(q.k); q.on = 1; } calcKa(S); // az első három munkatárs magától munkába áll
-  M.goals(S); return { k, L, pe: C.p };
+  M.goals(S); return { k, L, pe };
 }
 // mennyi jár biztosan: hány lap van még hátra
 export const pityLeft = S => D.PITY.map(([r, n], i) => [r, Math.max(1, n - S.ka.p[i])]);
