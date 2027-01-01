@@ -1,6 +1,11 @@
 // Frissítések: mi változott az egyes verziókban. A Beállítások aljáról nyílik, a legújabb van elöl.
 // Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. Ha a sor végén 1 áll, csak ott látszik, ahol fogadni is lehet. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
 export const UPD = [
+  ['3.12.0', '2027-01-02', 'Ugyanaz a kép, sokkal kevesebb munkával', 'The same picture for far less work', [
+    ['A játék jóval kevesebb számítással rajzolja ki ugyanazt a képet, ezért simábban fut, és kevésbé meríti az akkumulátort. A grafikából semmit sem vettünk el.', 'The game draws the same picture with far less computing, so it runs more smoothly and is easier on the battery. Nothing was taken away from the graphics.'],
+    ['Ami nincs a képen, és az árnyéka sem ér be, azt a telefon nem számolja: a fű, a fák, az épületek és a lovak közül csak az kap munkát, ami látszik.', 'Anything off the screen whose shadow does not reach in is no longer worked on: only the grass, trees, buildings and horses you can see cost anything.'],
+    ['Nyitott lapnál csak a tanya kilátszó része rajzolódik ki, szünetben pedig a kép addig pihen, amíg hozzá nem nyúlsz.', 'With a page open only the visible strip of the farm is drawn, and while paused the picture rests until you touch it.'],
+  ]],
   ['3.11.0', '2027-01-01', 'Ahány ló, annyi szín', 'Every horse looks different', [
     ['Újrarajzoltuk a lovak színeit. Minden színnek több árnyalata van a világospejtől a hollófeketéig, az izabella és a fakó pedig már nem sárgán virít.', 'We repainted the horses. Every colour now has several shades, from light bay to jet black, and palomino and buckskin are no longer bright yellow.'],
     ['Változatos jegyek: csillag, csík, keskeny hóka, hóka, lámpás és orrfolt, a négy lábon külön-külön magasságú fehér, néha csókaszem. A ló lapján ki is írjuk.', 'Varied markings: star, strip, narrow blaze, blaze, bald face and snip, white of a different height on each leg, and sometimes a blue eye. The horse page lists them.'],

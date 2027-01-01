@@ -3,7 +3,7 @@ import * as D from './data.js';
 import * as M from './sim.js';
 import * as SV from './save.js';
 import * as B from './monetization.js';
-import { World, PLOT, LOCAT, quality, QLV } from './world.js';
+import { World, PLOT, LOCAT, quality, QLV, TM, WET, SNOW } from './world.js';
 import { T } from './art.js';
 import { Show } from './show.js';
 import { Ride } from './ride.js';
@@ -30,6 +30,7 @@ import { tixLine } from './fogadasui.js';
 import { sfx, wake, setSound, horseVoice, buzz } from './audio.js';
 import { scape, setAmb, horseSay, quiet } from './hangtaj.js';
 import { shore } from './patak.js';
+import { showTop, still } from './latoter.js';
 import { onBack, onPause, edges, droid, copyText, shareText } from './android.js';
 import { G, open, close, sheetBack, drawSheet, modal, unmodal, hud, bubbles, epTick, evening, eventBox, result, away, news, testAd, toast, pop, esc, btn, st5, $, shot } from './ui.js';
 
@@ -315,16 +316,29 @@ function ready(L) {
 // valódi időben megy, szünetben is; verseny, lovaglás és felugró ablak közben megvárja, amíg végzel
 let epT = 0; function works(dt) { if ((epT += dt) < .2) return; epT = 0; if (title || film || !Object.keys(G.S.epit).length) return; if (!G.modal && !G.place && (!show || show instanceof Barn || show instanceof TackHall || show instanceof Village)) ready(M.buildTick(G.S)); epTick(); }
 
+/* ---------- rajzolás ---------- */
+// a teljes szélességű lap mögött úgysem látszik a tanya: ilyenkor csak a fölötte kilátszó sáv rajzolódik ki (top: a kép ekkora felső része). Amint a lap eltűnik, már a következő kép is teljes
+let top = 1, cN = null, cW = 0, cZ = 0, cK = 0, ck = 1; function cover(t) {
+  const e = G.sheet && $('#sheet .sheet'), z = innerWidth * 1e5 + innerHeight; if (!e) { cN = e; return 1; } if (e !== cN) { cN = e; cZ = 0; cW = e.style.animation ? 0 : t + 450; } if (cW) { if (t < cW || e.getAnimations?.().some(a => a.playState !== 'finished')) return 1; cW = 0; } // amíg beúszik, addig átlátszik
+  if (cZ !== z || ++cK % 30 === 0) { cZ = z; const a = e.getBoundingClientRect(), b = gl.domElement.getBoundingClientRect(); ck = a.left <= b.left + .5 && a.right >= b.right - .5 && a.bottom >= b.bottom - .5 ? Math.min(1, Math.ceil((a.top + 50 - b.top) / b.height * innerHeight) / innerHeight) : 1; } return ck;
+}
+// szünetben, ha semmi sem mozdul, a kép is marad; fél másodpercenként és minden érintéskor azért újra elkészül
+let calm = 0, beat = 0; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'click', 'wheel', 'keydown', 'input', 'resize', 'visibilitychange']) addEventListener(k, () => calm = -60, { capture: true, passive: true });
+function draw(o, t) {
+  const k = cover(t), h = Math.round(innerHeight * k); if (k !== top) { top = k; showTop(k < 1 ? Math.min(1, k + 2 / innerHeight) : 1); gl.shadowMap.needsUpdate = true; gl.setScissorTest(k < 1); calm = Math.min(calm, 0); } if (k < 1) gl.setScissor(0, innerHeight - h, innerWidth, h);
+  if (o === world && G.paused && !title && !film) { if (!still(world.scene, world.cam, [TM.value, WET.value, SNOW.value, world.splat.v, k, innerWidth, innerHeight, pr, lv])) calm = Math.min(calm, 0); if (++calm > 5 && t - beat < 500) return; } else calm = 0; beat = t; o.render();
+}
+
 /* ---------- hurok ---------- */
 function loop(t) {
-  requestAnimationFrame(loop); if (lv === ECO) { if (last && t - last < 30) return; if (odd = !odd) gl.shadowMap.needsUpdate = true; } // takarékos: legfeljebb 30 kép másodpercenként, az árnyék minden másodikon frissül
+  requestAnimationFrame(loop); if (lv === ECO) { if (last && t - last < 30 && !(top < 1 && (G.sheet && $('#sheet .sheet')) !== cN)) return; if (odd = !odd) gl.shadowMap.needsUpdate = true; } // takarékos: legfeljebb 30 kép másodpercenként, az árnyék minden másodikon frissül
   const real = last ? Math.min(.5, (t - last) / 1000) : .016, dt = Math.min(.1, real); last = t; if (document.hidden) return; const S = G.S; edges(!!show);
   if (!G.set.gfx) { if (dt > .036) { if ((slow += real) > 3.2 && lv < 5) { setQ(lv + 1); slow = 0; } } else slow = Math.max(0, slow - dt * .5); }
-  safe(() => works(dt)); if (show) { show.update(dt); if (show) show.render(); sound(dt, S); return; }
+  safe(() => works(dt)); if (show) { show.update(dt); if (show) draw(show, t); sound(dt, S); return; }
   const stop = title || film || G.paused || G.sheet || G.modal || G.place || world.planOn; if (!stop && S.phase === 'day') { tick(S, dt * PACE * G.speed); for (const g of S.guests) if (g.s === 'wait' && g.h && g.t - S.t < 42 && !lead.has(g.id)) { lead.add(g.id); world.visitor(g, false); } }
   if (!title && !film && !G.sheet && !G.modal && !G.place && !G.stroll) safe(() => { if (boxes.length) nextBox(); else pending(); }); // ami egy jelenet vagy lap miatt sorban maradt: újdonság, esti elszámolás, esemény
   if (G.foals && !title && !film && !G.sheet && !G.modal && !G.place && !world.planOn) safe(ACT.foal); if (sync) { sync = false; world.sync(); } if (title) { world.yaw += dt * .035; } film?.run(dt); world.update(dt, stop ? 1 : G.speed, G.paused && !title && !film && !guide.held); // a bevezető alatt a ló akkor is odamegy, ahol Pista bácsi mutatja
-  if (title || film) guide.free(); if (!title) { safe(() => { hud(); bubbles(); }); if (!film) guide.run(dt); sound(dt, S); if ((saveT += dt) > 12 && !stop) { saveT = 0; save(false); } } world.render();
+  if (title || film) guide.free(); if (!title) { safe(() => { hud(); bubbles(); }); if (!film) guide.run(dt); sound(dt, S); if ((saveT += dt) > 12 && !stop) { saveT = 0; save(false); } } draw(world, t);
 }
 // a hangtáj a kamera helye, a napszak és az időjárás szerint; versenyen és épületben csendes
 let oT = 0; function sound(dt, S) {
