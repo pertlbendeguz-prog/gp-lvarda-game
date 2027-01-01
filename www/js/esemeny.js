@@ -104,12 +104,25 @@ export function campNight(S, notes) {
 /* ================= lovasünnep ================= */
 const goodH = (S, h) => M.canWork(S, h) && !h.shown && (!h.busy || h.busy.out);
 export const stallE = (S, k) => D.STALL[k].e * (D.STALL[k].wx[S.wx] ?? 1); // bevétel vendégenként a mai időben
-const top = (S, f, n = 1) => S.horses.filter(h => goodH(S, h)).sort((a, b) => f(b) - f(a)).slice(0, n);
+const top = (S, f) => S.horses.filter(h => goodH(S, h)).sort((a, b) => f(b) - f(a)), sum = (L, f) => L.reduce((a, h) => a + f(h), 0);
+// termet: 0 shetlandi, 1 nagyobb póni, 2 ló
+export const build3 = h => { const s = M.size(h); return s < .75 ? 0 : s < .89 ? 1 : 2; };
+// n egymáshoz illő ló: a hasonló méretűek közül a legjobbak (w: ennyi lehet a különbség); ha olyan nincs elég, a legjobb n
+function alike(L, f, n, w = .12) {
+  let best = L.slice(0, n), bs = -1e9; for (const z of new Set(L.map(M.size))) { const q = L.filter(h => M.size(h) >= z && M.size(h) <= z + w).slice(0, n); if (q.length === n && sum(q, f) > bs) { bs = sum(q, f); best = q; } } return best;
+}
+// a fogatparádé párjai: egy kocsi elé összeillő két ló kerül
+function duos(S, n) {
+  let P = top(S, M.fogV).slice(0, 24); const out = []; while (out.length < n * 2 && P.length > 1) { let bp = null, bs = -1; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const s = M.fogV(P[i]) + M.fogV(P[j]) + M.pairFit(P[i], P[j]) * 46; if (s > bs) { bs = s; bp = [P[i], P[j]]; } } out.push(...bp); P = P.filter(h => !bp.includes(h)); } return out;
+}
 // szereplők és erő egy műsorszámhoz
 export function actCast(S, k) {
   if (k === 'csiko') { const L = S.horses.filter(h => h.own && h.age < 3 && !h.sick).sort((a, b) => M.avgP(b) - M.avgP(a)).slice(0, 3); return { L, p: L.length ? 38 + L.length * 9 + M.avgP(L[0]) * .3 : 0, no: 'Csikó kell hozzá' }; }
-  if (k === 'fogat') { const c = Object.keys(S.carr).filter(q => S.carr[q] && !D.CARR[q].w), L = c.length ? top(S, M.fogV, Math.min(2, c.length) * 2) : []; return { L: L.length > 1 ? L : [], c, p: L.length > 1 ? 24 + c.length * 7 + L.reduce((a, h) => a + M.fogV(h), 0) / L.length * .42 : 0, no: 'Kocsi és két ló kell hozzá' }; }
-  const A = D.ACTS[k], L = top(S, h => A.f(h, M), A.n2); const ok = L.length >= A.n2 && (!A.min || L.every(h => A.f(h, M) >= A.min)); return { L: ok ? L : [], p: ok ? clamp(L.reduce((a, h) => a + A.f(h, M), 0) / L.length * .86 + L.reduce((a, h) => a + h.mood + h.clean - M.ten(h) * 1.4, 0) / L.length * .07, 5, 100) : 0, no: A.no };
+  if (k === 'fogat') { const c = Object.keys(S.carr).filter(q => S.carr[q] && !D.CARR[q].w), L = duos(S, Math.min(2, c.length)); return { L, c, p: L.length ? 24 + c.length * 7 + sum(L, M.fogV) / L.length * .42 : 0, no: 'Kocsi és két ló kell hozzá' }; }
+  const A = D.ACTS[k], n = A.n2, f = h => A.f(h, M); let L = top(S, f); if (A.min) L = L.filter(h => f(h) >= A.min); if (A.big) L = L.filter(h => build3(h) > 1);
+  if (A.even) L = [2, 1, 0].map(q => L.filter(h => build3(h) === q)).filter(g => g.length >= n).map(g => alike(g, f, n)).sort((a, b) => sum(b, f) - sum(a, f))[0] || [];
+  else if (n === 1 && L.length) { const B = L.filter(h => build3(h) && f(h) >= f(L[0]) * .8); if (B.length) L = B; } // shetlandi csak akkor, ha nincs nála alig gyengébb nagyobb
+  L = L.slice(0, n); const ok = L.length >= n; return { L: ok ? L : [], p: ok ? clamp(sum(L, f) / n * .86 + sum(L, h => h.mood + h.clean - M.ten(h) * 1.4) / n * .07, 5, 100) : 0, no: A.no };
 }
 export const fesVis = S => Math.round((120 + S.rep * 1.5 + Math.min(600, S.beauty * .7) + (S.assoc?.lv || 0) * 60 + (S.b.hotel || 0) * 80) * ({ sun: 1, heat: .88, cloud: .86, rain: S.b.hall ? .62 : .42, snow: .4 }[S.wx] ?? 1) / 10) * 10;
 export const stallCost = (S, L = S.fes.st) => L.reduce((a, k) => a + D.STALL[k].c, 0) * (1 + Math.min(4, S.rep / 220));

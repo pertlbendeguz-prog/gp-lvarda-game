@@ -71,7 +71,7 @@ export function makeHorse3D(h) {
   const K = coatColors(h), B = D.BREEDS[h.b], H = [.46, .27, .5, .3]; K.socks = [0, 1, 2, 3].map(i => K.sock >> i & 1 ? H[i] - (h.id % 3) * .035 : 0); K.dap = K.dap ? 1 - Math.abs(K.gw - .45) * 1.2 : 0; K.shine = Math.max(0, Math.min(1, (h.clean ?? 75) / 100));
   const G = buildHorse(K, { s: size(h), w: B.w, hs: B.hs, hair: (B.hair || 1) * (h.age < 1.5 ? .5 : 1), baby: h.age < 3 ? 1 - h.age / 3 : 0, sad: h.sad, pad: D.PADS[h.pad] || h.col }); G.userData.detail(true); return G;
 }
-export { poseHorse, mount, unmount, setReins, freeHorse, saddleMesh, padMesh, bridleMesh, STRIDE, GAITS } from './horse.js';
+export { poseHorse, mount, unmount, spot, bitAt, setReins, freeHorse, saddleMesh, padMesh, bridleMesh, STRIDE, GAITS } from './horse.js';
 export { makePerson, posePerson, freePerson, crowdGeo, crowdMat } from './person.js';
 
 /* ---------- felirat ---------- */
