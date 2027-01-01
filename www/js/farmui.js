@@ -4,7 +4,6 @@ import * as M from './sim.js';
 import { ic } from './icons.js';
 import { evNext } from './esemenyui.js';
 const { ft, ftk } = M; let U; // { G, btn, bar, pips, pic, gem, tag, sky3, chips, gearPic, esc, csill, num1, status }
-const rank5 = (S, i) => { const l = S.land[i]; return (!l ? 40 : !M.mowProblem(S, i) ? 0 : l.st ? 10 : 20) + i; }; // elöl, amivel dolgod van
 const nap = n => n < 1 ? 'ma' : n < 2 ? 'holnap' : n + ' nap múlva';
 const req = (ok, x) => `<div class="req ${ok ? 'ok' : ''}">${ic(ok ? 'ok' : 'x')}<span>${x}</span></div>`;
 
@@ -27,25 +26,13 @@ export function FARM(u) {
       return `${sick.map(h => `<div class="note warn row" style="margin-bottom:10px"><div class="g"><b>${esc(h.n)} beteg.</b><div class="sml">${esc(h.owner)} lova, az orvost ő fizeti.</div></div>${btn('heal|' + h.id, ic('phone') + 'Szólok neki', 'sm')}</div>`).join('')}${ma.length ? `<div class="list mas">${ma.map(([q, i, x]) => `<button class="hr" data-a="open|${q}"><span class="gi">${ic(i)}</span><span style="flex:1"><b>${x}</b></span>${ic('fwd')}</button>`).join('')}</div>` : ''}<div class="hub">
       ${(e => tile('naptar', 'cal', 'Események', e ? `${e.n} ${nap(e.d - S.day)}` : '', M.evTodo(S)))(evNext(S)[0])}
       ${tile('falu' + (M.kerReady(S) ? '|ker' : ''), 'house', 'A falu', S.falu.w ? `${D.FALU[S.falu.w.k].n}: még ${M.faluLeft(S)} nap` : S.falu.k.length ? `${S.falu.k.length} kérés vár` : `${M.faluSum(S)}/${M.faluMax()} felújítás kész`, M.faluTodo(S))}
-      ${tile('land', 'hay', 'Kaszálók', own ? `${own} rét, ${M.haOwn(S)} hektár` : 'Még nincs földed', M.mowable(S))}
+      ${tile('land', 'hay', 'Széna', M.klim(S) ? `${M.KLIMN[M.klim(S)]}, ${ft(S.hayPrice)} adagja` : S.szer.a.length ? `${S.szer.a.length} szerződés, ${M.hayDays(S)} napra elég` : own ? `${own} rét, ${M.haOwn(S)} hektár` : 'Földek, készlet, szerződések', M.mowable(S) + M.szerTodo(S))}
       ${tile('etet', 'zab', 'Etetés', M.fedN(S) ? `${M.fedN(S)} jól táplált ló` : 'Zab, lucerna, répa', M.feedTodo(S) ? '!' : 0)}
       ${tile('mozg', 'gallop', 'Mozgatás', tn ? `${tn} ló feszült` : S.b.walker ? `Jártatógép, napi ${D.WALKER[S.b.walker]} ló` : 'Futószár, jártatógép, szolárium', tn)}
       ${tile('gear', 'saddle', 'Felszerelés', `${M.sadN(S)} nyereg, ${Object.values(S.pads).reduce((q, n) => q + n, 0)} alátét`)}
       ${tile('stud', 'crown', 'Törzskönyv', `${S.lines.length ? S.lines.length + ' vérvonal, ' : ''}${M.K.coatN(S)}/${M.K.COATS.length} szín`)}
       ${tile('titok', 'mail', 'A tanya titka', S.titok.c > 7 ? 'Napsugár hazatért' : S.titok.st === 1 ? 'Pista bácsi vár' : S.titok.st === 2 ? M.titokText(S, M.titokCh(S), 'fel') : S.titok.c ? 'Holnap folytatódik' : 'Még semmi különös', M.titokTodo(S) ? '!' : 0)}</div>
       <p class="sml mut" style="margin-top:14px">Az épületeidet a tanyán éred el: koppints rájuk. Az Építés lapon is ott van mind.</p>`;
-    } },
-
-    /* ---------- kaszálók ---------- */
-    land: { t: 'Kaszálók', back: 'farm', b() {
-      const S = G.S, win = M.seasonOf(S) === 3, wet = S.fw[0] === 'rain' || S.fw[0] === 'snow', d = M.dung(S), any = S.land.some(Boolean);
-      const card = (L, i) => { const l = S.land[i]; if (!l) return `<div class="row"><div class="g"><b class="num" style="font-size:20px">${L.n}</b><div class="sml">${L.ha} hektár, kaszálásonként ${L.ha * D.HAHAY} adag széna</div></div>${S.rep < L.rep ? `<span class="tag">${csill(L.rep)} csillagtól</span>` : btn('land|' + i, `Megveszem<span class="sml">${ftk(L.c)}</span>`, 'sm', S.money < L.c)}</div>`;
-        const rdy = !M.mowProblem(S, i), old = l.g > 112, y = l.st ? l.y : M.cutYield(S, i), left = l.st ? Math.max(1, Math.ceil(M.dryNeed(S) - l.dry)) : 0, st = l.st ? ['y', 'Szárad a rend'] : win ? ['', 'Téli nyugalom'] : old ? ['r', 'Elöregszik'] : rdy ? ['g', 'Kaszálható'] : ['', 'Nő a fű'];
-        return `<div><div class="row"><div class="g"><b class="num" style="font-size:20px">${L.n}</b><div class="sml mut">${L.ha} hektár</div></div>${tag(st)}<button class="see" data-a="see|${i}" aria-label="Megnézem">${ic('map')}</button></div>
-        ${l.st ? `${bar(l.dry, M.dryNeed(S), '#d99a00')}<p class="sml" style="margin-top:6px">${y} adag, ${M.hayTag(l.q)} minőség. Még ${left} száraz nap, aztán magától bekerül a tárolóba.${wet ? ' <b class="bad">Holnap eső jön.</b>' : ''}</p>` : `${bar(Math.min(100, l.g), 100, old ? '#d93a3a' : '')}<p class="sml" style="margin-top:6px">${win ? 'Tavasszal indul újra.' : rdy ? `Most ${y} adagot adna${l.g < 95 ? ', ha megvárod, többet' : ''}.${old ? ' Kaszáld le, mert romlik.' : ''}${wet ? ' <b class="bad">Holnap eső jön, megázna a rend.</b>' : ''}` : `A fű ${Math.round(l.g)} százalékos, 50 fölött kaszálható.`}</p>${rdy ? `<div class="row" style="gap:8px;margin-top:9px">${btn('mowme|' + i, `${ic('tractor')}<span>Én kaszálom<small>${M.mowFee(S, i, true) ? ftk(M.mowFee(S, i, true)) + ' Ft bérgép' : 'saját géppel'}</small></span>`, 'sm g two', S.money < M.mowFee(S, i, true))}${btn('mowc|' + i, `<span>${S.coop ? 'A gépész kaszál' : 'Bérkaszás'}<small>${M.mowFee(S, i) ? ftk(M.mowFee(S, i)) + ' Ft' : 'ingyen'}</small></span>`, 'sm sec g two', S.money < M.mowFee(S, i))}</div>` : ''}`}</div>`; };
-      const sell = any || S.hay > 100 ? [20, 100, 500, 2000, 8000].filter(n => S.hay >= n).slice(-3) : [], own = M.hayOwn(S);
-      return `${any ? '' : '<p style="margin-bottom:12px">Vegyél rétet, és a saját szénádat eteted. Ha megnőtt a fű, lekaszálod, két száraz nap alatt megszárad, és magától bekerül a tárolóba. Az eső rontja.</p>'}<div class="note"><div class="row">${ic('hay')}<div class="g"><b>${ftk(S.hay)} adag széna, ${M.hayTag(S.hq)} minőség</b><div class="sml">${M.hayDays(S)} napra elég. A tárolóban ${ftk(M.hayCap(S))} fér el.${sell.length && own < S.hay ? ` Ebből ${ftk(own)} a saját termésed, a vett szénáért kevesebbet adnak.` : ''}</div></div></div>${sell.length ? `<div class="row" style="gap:8px;margin-top:10px">${sell.map(n => btn('sellhay|' + n, `<span>Eladok ${ftk(n)}<small>${ftk(M.hayPay(S, n))} Ft</small></span>`, 'sm sec g two')).join('')}</div>` : ''}</div>${sky3()}
-      ${any && d ? `<p class="sml mut">Az istállótrágya a saját földjeidre megy: ennyi lóval ${Math.round(d * 100)} százalékkal több terem.</p>` : ''}<div class="list lands" style="margin-top:12px">${D.LAND.map((L, i) => i).sort((a, b) => rank5(S, a) - rank5(S, b)).map(i => card(D.LAND[i], i)).join('')}</div><button class="enter" style="margin:16px 0 0" data-a="open|coop">${ic('tractor')}<span class="g"><b>Szövetkezet</b><small>${S.coop ? `${S.coop.m} tag, napi ${ftk(M.coopInc(S))} Ft` : 'Ha szövetkezetet alapítasz, saját géppel, ingyen kaszálhatsz.'}</small></span></button>`;
     } },
 
     /* ---------- szövetkezet ---------- */

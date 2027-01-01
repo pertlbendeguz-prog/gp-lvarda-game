@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.7.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
+export const VER = '3.8.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -56,8 +56,7 @@ export const LESSON = {
 // Épületek: ár szintenként, szükséges hírnév szintenként
 export const BUILD = {
   stable: { n: 'Istálló', cost: [0, 380e3, 1.3e6, 4.2e6, 12e6, 28e6, 60e6], rep: [0, 0, 140, 340, 600, 740, 860], d: ['3 box', '6 box', '10 box', '14 box', '20 box', '24 box', '28 box'], up: 'Több ló fér el, és jobban pihennek éjjel.' },
-  hay:    { n: 'Szénatároló', cost: [0, 160e3, 700e3, 2e6, 6e6, 14e6, 17e6, 21e6, 25e6, 30e6], rep: [0, 0, 180, 420, 620, 780, 810, 840, 870, 900], d: ['30 adag', '90 adag', '220 adag', '500 adag', '900 adag', '1500 adag', '2000 adag', '2600 adag', '3300 adag', '4000 adag'], up: 'Nyáron olcsón bevásárolhatsz télre. Ha sok a lovad, építs mellé bálatelepet is.' },
-  bala:   { n: 'Bálatelep', cost: [1e6, 2e6, 3.6e6, 6e6, 9e6, 13e6, 18e6, 24e6, 31e6, 39e6], rep: [200, 260, 330, 410, 490, 570, 650, 720, 790, 850], d: ['+500 adag, letakart bálasor', '+1100 adag, két bálasor', '+1900 adag, három bálasor', '+2900 adag, négy bálasor', '+4200 adag, bálacsarnok', '+5800 adag, magasabb csarnok és traktor', '+7800 adag, két csarnok', '+10 200 adag, három csarnok', '+13 000 adag, magas csarnokok cseréptetővel', '+16 000 adag, nagy középső csarnok'], up: 'Nagy széna- és takarmányraktár a szénatároló mellett. Lépésről lépésre bővítheted: előbb letakart bálasorok, később csarnokok. Teljesen kiépítve közel kétszáz lónak is elég több mint egy évre.' },
+  hay:    { n: 'Szénatároló', cost: [0, 160e3, 700e3, 2e6, 6e6, 14e6, 15e6, 16e6, 18e6, 20e6, 22e6, 24e6, 27e6, 30e6, 34e6, 39e6], rep: [0, 0, 150, 300, 420, 520, 570, 620, 660, 700, 740, 780, 810, 840, 870, 900], d: ['30 adag', '90 adag', '220 adag', '500 adag', '900 adag', '1500 adag', '2100 adag, letakart bálasor', '2900 adag, két bálasor', '3900 adag, három bálasor', '5200 adag, négy bálasor', '6700 adag, bálacsarnok', '8500 adag, magasabb csarnok és traktor', '10 700 adag, két csarnok', '13 300 adag, három csarnok', '16 400 adag, magas csarnokok cseréptetővel', '20 000 adag, nagy középső csarnok'], up: 'Itt áll a széna és a szenázs. A hetedik szinttől letakart bálasorok, később csarnokok épülnek mellé. Nyáron olcsón bevásárolhatsz télre.' },
   round:  { n: 'Futószárkör', cost: [0, 220e3, 5e6], rep: [0, 40, 480], d: ['Egy kör', 'Nagyobb, kerített kör', 'Puha gumitalaj'], up: 'Több kezdő vendég, jobb élmény.' },
   paddock:{ n: 'Karámok', cost: [0, 200e3, 650e3, 1.8e6, 7e6, 18e6], rep: [0, 0, 160, 380, 580, 760], d: ['1 karám', '2 karám', '3 karám', 'Legelő itatóval', 'Gyógynövényes legelő', 'Vetett gyep, árnyékolók'], up: 'A lovak jobb kedvűek és gyorsabban regenerálódnak.' },
   sand:   { n: 'Homokos pálya', cost: [180e3, 620e3, 3.4e6, 11e6, 26e6], rep: [0, 130, 360, 600, 800], d: ['Alap pálya', 'Tükrös díjlovas négyszög', 'Versenytalaj', 'Öntözőrendszer', 'Olimpiai négyszög'], up: 'Oktatás és díjlovas edzés.' },
@@ -89,10 +88,10 @@ export const BUILD = {
 // Az azonnali befejezés gem × √perc arany patkó, reklámért naponta a monetization.js CFG.limit.epit szerint; ha már csak min másodperc van hátra, nem kínáljuk fel.
 export const EPIT = { base: 4, cost: 160e3, pow: 1.1, max: 4 * 3600, gem: 1.2, min: 10 };
 // a nagy telepek napi fenntartása szintenként; a többi épületé szint × szint × 900 Ft
-export const UPK = { bala: [0, 1e3, 2e3, 3e3, 5e3, 7e3, 10e3, 13e3, 17e3, 22e3, 28e3], hay: [0, 900, 3600, 8100, 14400, 22500, 32400, 36e3, 40e3, 44e3, 48e3], western: [0, 7e3, 30e3, 90e3], camp: [0, 4e3, 12e3, 30e3], walker: [0, 3e3, 9e3, 24e3], solar: [0, 4e3, 13e3, 34e3], therapy: [0, 3e3, 10e3, 26e3], galopp: [0, 60e3, 160e3, 380e3], fogat: [0, 40e3, 110e3, 250e3], hotel: [0, 18e3, 60e3, 160e3, 380e3] };
+export const UPK = { hay: [0, 900, 3600, 8100, 14400, 22500, 32400, 34e3, 36e3, 39e3, 42e3, 46e3, 50e3, 55e3, 61e3, 68e3, 76e3], western: [0, 7e3, 30e3, 90e3], camp: [0, 4e3, 12e3, 30e3], walker: [0, 3e3, 9e3, 24e3], solar: [0, 4e3, 13e3, 34e3], therapy: [0, 3e3, 10e3, 26e3], galopp: [0, 60e3, 160e3, 380e3], fogat: [0, 40e3, 110e3, 250e3], hotel: [0, 18e3, 60e3, 160e3, 380e3] };
 // eddig a szintig változik az épület alakja, fölötte zászlókkal és díszekkel gazdagodik
 export const ARTMAX = { bala: 10, western: 3, camp: 3, walker: 3, solar: 3, therapy: 3, stable: 5, hay: 10, round: 2, paddock: 4, sand: 3, club: 3, jump: 3, trail: 2, tack: 2, foal: 2, vet: 2, truck: 4, hall: 2, smith: 3, academy: 3, inn: 4, barn: 4, big: 1, rideg: 5, tackh: 4, hotel: 4, fogat: 3, galopp: 3 };
-export const BOXES = [3, 6, 10, 14, 20, 24, 28], BARN = [0, 12, 28, 48, 72], BIG = 52, RIDEG = [0, 4, 8, 14, 24, 40], HAYCAP = [30, 90, 220, 500, 900, 1500, 2000, 2600, 3300, 4000], BALA = [0, 500, 1100, 1900, 2900, 4200, 5800, 7800, 10200, 13000, 16000]; // BALA: ennyivel több széna fér el a bálatelepen
+export const BOXES = [3, 6, 10, 14, 20, 24, 28], BARN = [0, 12, 28, 48, 72], BIG = 52, RIDEG = [0, 4, 8, 14, 24, 40], HAYCAP = [30, 90, 220, 500, 900, 1500, 2100, 2900, 3900, 5200, 6700, 8500, 10700, 13300, 16400, 20000];
 
 export const DECO = {
   virag:  { n: 'Virágágyás', c: 25e3, r: 1.2, b: 2 },
@@ -366,7 +365,7 @@ export const WALKER = [0, 10, 28, 70], WSLOT = [0, 4, 6, 8]; // naponta ennyi l�
 export const SITES9 = { camp: [-77, -26, 13.6, 30] };
 // 3.6: a western aréna a körút túloldalán
 export const SITES10 = { western: [107, -16, 33, 40] };
-// 3.7: a bálatelep a szénatároló és a két nagy istálló között
+// 3.7: a szénatároló bővítése (a 7. szinttől) a tároló és a két nagy istálló között
 export const SITES11 = { bala: [32.5, -37.8, 32, 15] };
 export const STARN = [['Napsugár Királynő', 'Ezüst Hattyú', 'Tiszavirág', 'Aranyfürt', 'Holdvarázs', 'Déli Szél', 'Hajnalpír', 'Selyemfény'], ['Kincsem Öröksége', 'Vihar Herceg', 'Aranysas', 'Fekete Gyémánt', 'Csillagvető', 'Tündöklő', 'Szélkirály', 'Pusztafi']];
 // a szomszéd lovardák az árverésen. t: mi tetszik neki; w: milyen gyorsan licitál
@@ -447,6 +446,7 @@ export const LAND = [
   { n: 'Öregtölgyes', ha: 12, c: 16e6, rep: 680, at: [-62, 106, 40, 26] },
 ];
 export const GROW = [13, 9, 6, 0], HAHAY = 26, DRY = 2; // napi növekedés évszakonként (%), hektáronkénti hozam, száradási napok
+export const HAYP = [2600, 1600, 2400, 4600], HALUC = 60, FOLIA = 6e3, VETES = [25e3, 45e3]; // a széna átlagára évszakonként; a lucerna hozama; a szenázs fóliája és a vetés (fű, lucerna) ára hektáronként
 
 // Szövetkezet: a semmiből, pénzért alapítod; m a taglétszám felső határa, inc a tagonkénti napi részesedés
 export const COOP = [
@@ -679,7 +679,7 @@ export const TRACKS = {
   teraph: { n: 'Lovak doktora', i: 'cross', s: [
     ['Futószárazz meg 3 lovat', s => s.st.lunge, 3, 60e3, 2], ['Úsztass 3 alkalommal', s => s.st.swims, 3, 180e3, 3], ['Járj meg 40 kört a jártatógéppel', s => s.st.walked, 40, 360e3, 4], ['Tarts 10 lovasterápiát', s => s.st.ther, 10, 900e3, 5], ['Segíts célba 3 visszajárót', s => s.st.thok, 3, 1.8e6, 7], ['Legyen 2 terápiás lovad', s => s.horses.filter(h => h.thb).length, 2, 3e6, 8], ['Úsztass 25 alkalommal', s => s.st.swims, 25, 4.5e6, 9], ['Kapjon 300 ló meleget a szoláriumban', s => s.st.solar, 300, 6e6, 10], ['Segíts célba 25 visszajárót', s => s.st.thok, 25, 15e6, 20]] },
   gazda: { n: 'Gazda', i: 'hay', s: [
-    ['Vegyél egy kaszálót', s => s.st.land, 1, 48e3, 2], ['Kaszálj le egy rétet a saját traktorodon', s => s.st.selfmow, 1, 72e3, 3], ['Takaríts be 100 adag saját szénát', s => s.st.ownhay, 100, 120e3, 3], ['Alapíts szövetkezetet', s => s.coop ? 1 : 0, 1, 240e3, 4], ['Legyen 3 kaszálód', s => s.land.filter(Boolean).length, 3, 360e3, 4], ['Takaríts be 800 adag szénát', s => s.st.ownhay, 800, 680e3, 5], ['Szövetkezet 3. szint', s => s.coop?.lv || 0, 3, 1.4e6, 6], ['Legyen 20 tagja a szövetkezetnek', s => s.coop?.m || 0, 20, 1.8e6, 8], ['Takaríts be 3000 adag szénát', s => s.st.ownhay, 3000, 3.6e6, 10], ['Legyen 50 tagja a szövetkezetnek', s => s.coop?.m || 0, 50, 12e6, 20]] },
+    ['Vegyél egy kaszálót', s => s.st.land, 1, 48e3, 2], ['Kaszálj le egy rétet a saját traktorodon', s => s.st.selfmow, 1, 72e3, 3], ['Takaríts be 100 adag saját szénát', s => s.st.ownhay, 100, 120e3, 3], ['Alapíts szövetkezetet', s => s.coop ? 1 : 0, 1, 240e3, 4], ['Legyen 3 kaszálód', s => s.land.filter(Boolean).length, 3, 360e3, 4], ['Teljesíts 2 szénaszerződést', s => s.st.szer, 2, 480e3, 4], ['Takaríts be 800 adag szénát', s => s.st.ownhay, 800, 680e3, 5], ['Szövetkezet 3. szint', s => s.coop?.lv || 0, 3, 1.4e6, 6], ['Legyen 20 tagja a szövetkezetnek', s => s.coop?.m || 0, 20, 1.8e6, 8], ['Teljesíts 15 szénaszerződést', s => s.st.szer, 15, 3e6, 9], ['Takaríts be 3000 adag szénát', s => s.st.ownhay, 3000, 3.6e6, 10], ['Legyen 50 tagja a szövetkezetnek', s => s.coop?.m || 0, 50, 12e6, 20]] },
   egyes: { n: 'Egyesületi elnök', i: 'flag', s: [
     ['Alapíts lovas egyesületet', s => s.assoc ? 1 : 0, 1, 120e3, 3], ['Kapj támogatást az évszak végén', s => s.st.grants, 1, 180e3, 3], ['Teljesíts egy pályázatot', s => s.st.tenders, 1, 240e3, 4], ['Rendezz saját rendezvényt', s => s.st.hosts, 1, 300e3, 4], ['Megyei tagegyesület', s => s.assoc?.lv || 0, 2, 450e3, 5], ['Teljesíts 5 pályázatot', s => s.st.tenders, 5, 1.1e6, 6], ['Régiós központ', s => s.assoc?.lv || 0, 3, 1.5e6, 8], ['Rendezz 8 rendezvényt', s => s.st.hosts, 8, 2.4e6, 8], ['Teljesíts 15 pályázatot', s => s.st.tenders, 15, 4.5e6, 12], ['Kapj összesen 200 millió támogatást', s => s.st.grantsum, 200e6, 15e6, 20]] },
   nyerges: { n: 'Nyerges', i: 'saddle', s: [
@@ -703,6 +703,22 @@ export const TRACKS = {
   verseny: { n: 'Versenylovas', i: 'cup', s: [
     ['Lovagolj le 3 versenyt magad', s => s.st.rides, 3, 90e3, 3], ['Tarts 10 kézi edzést', s => s.st.prac, 10, 180e3, 3], ['Lovagolj ki 5 alkalommal', s => s.st.tours, 5, 240e3, 4], ['Nyerj 5 versenyt', s => s.st.wins, 5, 540e3, 5], ['Lovagolj le 20 versenyt magad', s => s.st.rides, 20, 1.2e6, 7], ['Nyerj 25 versenyt', s => s.st.wins, 25, 3e6, 9], ['Szedj össze 50 elveszett patkót', s => s.st.shoes, 50, 3.6e6, 10], ['Nyerj 80 versenyt', s => s.st.wins, 80, 15e6, 18]] },
 };
+
+/* ================= 3.8: szénaszerződések ================= */
+// cap: ekkora tárolótól rendelnek; q: mennyiség; k: h réti széna, l lucerna, n szenázs
+export const VEVO = [
+  { n: 'Kovács Lajos bácsi', x: 'Két lova van meg egy szamara, és elfogyott a szénájuk.', cap: 0, q: [6, 15], k: ['h'] },
+  { n: 'Szőlőhegyi pónitanya', x: 'Tizenkét póni, mind folyton éhes.', cap: 90, q: [15, 40], k: ['h', 'l'] },
+  { n: 'Nyárligeti lovarda', x: 'Idén kevés földjük termett.', cap: 220, q: [40, 110], k: ['h', 'l', 'n'] },
+  { n: 'Gulyás testvérek tehenészete', x: 'Hatvan tehén, naponta kétszer fejnek.', cap: 500, q: [90, 240], k: ['h', 'n', 'l'] },
+  { n: 'Hetedhét vadaspark', x: 'Szarvasoknak, bölényeknek és egy öreg tevének kell.', cap: 900, q: [150, 420], k: ['h', 'l'] },
+  { n: 'Városi lovasrendőrök', x: 'Csak jó minőséget vesznek, de pontosan fizetnek.', cap: 1500, q: [250, 700], k: ['h', 'n'] },
+  { n: 'Kővári versenyistálló', x: 'Erős takarmány kell a versenylovaiknak.', cap: 2900, q: [450, 1200], k: ['n', 'l', 'h'] },
+  { n: 'Pusztai ménes', x: 'Kétszáz ló él náluk a pusztán.', cap: 5200, q: [900, 2200], k: ['h', 'l'] },
+  { n: 'Nagyvárosi állatkert', x: 'Elefántok, zsiráfok, zebrák. Sokat esznek.', cap: 8500, q: [1500, 3800], k: ['h', 'l', 'n'] },
+  { n: 'Királyréti ménesbirtok', x: 'Az ország legrégebbi ménese. Nagy tételben vásárolnak.', cap: 13300, q: [2600, 6000], k: ['h', 'n', 'l'] },
+];
+export const VFALU = { n: 'A falu gazdái', x: 'Az aszály elvitte a szénájukat. Keveset tudnak fizetni, de nem felejtik el, ha segítesz.' };
 
 /* ================= 3.2: etetési terv, saját pálya, a falu, a tanya titka ================= */
 // takarmányok; c: egy adag alapára
