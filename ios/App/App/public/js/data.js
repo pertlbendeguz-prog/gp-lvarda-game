@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.9.1'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
+export const VER = '3.10.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -32,6 +32,7 @@ export const BREEDS = {
   andaluz: { n: 'Andalúz',             s: .98,  w: 1.08, p: [54, 84, 58], calm: 68, x: 1.5,  g: { E: .8, A: .6, G: .75 }, hair: 1.5 },
   akhal:   { n: 'Ahal-teke',           s: .99,  w: .88,  p: [66, 66, 86], calm: 34, x: 1.6,  hs: .98, g: { E: .6, A: .65, C: .55 }, met: 1 },
   shire:   { n: 'Shire',               s: 1.13, w: 1.3,  p: [32, 48, 66], calm: 90, x: 1.1,  hs: 1.06, g: { E: .8, A: .7, G: .2 }, hair: 1.25 },
+  ugeto:   { n: 'Magyar ügető',        s: .99,  w: .96,  p: [48, 62, 80], calm: 58, x: 1.2,  g: { E: .7, A: .72 } },
 };
 export const NAMES_K = ['Szellő', 'Csillag', 'Rege', 'Szikra', 'Boglárka', 'Fecske', 'Tündér', 'Holdfény', 'Mandula', 'Kökény', 'Pipacs', 'Mályva', 'Fruska', 'Ibolya', 'Napsugár', 'Dália', 'Zsálya', 'Berkenye', 'Délibáb', 'Kikelet', 'Sellő', 'Pille', 'Menta', 'Harmat'];
 export const NAMES_M = ['Villám', 'Vándor', 'Bajnok', 'Zafír', 'Buksi', 'Pajkos', 'Sudár', 'Betyár', 'Táltos', 'Zivatar', 'Bakony', 'Bátor', 'Dongó', 'Huszár', 'Koppány', 'Mokány', 'Nimród', 'Rigó', 'Sólyom', 'Vitéz', 'Zsivány', 'Bodza', 'Kormos', 'Toldi'];
@@ -83,7 +84,7 @@ export const BUILD = {
   tackh:  { n: 'Nagy nyergesház', cost: [2.4e6, 9e6, 28e6, 70e6], rep: [260, 460, 660, 840], d: ['+24 nyereg, hámkamra', '+56 nyereg, kölcsönző', '+96 nyereg, mesterműhely', '+150 nyereg, nyeregmúzeum'], up: 'Külön épület a nyergeknek és a hámoknak. Ha minden dolgozó lovadnak jut saját nyereg, elégedettebbek a vendégek, és jobb az edzés. A fölös nyergeket a 2. szinttől más lovardák bérlik.' },
   hotel:  { n: 'Lovas szálló', cost: [12e6, 38e6, 110e6, 260e6], rep: [380, 560, 740, 880], d: ['Panzió, 8 szoba', 'Lovas szálló, 18 szoba', 'Négycsillagos szálló medencével, 34 szoba', 'Kastélyszálló, 60 szoba'], up: 'Éjszakánként szobabevétel. A vendégek reggelente lovas kocsira ülnének: elviheted őket te magad, vagy kocsist fogadsz. Az első kocsi a szállóval jár.' },
   fogat:  { n: 'Hajtópálya', cost: [40e6, 110e6, 260e6], rep: [540, 740, 880], d: ['Füves pálya bójakapukkal', 'Maratonakadályok, vízzel és híddal', 'Fogathajtó stadion, négyesfogat'], up: 'Fogatlovakat képezhetsz, és minden évszak 3., 7. és 11. napján akadályhajtó versenyt rendezel. Drága a fenntartása is.' },
-  galopp: { n: 'Galopp-pálya', cost: [60e6, 170e6, 400e6], rep: [600, 800, 920], d: ['Homokkör, lelátó, startgép', 'Gyeppálya, fedett tribün', 'Nemzetközi pálya, villanyfénnyel'], up: 'Reggelente vágtaedzés, és minden évszak 2., 6. és 10. napján galoppfutam a saját pályádon, nézőkkel és nagy díjakkal. A tanya legdrágább építkezése, a fenntartása is sokba kerül.' },
+  galopp: { n: 'Galopp-pálya', cost: [60e6, 170e6, 400e6], rep: [600, 800, 920], d: ['Homokkör, lelátó, startgép', 'Gyeppálya, fedett tribün', 'Nemzetközi pálya, villanyfénnyel'], up: 'Reggelente vágta- és ügetőedzés. Minden évszak 2., 6. és 10. napján galoppfutam, 1., 5. és 9. napján ügetőverseny a saját pályádon, nézőkkel és nagy díjakkal. A tanya legdrágább építkezése, a fenntartása is sokba kerül.' },
 };
 // Építési idő valódi időben, az árból számolva: base másodperc az első, cost Ft-os épület, és az árral nő, legfeljebb max másodperc.
 // Az azonnali befejezés gem × √perc arany patkó, reklámért naponta a monetization.js CFG.limit.epit szerint; ha már csak min másodperc van hátra, nem kínáljuk fel.
@@ -144,6 +145,7 @@ export const DISC = [
   { k: 'galopp', n: 'Galoppfutam', d: 'Az nyer, aki a célegyenesre is hagy erőt.' },
   { k: 'fogat', n: 'Akadályhajtás', d: 'Bóják között, időre.' },
   { k: 'hordo', n: 'Hordókerülés', d: 'Három hordó, egy lóherelevél, és az óra.' },
+  { k: 'ugeto', n: 'Ügetőverseny', d: 'Kétkerekű szulkyban, végig ügetésben.' },
 ];
 export const PTS = [10, 7, 5, 3, 2, 1];
 export const RIVALS = [
@@ -434,7 +436,7 @@ export const THER = {
 };
 export const SITES7 = { galopp: [24, -138, 114, 68], fogat: [-60, -138, 42, 68], hotel: [106, 33, 40, 32], tackh: [69, 10, 20, 15] };
 // mennyire bírja a fajta a kinti életet: 3 edzett … −1 kényes
-export const HARD = { hucul: 3, shetl: 3, hafling: 2, conne: 2, mura: 2, noniusz: 1, quarter: 1, shagya: 1, furioso: 1, teliver: -1, kisber: -1, musztang: 3, criollo: 3, appa: 2, paint: 1, morgan: 1, shire: 1, akhal: -1 };
+export const HARD = { hucul: 3, shetl: 3, hafling: 2, conne: 2, mura: 2, noniusz: 1, quarter: 1, shagya: 1, furioso: 1, teliver: -1, kisber: -1, musztang: 3, criollo: 3, appa: 2, paint: 1, morgan: 1, shire: 1, akhal: -1, ugeto: 1 };
 export const HARDN = { '-1': 'Kényes, télen fázik', 0: 'Jó beállóval elvan', 1: 'Jól bírja', 2: 'Edzett fajta', 3: 'Kint van elemében' };
 
 // Kaszálók: név, hektár, ár, hírnév, hely [x, z, szélesség, mélység]
@@ -506,6 +508,20 @@ export const GAL = [
   { n: 'Nemzetközi galoppnap', purse: 13e6, fee: 1.1e6, str: 86, field: 8, ent: 3, rent: 480e3, gate: 7.5e6 },
 ];
 export const GDIST = [{ n: 'Sprint', m: 800, k: -1 }, { n: 'Középtáv', m: 1100, k: 0 }, { n: 'Hosszú táv', m: 1500, k: 1 }]; // k: +1 az állóképességnek, −1 a ruganyosságnak kedvez
+// Ügetőnapok szintenként, ugyanezen a pályán; a távok úgy vannak kimérve, hogy a rajt után legyen egy egyenes a besoroláshoz
+export const UGT = [
+  { n: 'Vidéki ügetőnap', purse: 1.5e6, fee: 100e3, str: 50, field: 6, ent: 1, gate: 900e3 },
+  { n: 'Országos ügetőnap', purse: 4.2e6, fee: 320e3, str: 68, field: 7, ent: 2, gate: 2.4e6 },
+  { n: 'Nemzetközi ügetőnap', purse: 11e6, fee: 900e3, str: 83, field: 7, ent: 3, gate: 6e6 },
+];
+export const UDIST = [{ n: 'Rövid táv', m: 950, k: -1 }, { n: 'Középtáv', m: 1350, k: 0 }, { n: 'Hosszú táv', m: 1750, k: 1 }]; // k: +1 az állóképességnek, −1 a tiszta mozgásnak kedvez
+export const UTRAIN = [0, 4, 7, 12]; // hány ló ügethet egy reggel
+// Fogadás: a választható tétek szintenként, és a futam.js mezőnyeihez illesztett esélysúlyok távonként: erő, rajthely, rajthely², stílus, stílus², a 2. és a 3. hely simítása
+export const BETS = [[20e3, 100e3, 250e3], [50e3, 250e3, 1e6], [100e3, 500e3, 2.5e6]];
+export const BETW = {
+  g: [[1.08, -.69, .36, -.64, -7.61, .57, .36], [1.22, -.58, .44, -.28, -9.2, .61, .45], [1.35, -.55, .5, -.2, -9.55, .64, .5]],
+  u: [[1.85, -2.3, 0, -2.2, -6.61, .68, .48], [1.8, -1.22, .56, -1.41, -7.34, .62, .42], [1.71, -.7, .67, -1.05, -6.48, .64, .42]],
+};
 export const GTRAIN = [0, 4, 8, 14], HTRAIN = [0, 4, 8, 12]; // hány ló edzhet egy reggel
 // Akadályhajtó versenyek szintenként
 export const HAJT = [
@@ -521,10 +537,12 @@ export const WESD = [
 ];
 export const WTRAIN = [0, 4, 8, 12]; // hány ló edzhet hajnalban a hordók között
 // fajták hajlama: vágta, illetve hám
-export const GALW = { teliver: 26, kisber: 20, quarter: 16, gidran: 14, shagya: 14, furioso: 8, sport: 7, osztrak: 5, conne: 2, akhal: 17, paint: 13, appa: 10, musztang: 6, criollo: 5, morgan: 4 };
-export const FOGW = { lipicai: 17, noniusz: 15, friz: 14, mura: 13, hafling: 11, furioso: 9, hucul: 8, quarter: 5, sport: 4, osztrak: 4, gidran: 3, conne: 4, shagya: 2, teliver: -8, shire: 15, morgan: 13, andaluz: 9, paint: 4, appa: 3, criollo: 3, musztang: -4, akhal: -6 };
+export const GALW = { teliver: 26, kisber: 20, quarter: 16, gidran: 14, shagya: 14, furioso: 8, sport: 7, osztrak: 5, conne: 2, akhal: 17, paint: 13, appa: 10, musztang: 6, criollo: 5, morgan: 4, ugeto: 3 };
+export const FOGW = { lipicai: 17, noniusz: 15, friz: 14, mura: 13, hafling: 11, furioso: 9, hucul: 8, quarter: 5, sport: 4, osztrak: 4, gidran: 3, conne: 4, shagya: 2, teliver: -8, shire: 15, morgan: 13, andaluz: 9, paint: 4, appa: 3, criollo: 3, musztang: -4, akhal: -6, ugeto: 12 };
 // western hajlam: fordulékonyság, tehénérzék, józan fej
 export const WESW = { quarter: 24, paint: 22, appa: 20, criollo: 19, musztang: 17, morgan: 12, andaluz: 9, hucul: 8, gidran: 7, akhal: 6, furioso: 5, shagya: 5, kisber: 5, conne: 5, hafling: 4, sport: 3, lipicai: 3, teliver: 3, osztrak: 2, noniusz: 1, friz: -2, mura: -5, shire: -6, shetl: -8 };
+// ügető hajlam: aki nagy tempóban is ügetésben marad
+export const UGW = { ugeto: 30, morgan: 15, noniusz: 11, friz: 9, furioso: 8, hafling: 6, shagya: 6, sport: 6, kisber: 5, lipicai: 5, conne: 5, osztrak: 5, gidran: 5, akhal: 4, hucul: 4, andaluz: 3, teliver: 3, criollo: 2, appa: 2, quarter: 2, paint: 1, mura: -2, shire: -3, shetl: -8 };
 // Szálló: szobák, szobaár éjszakánként, ennyi csapat vár egyszerre kocsikázásra
 export const ROOMS = [0, 8, 18, 34, 60], ROOMP = [0, 14e3, 22e3, 34e3, 52e3], PARTY = [0, 2, 3, 4, 6];
 // Kocsik: ülőhely, árszorzó, kényelem 0–1
@@ -722,6 +740,8 @@ export const TRACKS = {
     ['Vigyél el egy csapatot kocsikázni', s => s.st.drives, 1, 600e3, 3], ['Hajts 5 kocsikázást magad', s => s.st.owndr, 5, 1.2e6, 4], ['Kapj 5 ötcsillagos kocsikázást', s => s.st.dfive, 5, 1.8e6, 5], ['Vegyél hintót', s => s.carr.hinto || 0, 1, 2.4e6, 6], ['Vigyél el 40 csapatot', s => s.st.drives, 40, 4.5e6, 8], ['Nyerj egy akadályhajtást', s => s.st.hwins, 1, 6e6, 8], ['Lovas szálló 3. szint', s => s.b.hotel, 3, 12e6, 12], ['Nyerj 10 akadályhajtást', s => s.st.hwins, 10, 18e6, 15], ['Legyen meg mind a hat kocsi', s => Object.values(s.carr).filter(Boolean).length, 6, 24e6, 20], ['Vigyél el 200 csapatot', s => s.st.drives, 200, 36e6, 25]] },
   zsoke: { n: 'Zsoké', i: 'gallop', s: [
     ['Indulj egy galoppfutamon', s => s.st.gruns, 1, 1.5e6, 4], ['Végezz az első háromban', s => s.st.gpod, 1, 3e6, 5], ['Nyerj egy galoppfutamot', s => s.st.gwins, 1, 6e6, 8], ['Eddz egy lovat 70-es vágtára', s => Math.max(0, ...s.horses.map(h => h.gal || 0)), 70, 6e6, 8], ['Nyerj 5 futamot', s => s.st.gwins, 5, 12e6, 10], ['Galopp-pálya 3. szint', s => s.b.galopp, 3, 24e6, 15], ['Nyerj 20 futamot', s => s.st.gwins, 20, 36e6, 20], ['Eddz egy lovat 95-ös vágtára', s => Math.max(0, ...s.horses.map(h => h.gal || 0)), 95, 48e6, 25]] },
+  ugeto: { n: 'Ügetőhajtó', i: 'szulky', s: [
+    ['Indulj egy ügetőversenyen', s => s.st.uruns, 1, 1.2e6, 4], ['Végezz az első háromban ügetésben', s => s.st.upod, 1, 2.4e6, 5], ['Nyerj egy ügetőversenyt', s => s.st.uwins, 1, 5e6, 8], ['Eddz egy lovat 70-es ügetésre', s => Math.max(0, ...s.horses.map(h => h.uge || 0)), 70, 5e6, 8], ['Nyerj 5 ügetőversenyt', s => s.st.uwins, 5, 10e6, 10], ['Nyerj 20 ügetőversenyt', s => s.st.uwins, 20, 30e6, 20], ['Eddz egy lovat 95-ös ügetésre', s => Math.max(0, ...s.horses.map(h => h.uge || 0)), 95, 40e6, 25]] },
   cowboy: { n: 'Cowboy', i: 'kalap', s: [
     ['Vegyél western nyerget', s => s.sad.western || 0, 1, 90e3, 2], ['Építs western arénát', s => s.b.western, 1, 300e3, 3], ['Tarts 10 western foglalkozást', s => s.st.west, 10, 420e3, 4], ['Kerüld meg hibátlanul a hordókat', s => s.st.wclean, 1, 600e3, 4], ['Nyerj egy hordókerülést', s => s.st.wwins, 1, 1.5e6, 6], ['Legyen 4 western fajtájú lovad', s => s.horses.filter(h => h.own && WESW[h.b] > 11).length, 4, 2e6, 6], ['Eddz egy lovat 75-ös westernre', s => Math.max(0, ...s.horses.map(h => h.wes || 0)), 75, 4e6, 8], ['Tarts 150 western foglalkozást', s => s.st.west, 150, 6e6, 9], ['Nyerj 12 hordókerülést', s => s.st.wwins, 12, 18e6, 15]] },
   gyujto: { n: 'Kártyagyűjtő', i: 'kartya', s: [

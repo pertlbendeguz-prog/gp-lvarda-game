@@ -25,20 +25,21 @@ const grow = (h, k, P, V, lv, m, S) => { const g = M.kaX(S, 'edzes') * (1 + lv *
 export const galGain = (S, h, m = 1) => grow(h, 'gal', galP(h), galV(h), S.b.galopp, m, S);
 export const fogGain = (S, h, m = 1) => grow(h, 'fog', fogP(h), fogV(h), Math.max(.5, S.b.fogat), m, S);
 const fit = h => M.adult(h) && h.own && !M.retired(h) && !h.sick;
-// t: 'g' vágtaedzés, 'h' hámos edzés, 'w' western edzés
-const FL = { g: 'gt', h: 'ht', w: 'wt' }, CAP = { g: S => D.GTRAIN[S.b.galopp || 0], h: S => D.HTRAIN[S.b.fogat || 0], w: S => D.WTRAIN[S.b.western || 0] }, AT = { g: 'galopp', h: 'fogat', w: 'western' }, GAIN = { g: (S, h, m) => galGain(S, h, m), h: (S, h, m) => fogGain(S, h, m), w: (S, h, m) => M.wesGain(S, h, m) };
+// t: 'g' vágtaedzés, 'h' hámos edzés, 'w' western edzés, 'u' ügetőedzés
+const FL = { g: 'gt', h: 'ht', w: 'wt', u: 'ut' }, CAP = { g: S => D.GTRAIN[S.b.galopp || 0], u: S => D.UTRAIN[S.b.galopp || 0], h: S => D.HTRAIN[S.b.fogat || 0], w: S => D.WTRAIN[S.b.western || 0] }, AT = { g: 'galopp', h: 'fogat', w: 'western', u: 'galopp' }, GAIN = { g: (S, h, m) => galGain(S, h, m), u: (S, h, m) => M.ugGain(S, h, m), h: (S, h, m) => fogGain(S, h, m), w: (S, h, m) => M.wesGain(S, h, m) };
 export const trainCap = (S, t) => CAP[t](S), inTrain = (S, t) => S.horses.filter(h => h[FL[t]]);
-export function setTrain(S, h, t) { const f = FL[t]; if (h[f]) { delete h[f]; return true; } if (!fit(h) || inTrain(S, t).length >= trainCap(S, t)) return false; delete h.gt; delete h.ht; delete h.wt; h[f] = 1; return true; }
+export function setTrain(S, h, t) { const f = FL[t]; if (h[f]) { delete h[f]; return true; } if (!fit(h) || inTrain(S, t).length >= trainCap(S, t)) return false; delete h.gt; delete h.ht; delete h.wt; delete h.ut; h[f] = 1; return true; }
 // hajnali munka: a hatás az elején jár, a kinti idő csak látvány
-function morning(S) { let n = 0; for (const t of ['g', 'h', 'w']) { if (!S.b[AT[t]]) continue; for (const h of inTrain(S, t)) { if (!fit(h) || h.busy || h.en < 40 || h.preg && h.preg.due - S.day < 5) continue; const g = GAIN[t](S, h, 1.15); (S.gains ||= {})[h.id] = (S.gains[h.id] || 0) + g; h.en = clamp(h.en - 13); h.clean = clamp(h.clean - 7); M.moved(S, h, 22); h.busy = { at: AT[t], till: 474, out: 1, ...(t === 'w' ? { sad: 'western', rent: 1 } : {}) }; n++; } } if (n) M.emit('morning', n); }
+function morning(S) { let n = 0; for (const t of ['g', 'u', 'h', 'w']) { if (!S.b[AT[t]]) continue; for (const h of inTrain(S, t)) { if (!fit(h) || h.busy || h.en < 40 || h.preg && h.preg.due - S.day < 5) continue; const g = GAIN[t](S, h, 1.15); (S.gains ||= {})[h.id] = (S.gains[h.id] || 0) + g; h.en = clamp(h.en - 13); h.clean = clamp(h.clean - 7); M.moved(S, h, 22); h.busy = { at: AT[t], till: 474, out: 1, ...(t === 'w' ? { sad: 'western', rent: 1 } : t === 'u' ? { sz: 1 } : {}) }; n++; } } if (n) M.emit('morning', n); }
 
-/* ---------- versenynaptár: 2. 6. 10. galopp, 3. 7. 11. hajtás; a 4. 8. 12. a lovasversenyeké ---------- */
+/* ---------- versenynaptár: 1. 5. 9. ügető (ugeto.js), 2. 6. 10. galopp, 3. 7. 11. hajtás; a 4. 8. 12. a lovasversenyeké ---------- */
 export const isGal = (S, d = S.day) => S.b.galopp > 0 && M.dayOf({ day: d }) % 4 === 2;
 export const isHaj = (S, d = S.day) => S.b.fogat > 0 && M.dayOf({ day: d }) % 4 === 3;
-export const nextOf = (S, k) => { let d = S.day; const r = k === 'g' ? 2 : 3; while (M.dayOf({ day: d }) % 4 !== r) d++; return d; };
+export const nextOf = (S, k) => { let d = S.day; if (k === 'u') return M.nextUg(S); const r = k === 'g' ? 2 : 3; while (M.dayOf({ day: d }) % 4 !== r) d++; return d; };
 export const galD = S => D.GAL[Math.max(1, S.b.galopp) - 1], hajD = S => D.HAJT[Math.max(1, S.b.fogat) - 1];
 export const galDist = d => D.GDIST[Math.floor((d - 1) / 4) % 3];
-export const entLeft = (S, k) => (k === 'g' ? galD(S).ent : k === 'w' ? M.wesD(S).ent : hajD(S).ent) - (S[k + 'ent']?.d === S.day ? S[k + 'ent'].n : 0);
+const dayD = (S, k) => k === 'g' ? galD(S) : k === 'w' ? M.wesD(S) : k === 'u' ? M.ugD(S) : hajD(S);
+export const entLeft = (S, k) => dayD(S, k).ent - (S[k + 'ent']?.d === S.day ? S[k + 'ent'].n : 0);
 export const enterBig = (S, k, fee) => { M.pay(S, -fee, 'Nevezés'); const q = k + 'ent'; S[q] = { d: S.day, n: (S[q]?.d === S.day ? S[q].n : 0) + 1 }; };
 export const galStr = S => galD(S).str + Math.min(18, S.gtop * 1.1), hajStr = S => hajD(S).str + Math.min(18, S.htop * 1.1);
 export const freeH = (S, h) => S.guests.forEach(g => { if (g.h === h.id && g.s === 'wait') g.h = null; });
@@ -50,9 +51,9 @@ export const jockeys = (S, h) => [...S.riders].sort((a, b) => galPow(S, h, b) - 
 export function galField(S, n = galD(S).field) { const s = galStr(S), off = S.day * 7 % D.RIVALS.length; return Array.from({ length: n }, (_, i) => { const [r, h] = D.RIVALS[(i + off) % D.RIVALS.length]; return { r, h, e: s + 5 - i * (13 / n) + gauss() * 3.4, st: R() }; }); }
 export function enterGal(S, h) { const T = galD(S); if (!isGal(S) || entLeft(S, 'g') < 1 || S.money < T.fee || galProblem(S, h)) return false; enterBig(S, 'g', T.fee); freeH(S, h); return true; }
 const PRZ = [1, .5, .28, .14], REPP = [18, 12, 8, 4, 2, 1, 1, 0, 0];
-// k: 'g', 'h' vagy 'w'; pl: helyezés; hs: a résztvevő saját lovak
+// k: 'g', 'h', 'w' vagy 'u'; pl: helyezés; hs: a résztvevő saját lovak
 export function bigReward(S, k, hs, r, pl, tm) {
-  const g = k === 'g', T = g ? galD(S) : k === 'w' ? M.wesD(S) : hajD(S), l = S.b[AT[k]], prize = Math.round((PRZ[pl - 1] || 0) * T.purse * tm * M.kaX(S, 'dij') / 1e4) * 1e4, w = k, di = { g: 3, h: 4, w: 5 }[k]; if (prize) M.pay(S, prize, 'Versenydíj'); M.addRep(S, (REPP[pl - 1] || 0) * (.8 + l * .4)); S.st[w + 'runs']++;
+  const g = k === 'g' || k === 'u', T = dayD(S, k), l = S.b[AT[k]], prize = Math.round((PRZ[pl - 1] || 0) * T.purse * tm * M.kaX(S, 'dij') / 1e4) * 1e4, w = k, di = { g: 3, h: 4, w: 5, u: 6 }[k]; if (prize) M.pay(S, prize, 'Versenydíj'); M.addRep(S, (REPP[pl - 1] || 0) * (.8 + l * .4)); S.st[w + 'runs']++;
   let gain = 0; for (const h of hs) { h.shown = 1; h.en = clamp(h.en - (g ? 42 : 32)); h.clean = clamp(h.clean - 18); h.mood = clamp(h.mood + (pl < 4 ? 10 : -1)); gain += GAIN[k](S, h, 2.2); M.moved(S, h, 32); if (pl < 4) { h.ros++; M.K.podium(S, h, pl, D.DISC[di].n); } } if (r) { r.idle = 0; r.mood = clamp(r.mood + 5); if (pl < 4) r.ros++; }
   if (pl < 4) { S.st[w + 'pod']++; S.ros.unshift({ pl, d: S.day, tier: l, disc: di, h: hs.map(h => h.n).join(' és '), r: r ? r.n : '' }); } if (pl === 1) { S.st[w + 'wins']++; S[w + 'top']++; M.addGems(S, 2 + l); } const ap = M.assocPts(S, M.showPts(S, pl, false) * .5);
   M.note(S, hs.map(h => h.n).join(' és ') + ': ' + pl + '. hely, ' + T.n + '.', pl < 4 ? 'good' : ''); if (M.on(S, 'boss') && S.phase === 'day') M.autoAssign(S); const chest = M.podChest('', pl); if (chest) M.addChest(S, chest); M.goals(S); return { pl, prize, ap, gain: gain / hs.length, chest };
@@ -115,15 +116,15 @@ export const lendInc = S => { const n = lendN(S); if (!n) return 0; let s = 0, a
 /* ---------- a nap menete; a sim.js hívja ---------- */
 export function dayTick(S, t0, T) {
   if (t0 < 384 && T >= 384) morning(S); if (t0 < 870 && T >= 870 && M.on(S, 'kocsis')) coachman(S);
-  for (const h of S.horses) if (h.busy?.out && T >= h.busy.till) h.busy = null; if (S.cout && T >= S.cout.till) S.cout = null;
+  M.toteTick(S, T); for (const h of S.horses) if (h.busy?.out && T >= h.busy.till) h.busy = null; if (S.cout && T >= S.cout.till) S.cout = null;
 }
 const crowd = S => clamp(.45 + S.rep / 1000 * .25 + Math.min(.15, S.beauty / 2000) + ({ sun: .15, cloud: .08, heat: .05, rain: -.18, snow: -.12 }[S.wx] || 0), .2, 1);
 export function nightInc(S, notes) {
   if (S.b.hotel) { M.pay(S, hotelInc(S), 'Szálló'); const w = S.hot.g.filter(p => p.s === 'wait' && p.d < 2); if (w.length) { S.hot.sat = clamp(S.hot.sat - 4 * w.length); if (S.st.closed < 400) notes.push(['', w.map(p => p.n).join(', ') + ': holnap hazautaznak, pedig szívesen kocsikáztak volna.']); } S.hot.sat += (55 - S.hot.sat) * .03; }
-  if (S.b.galopp) { const g = D.GAL[S.b.galopp - 1], k = isGal(S); M.pay(S, g.rent, 'Galopp-pálya'); if (k) { const m = Math.round(g.gate * crowd(S) / 1e4) * 1e4; M.pay(S, m, 'Galopp-pálya'); notes.push(['good', 'Galoppnap: jegyekből és büféből ' + M.ft(m) + ' bevétel.']); } }
+  if (S.b.galopp) { const g = D.GAL[S.b.galopp - 1], k = isGal(S), u = M.isUg(S); M.pay(S, g.rent, 'Galopp-pálya'); if (k || u) { const m = Math.round((u ? M.ugD(S) : g).gate * crowd(S) / 1e4) * 1e4; M.pay(S, m, 'Galopp-pálya'); notes.push(['good', (u ? 'Ügetőnap' : 'Galoppnap') + ': jegyekből és büféből ' + M.ft(m) + ' bevétel.']); M.toteNight(S, notes); } }
   if (S.b.fogat && isHaj(S)) { const m = Math.round(D.HAJT[S.b.fogat - 1].gate * crowd(S) / 1e4) * 1e4; M.pay(S, m, 'Hajtópálya'); notes.push(['good', 'Hajtóverseny: a nézőktől ' + M.ft(m) + ' bevétel.']); }
   if (M.isWes(S)) { const m = Math.round(M.wesD(S).gate * crowd(S) * M.kaX(S, 'west') / 1e4) * 1e4; M.pay(S, m, 'Western aréna'); notes.push(['good', 'Hordókerülés: jegyekből és a saloonból ' + M.ft(m) + ' bevétel.']); }
   const l = lendInc(S); if (l) M.pay(S, l, 'Nyeregkölcsönző'); S.cout = null;
 }
 // mennyi tennivaló vár itt: kocsikázásra váró csapatok, mai futam
-export const estateTodo = S => (S.phase === 'day' ? (S.b.hotel ? waiting(S) : 0) + (isGal(S) && entLeft(S, 'g') > 0 ? 1 : 0) + (isHaj(S) && entLeft(S, 'h') > 0 ? 1 : 0) + (M.isWes(S) && entLeft(S, 'w') > 0 ? 1 : 0) : 0);
+export const estateTodo = S => (S.phase === 'day' ? (S.b.hotel ? waiting(S) : 0) + (isGal(S) && entLeft(S, 'g') > 0 ? 1 : 0) + (M.isUg(S) && entLeft(S, 'u') > 0 ? 1 : 0) + (isHaj(S) && entLeft(S, 'h') > 0 ? 1 : 0) + (M.isWes(S) && entLeft(S, 'w') > 0 ? 1 : 0) : 0);

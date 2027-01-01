@@ -1,6 +1,13 @@
 // Frissítések: mi változott az egyes verziókban. A Beállítások aljáról nyílik, a legújabb van elöl.
-// Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
+// Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. Ha a sor végén 1 áll, csak ott látszik, ahol fogadni is lehet. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
 export const UPD = [
+  ['3.10.0', '2027-01-01', 'Ügető a lóversenypályán', 'Trotting at the racetrack', [
+    ['Új versenyszám: az ügető. Minden évszak 1., 5. és 9. napján kétkerekű szulkyval indulhatsz a galopp-pályádon. Te hajtasz, vagy a hajtódra bízod.', 'A new discipline: trotting. On days 1, 5 and 9 of every season you can race with a two-wheeled sulky on your racetrack. Drive yourself or leave it to your driver.'],
+    ['Végig ügetni kell. Ha túlhajtod, a ló vágtába ugrik és lelassul, a harmadik beugrásért pedig kizárás jár. Az új Ütem sáv mutatja, meddig mehetsz el.', 'The horse has to trot all the way. Push too hard and it breaks into a canter and slows down; the third time it is disqualified. The new Rhythm bar shows how far you can go.'],
+    ['Új fajta: a magyar ügető. A lovaknak külön ügetés értékük van, hajnalonta szulky előtt edzenek a tanyán.', 'A new breed: the Hungarian Trotter. Horses have a separate trot skill and train at dawn in front of a sulky on your farm.'],
+    ['Fogadás: galopp- és ügetőnapokon három futamra fogadhatsz más istállók lovaival. Van tét, hely és befutó, a futamot élőben is végignézheted.', 'Betting: on flat racing and trotting days you can bet on three races with horses from other stables. There are win, place and exacta bets, and you can watch the race live.', 1],
+    ['A saját lovad győzelmére is fogadhatsz. Mindez csak játékpénzzel megy, és a Beállításokban kikapcsolható.', 'You can also bet on your own horse to win. It only uses in-game money, and you can turn it off in Settings.', 1],
+  ]],
   ['3.9.1', '2027-01-01', 'Nem fagy le a játék csikó születésekor', 'The game no longer freezes when a foal is born', [
     ['Javítva: ha a Széna lapon átállítottad, ki kapjon szenázst, a következő csikó születésekor a játék megállt, nem haladt az idő, és a képet sem lehetett mozgatni.', 'Fixed: if you had changed who gets haylage on the Hay page, the game stopped when the next foal was born. Time stood still and the view could not be moved.'],
     ['A megakadt mentések betöltéskor maguktól megjavulnak: az éjszaka befejeződik, a csikó megszületik, és a színkönyv is visszaáll.', 'Saves that got stuck repair themselves when loaded: the night finishes, the foal is born and the coat colour book is restored.'],

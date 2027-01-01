@@ -34,7 +34,7 @@ const LK = C(0x3c2015); let HM = null, BL = null;
 // szemellenző és fejdísz a kantárhoz
 function blinkers() { if (BL) return BL; const k = new Kit(), at = (s, n, x) => [x, 1.985 - .574 * s + .63546 * n, 1.05 + .58548 * s + .623 * n]; for (const e of [-1, 1]) { const [x, y, z] = at(.15, .035, e * .118), g = new T.CylinderGeometry(.062, .062, .008, 14); g.scale(1, 1, 1.15); g.rotateZ(PI / 2); g.rotateY(-e * .32); g.rotateX(.2); k.add(g, 0x1a1210, x, y, z, 0, 0, 0, false, 0); k.add(new T.SphereGeometry(.014, 8, 6), GOLD, x + e * .006, y, z, 0, 0, 0, false, 9); } BL = k.mesh().children[0]; BL.geometry.userData.sh = 1; return BL; }
 export function harness(H, fancy = 0) {
-  const R = H.userData, f = fancy | 0; HM ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, envMapIntensity: .8, side: T.DoubleSide }); const m = new T.SkinnedMesh(harnessGeo(R.hi.geometry, f), HM); m.bind(R.sk, new T.Matrix4()); m.castShadow = m.receiveShadow = true; m.boundingSphere = new T.Sphere(V(0, 1.2, .1), 2.3); R.rig.add(m); R.bridle.visible = true; const b = blinkers().clone(); b.position.copy(V(0, 0, 0)); R.bridle.add(b); R.harn = m; return m;
+  const R = H.userData, f = fancy | 0; HM ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, envMapIntensity: .8, side: T.DoubleSide }); const m = new T.SkinnedMesh(harnessGeo(R.hi.geometry, f), HM); m.bind(R.sk, new T.Matrix4()); m.castShadow = m.receiveShadow = true; m.boundingSphere = new T.Sphere(V(0, 1.2, .1), 2.3); R.rig.add(m); R.bridle.visible = true; const b = blinkers().clone(); b.position.copy(V(0, 0, 0)); R.bridle.add(b); R.harn = m; R.blk = b; return m;
 }
 
 /* ================= kocsik ================= */
