@@ -1,6 +1,13 @@
 // Frissítések: mi változott az egyes verziókban. A Beállítások aljáról nyílik, a legújabb van elöl.
 // Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
 export const UPD = [
+  ['3.9.0', '2027-01-01', '23 új munkatárskártya', '23 new team member cards', [
+    ['A gyűjtemény 38 lapról 61-re nőtt. A Vendégváró, az Istálló, a Sport és a Gazdaság csapat is 14 lapos, a ritkaságok mindenhol ugyanúgy oszlanak el. Legendásból öt helyett kilenc van.', 'The collection grew from 38 cards to 61. The Hospitality, Stable, Sport and Farm teams have 14 cards each, with the same spread of rarities. There are nine Legendary cards instead of five.'],
+    ['Négy epikus csapatvezető: Eleonóra, Boldizsár, Mirkó és Kálmán. Amíg dolgoznak, a csapattársaik erősebbek.', 'Four Epic team leaders: Eleonóra, Boldizsár, Mirkó and Kálmán. While they work, their teammates are stronger.'],
+    ['Új hatások: nagyobb termés a kaszálókon, jobb fizetség a faluban és a szénaszerződésekért, több vendég rossz időben, több bevétel a rendezvényekből, a bértartásból és a tagdíjakból, gyorsabb barátság, nyugodtabb lovak, több pecsét a ládák mellé.', 'New effects: bigger yields on the meadows, better pay in the village and for hay contracts, more guests in bad weather, more income from events, boarding and membership fees, faster friendships, calmer horses, more seals with chests.'],
+    ['42 különböző kártyától már heten dolgozhatnak egyszerre.', 'With 42 different cards, seven team members can work at once.'],
+    ['A gyűjteményben látszik, melyik csapatból és ritkaságból hány lapod van meg.', 'The collection shows how many cards you have from each team and rarity.'],
+  ]],
   ['3.8.6', '2027-01-01', 'Peti, a legendás patkolókovács', 'Peti, the Legendary farrier', [
     ['A patkolókovács neve mostantól Peti, és legendás kártya lett. Ritkább a betegség, olcsóbb az állatorvos, és erősebbek a lovaid a versenyeken.', 'The farrier is now called Peti, and his card is Legendary. Illness is rarer, the vet is cheaper and your horses are stronger in competitions.'],
     ['Ha már megvolt a kártyája, megmarad: első szintű legendásként folytatod, a képzése ára visszajárt, a többi lapjáért pecsétet kaptál.', 'If you already had the card, you keep it: it starts again as a level 1 Legendary, you got the training costs back, and seals for your spare cards.'],
