@@ -20,7 +20,7 @@ export const ten = h => h.ten || 0;
 export const calmE = h => clamp(h.calm - Math.max(0, ten(h) - 25) * .4, 1, 99); // ennyire nyugodt most
 export const tenTag = h => { const t = ten(h); return t > 69 ? ['r', 'Feszült'] : t > 39 ? ['y', 'Nyugtalan'] : ['g', 'Kiegyensúlyozott']; };
 export function moved(S, h, n) { h.mv = 1; h.still = 0; h.ten = Math.max(0, ten(h) - n); }
-export const tenGrow = (S, h) => h.out || h.age < 3 ? 0 : (8 + Math.max(0, 70 - h.calm) * .14) * (1 - Math.min(.38, M.lvE(S.b.paddock) * .075)) * (h.age > 18 ? .6 : 1) * (h.preg ? .5 : 1) * (h.sick ? .4 : 1) * (h.owner && !h.job ? .75 : 1);
+export const tenGrow = (S, h) => h.out || h.age < 3 ? 0 : (8 + Math.max(0, 70 - h.calm) * .14) * M.kaM(S, 'nyugi') * (1 - Math.min(.38, M.lvE(S.b.paddock) * .075)) * (h.age > 18 ? .6 : 1) * (h.preg ? .5 : 1) * (h.sick ? .4 : 1) * (h.owner && !h.job ? .75 : 1);
 export const tense = S => S.horses.filter(h => ten(h) > 69);
 export const restless = S => S.horses.filter(h => ten(h) > 39);
 export const fidget = h => ten(h) > 65 && R() < (ten(h) - 45) / 80; // nem áll meg az ápoláshoz

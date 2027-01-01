@@ -89,16 +89,17 @@ export function makeSzer(S, only) {
 const faluSzer = S => { const n = Math.max(10, Math.min(1500, Math.round(M.hayCap(S) * .12 / 10) * 10)); return { id: S.szer.id++, v: -1, k: 'h', n, g: 0, pay: Math.round(n * D.HAYP[0] / 1e3) * 1e3, days: 8, d: S.day + 6, rep: 14, t: 8, ch: '' }; };
 export function szerMorning(S) {
   const Q = S.szer, k = klim(S); Q.l = Q.l.filter(q => q.d >= S.day);
-  for (const q of Q.a.filter(q => q.d < S.day)) { const m = Math.round(q.pay * q.g / q.n * .5 / 500) * 500; if (m) M.pay(S, m, 'Szerződés'); M.addRep(S, -(4 + Math.max(0, q.v))); M.note(S, vevo(q).n + ': lejárt a szerződés. ' + (m ? 'A leszállított részért ' + M.ft(m) + ' járt.' : 'Nem kaptak semmit.'), 'bad'); } Q.a = Q.a.filter(q => q.d >= S.day);
+  for (const q of Q.a.filter(q => q.d < S.day)) { const m = Math.round(szerPay(S, q) * q.g / q.n * .5 / 500) * 500; if (m) M.pay(S, m, 'Szerződés'); M.addRep(S, -(4 + Math.max(0, q.v))); M.note(S, vevo(q).n + ': lejárt a szerződés. ' + (m ? 'A leszállított részért ' + M.ft(m) + ' járt.' : 'Nem kaptak semmit.'), 'bad'); } Q.a = Q.a.filter(q => q.d >= S.day);
   if ((k === 'asz' && M.seasonOf(S) === 2 || k === 'tel') && S.klim.f !== M.yearOf(S)) { S.klim.f = M.yearOf(S); Q.l.unshift(faluSzer(S)); Q.w = 1; }
   if (S.day > 3 && S.day >= Q.nx && Q.l.length < 3) { const q = makeSzer(S); if (q) { Q.l.push(q); Q.w = 1; } Q.nx = S.day + (k || M.seasonOf(S) === 3 ? irnd(1, 2) : irnd(2, 3)); }
 }
 export function takeSzer(S, id) { const Q = S.szer, i = Q.l.findIndex(q => q.id === +id); if (i < 0 || Q.a.length >= SZMAX) return false; const q = Q.l.splice(i, 1)[0]; q.d = S.day + q.days; Q.a.push(q); return true; }
+export const szerPay = (S, q) => Math.round(q.pay * M.kaX(S, 'falu') / 500) * 500; // ennyit fizetnek most érte, a munkatárskártyákkal együtt
 export const szerCan = (S, q) => Math.min(q.n - q.g, stock(S, q.k));
 // részletekben is vihető; a pénz akkor jár, ha minden odaért
 export function giveSzer(S, id) {
   const Q = S.szer, q = Q.a.find(x => x.id === +id), n = q ? szerCan(S, q) : 0; if (n <= 0) return null; take(S, q.k, n); q.g += n; if (q.g < q.n) { M.goals(S); return { q, n, done: false }; }
-  Q.a.splice(Q.a.indexOf(q), 1); M.pay(S, q.pay, 'Szerződés'); M.addRep(S, q.rep); if (q.t) M.trust(S, q.t); if (q.ch) M.addChest(S, q.ch); S.st.szer++; S.st.szerk += q.n; M.note(S, vevo(q).n + ': megkapták mind a ' + q.n + ' adagot. ' + M.ft(q.pay) + ' járt érte.', 'good'); M.goals(S); return { q, n, done: true };
+  Q.a.splice(Q.a.indexOf(q), 1); const m = szerPay(S, q); M.pay(S, m, 'Szerződés'); M.addRep(S, q.rep); if (q.t) M.trust(S, q.t); if (q.ch) M.addChest(S, q.ch); S.st.szer++; S.st.szerk += q.n; M.note(S, vevo(q).n + ': megkapták mind a ' + q.n + ' adagot. ' + M.ft(m) + ' járt érte.', 'good'); M.goals(S); return { q, n, m, done: true };
 }
 export const szerTodo = S => S.szer.a.filter(q => szerCan(S, q) >= q.n - q.g).length + (S.szer.w && S.szer.l.length ? 1 : 0);
 export const szBales = S => S.szn > 0 ? Math.min(9, Math.max(1, Math.ceil(S.szn / Math.max(6, M.hayCap(S) * .025)))) : 0; // ennyi fehér bála látszik a tároló mellett

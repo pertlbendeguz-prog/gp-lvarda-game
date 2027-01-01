@@ -41,6 +41,7 @@ const fit1 = { nyugi: (S, h) => M.calmE(h) >= 62 && h.clean >= 55, eros: (S, h) 
 const rank1 = { nyugi: h => M.calmE(h) + h.clean * .4, eros: h => h.en + h.hp * .5, poni: h => h.calm + h.clean * .5, szurke: h => h.clean + h.mood * .5 + h.age, fogat: h => M.fogV(h) + h.clean * .3 };
 const NO = { nyugi: 'Nyugodt, tiszta ló kell hozzá', eros: 'Kipihent, erős ló kell hozzá', poni: 'Póni kell hozzá', szurke: 'Szürke ló kell hozzá', fogat: 'Két kipihent, legalább négyéves ló kell hozzá' };
 export const kerN = q => q.n;
+export const kerPay = (S, q) => Math.round(q.pay * M.kaX(S, 'falu') / 500) * 500; // ennyit fizetnek most érte, a munkatárskártyákkal együtt
 const KEN = { nyugi: 12, eros: 32, poni: 12, szurke: 12, fogat: 22 }; // ennyire fárad el benne a ló
 const booked = (S, h) => S.guests.some(g => g.h === h.id && g.s === 'wait');
 // 0 szabad; 1 van még mára vendége, de bírja utána is; 2 a vendégének másik ló kell
@@ -67,7 +68,7 @@ export function kerMorning(S) {
 }
 export function kerDo(S, i) {
   const q = S.falu.k[i]; if (!q || kerProblem(S, q)) return null; const K = D.KER[q.k]; let L = [], wait = []; if (K.hay) S.hay -= q.n; else if (K.feed) S.fdk[K.feed] -= q.n; else if (K.k === 'most') { L = kerCast(S, q); for (const h of L) { h.en = clamp(h.en - KEN[K.by]); for (const g of S.guests.filter(g => g.h === h.id && g.s === 'wait').sort((a, b) => b.t - a.t)) if (M.enLeft(S, h) < 0) { g.h = null; wait.push(g); } h.clean = clamp(h.clean - 6); h.mood = clamp(h.mood + 4); M.moved(S, h, 22); if (K.by === 'fogat') { h.dr = (h.dr || 0) + 1; M.fogGain(S, h, .8); } } }
-  S.falu.k.splice(i, 1); S.st.kerok++; M.pay(S, q.pay, 'Szívesség'); M.addRep(S, 3 + q.t); trust(S, q.t); S.falu.nx = Math.max(S.falu.nx, S.day + 1); M.note(S, D.KER[q.k].n + ': ' + D.FNEP[K.who].n + ' nagyon hálás.', 'good'); M.autoAssign(S, wait); if (M.on(S, 'boss') && S.phase === 'day' && L.length) M.autoAssign(S); M.goals(S); return { q, L, who: K.who, left: wait.filter(g => !g.h).length };
+  S.falu.k.splice(i, 1); S.st.kerok++; const m = kerPay(S, q); M.pay(S, m, 'Szívesség'); M.addRep(S, 3 + q.t); trust(S, q.t); S.falu.nx = Math.max(S.falu.nx, S.day + 1); M.note(S, D.KER[q.k].n + ': ' + D.FNEP[K.who].n + ' nagyon hálás.', 'good'); M.autoAssign(S, wait); if (M.on(S, 'boss') && S.phase === 'day' && L.length) M.autoAssign(S); M.goals(S); return { q, m, L, who: K.who, left: wait.filter(g => !g.h).length };
 }
 export const kerReady = S => S.falu.k.filter(q => !kerProblem(S, q)).length;
 
