@@ -3,6 +3,7 @@
 import * as T from '../vendor/three.module.min.js';
 import DAT from './horse-data.js';
 import * as Z from './szerszam.js';
+import { doze } from './latoter.js';
 const { sin, cos, atan2, hypot, PI, max, min, abs } = Math, P2 = PI * 2, ss = T.MathUtils.smoothstep, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, frac = v => v - Math.floor(v), V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
 const un = (b, K) => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return new K(a.buffer); };
 const J = DAT.J, HD = DAT.head;
@@ -138,7 +139,7 @@ export function buildHorse(K, o) {
   R.setTack = (k, pad) => { if (pad != null) R.padP = typeof pad === 'number' ? PLAIN(pad) : pad; R.sadK = k; fit(); };
   // zabla és kéz közti szár: két lágyan lógó szíj, minden képkockán a helyére számolva
   R.rein = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(3 * 9 * 2 * 3), 3)), reinMat('uni')); { const ix = []; for (let s = 0; s < 3; s++) for (let i = 0; i < 8; i++) { const a = s * 18 + i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } R.rein.geometry.setIndex(ix); R.rein.geometry.setAttribute('normal', new T.BufferAttribute(new Float32Array(162).map((_, i) => i % 3 === 0 ? 1 : 0), 3)); } R.rein.frustumCulled = false; R.rein.visible = false; rig.add(R.rein);
-  R.setTack(o.sad || 'uni', o.pad); G.scale.set(o.s * o.w, o.s, o.s); R.hs = (o.hs || 1); if (o.baby) { const y = o.baby; rig.scale.set(1 - y * .16, 1, 1 - y * .2); R.leg = 1 + y * .1; R.hs *= 1 + y * .06; R.nk = 1 - y * .16; R.mane.visible = y < .85; } m.head.scale.setScalar(R.hs); G.userData = R; R.detail = v => { R.hi.visible = v; R.lo.visible = !v; if (R.near !== v) { R.near = v; fit(); } }; R.braid = v => { R.plait.visible = v; R.mane.visible = !v; }; R.clean = v => { cm.userData.U.uK.value.z = v; }; return G;
+  R.setTack(o.sad || 'uni', o.pad); G.scale.set(o.s * o.w, o.s, o.s); R.hs = (o.hs || 1); if (o.baby) { const y = o.baby; rig.scale.set(1 - y * .16, 1, 1 - y * .2); R.leg = 1 + y * .1; R.hs *= 1 + y * .06; R.nk = 1 - y * .16; R.mane.visible = y < .85; } m.head.scale.setScalar(R.hs); G.userData = R; R.detail = v => { R.hi.visible = v; R.lo.visible = !v; if (R.near !== v) { R.near = v; fit(); } }; R.braid = v => { R.plait.visible = v; R.mane.visible = !v; }; R.clean = v => { cm.userData.U.uK.value.z = v; }; for (const q of [G, rig, R.hi, R.lo, R.mane, R.plait, tack, R.rein]) doze(q); return G;
 }
 export function freeHorse(G) { const R = G.userData; if (R?.mats) { R.mats.forEach(m => m.dispose()); R.sk.dispose(); R.rein.geometry.dispose(); R.lea.geometry.dispose(); } }
 
@@ -205,7 +206,7 @@ function bow(X, k, t) { // meghajlás: az egyik mellső láb előre nyúlik, a m
 
 // mód: idle, graze, walk, trot, collect, extend, passage, piaffe, canter, ccanter, gallop, jump, rear, bow. ph: fázis 0..1, t: idő (mp)
 export function poseHorse(G, mode, ph, t = 0, o = {}) {
-  const R = G.userData; if (o.frame) mode = { trot: 'collect', canter: 'ccanter' }[mode] || mode; const X = R.X ||= NEW(), S = R.S ||= NEW(); if (R.mode !== mode) { if (R.mode && R.lt !== undefined) { S.L.forEach((l, i) => l.splice(0, 7, ...X.L[i])); for (const f of FX) S[f] = X[f]; S.n = [...X.n]; R.fade = mode === 'jump' ? .1 : R.mode === 'jump' ? .16 : .3; R.fT = R.fade; } R.mode = mode; } const dt = clamp(t - (R.lt ?? t), 0, .1); R.lt = t; if (R.fT > 0) R.fT = dt ? max(0, R.fT - dt) : 0;
+  const R = G.userData; if (!R.rig.visible) { const q = R.due, d = q ? t - q[2] : 0; R.dw = d > 0 && q[0] === mode ? (ph - q[1]) / d : d ? 0 : R.dw || 0; R.due = [mode, ph, t, o]; return; } /* a képen kívül csak megjegyzi, mit csinálna */ if (o.frame) mode = { trot: 'collect', canter: 'ccanter' }[mode] || mode; const X = R.X ||= NEW(), S = R.S ||= NEW(); if (R.mode !== mode) { if (R.mode && R.lt !== undefined) { S.L.forEach((l, i) => l.splice(0, 7, ...X.L[i])); for (const f of FX) S[f] = X[f]; S.n = [...X.n]; R.fade = mode === 'jump' ? .1 : R.mode === 'jump' ? .16 : .3; R.fT = R.fade; } R.mode = mode; } const dt = clamp(t - (R.lt ?? t), 0, R.gap ? 60 : .1); R.lt = t; if (R.fT > 0) R.fT = dt ? max(0, R.fT - dt) : 0;
   X.cp = X.lp = X.pp = X.pit = X.y = X.z = X.roll = 0; X.bend = o.bend || 0; const r = R.ph * 7;
   if (mode === 'idle' || mode === 'graze') {
     R.graze += ((mode === 'graze' ? 1 : 0) - R.graze) * (dt ? 1 - Math.exp(-dt * 2.2) : .06); const z = R.graze, bt = sin(t * 1.15 + r); X.y = .003 * bt - .022 * z; X.pit = .05 * z; const rs = z < .3 ? ss(sin(t * .11 + r * 3), .35, .6) - ss(-sin(t * .11 + r * 3), .35, .6) : 0; // pihentetett hátsó láb
@@ -217,7 +218,7 @@ export function poseHorse(G, mode, ph, t = 0, o = {}) {
     for (let i = 0; i < 4; i++) { const fr = i < 2, kk = clamp(k + (i % 2 ? .025 : -.02) * (fr ? 1 : .6), 0, 1), a = key(fr ? JF : JH, kk), b = fr ? J.elbow : J.hip, p = PIV.root, A = X.pit, v = rot(b[1] + a[0] - p[1], b[2] + a[1] - p[2], A), L = X.L[i]; L[0] = p[1] + v[0]; L[1] = p[2] + v[1]; L[2] = a[2] * .8 + A * .4; L[3] = a[2] + A * .4; L[4] = fr ? (i ? 1 : -1) * .02 : 0; L[5] = fr ? up : up * .7; L[6] = 1;
       const gr = REST[i][0] - Y; if (!fr && k < .17) { const w = 1 - ss(k, .1, .17); L[0] = lerp(L[0], gr + .06 * ss(k, .04, .15), w); L[1] = lerp(L[1], J.hfet[1 + 1] + .5 - k * sp + (i === 3 ? .1 : 0), w); L[2] = lerp(L[2], ss(k, .03, .15) * .6, w); L[3] = lerp(L[3], ss(k, .03, .15) * .7, w); } if (L[0] < gr) L[0] = gr; }
   } else {
-    const g = GAITS[mode] || GAITS.walk, am = o.amp ?? 1; R.graze *= .85; const p = frac(ph); let c = g.c;
+    const g = GAITS[mode] || GAITS.walk, am = o.amp ?? 1; R.graze *= R.gap ? 0 : .85; const p = frac(ph); let c = g.c;
     if (g.can) { const w = o.lead ?? 1; if (w !== R.lead && (p > .84 || p < .05 || !R.lt)) R.lead = w; c = CAN[g.can]; if (R.lead < 0) c = [c[1], c[0], c[3], c[2]]; R.cs ||= [...c]; for (let i = 0; i < 4; i++) { let d = c[i] - R.cs[i]; R.cs[i] += abs(d) < .002 || !dt ? d : d * (1 - Math.exp(-dt * 16)); } c = R.cs; }
     for (let i = 0; i < 4; i++) step(X.L[i], i, frac(ph - c[i] + 2), g, o);
     const w2 = cos((g.two ? 2 : 1) * P2 * (ph - g.bobAt)); X.y = -g.bob * w2 * (.4 + .6 * am) - (g.sit || 0) * .022 - (g.len > 3 ? .02 : 0) * am; X.pit = -(g.pitch || 0) * cos(P2 * (ph - .06)) - (g.sit || 0) * .035; X.pp = (g.sit || 0) * -.16 + (g.can ? -.09 * cos(P2 * (ph - .95)) : 0); X.lp = g.can ? -.05 * cos(P2 * (ph - .95)) : 0; X.cp = -(X.pit) * .25 + (g.cp || 0) * sin(P2 * 2 * ph);
@@ -228,8 +229,13 @@ export function poseHorse(G, mode, ph, t = 0, o = {}) {
   if (o.swim) { const q = o.swim; X.n[0] -= .2 * q; X.n[1] -= .1 * q; if (X.h != null) X.h += .2 * q; X.pit -= .1 * q + .025 * sin(P2 * ph * 2) * q; X.tail += .25 * q; } // úszás: magasra tartott fej, a mar a víz fölött
   if (o.pat) X.n[0] += .05 * sin(t * 9) * o.pat;
   if (R.fT > 0) { const k = 1 - R.fT / R.fade; cp5(X, S, k * k * (3 - 2 * k)); }
-  apply(R, X, t, dt, o);
+  swing(R, X, t, dt); if (!R.pre) apply(R, X, t, dt, o);
 }
+// a fülek és a farok lendülete: ezek a korábbi mozdulatokra is emlékeznek
+const lift = (R, X) => R.mode === 'rear' || R.mode === 'bow' ? 0 : X.y * 2.2;
+function swing(R, X, t, dt) { for (const q of [0, 1]) { const f = sin(t * .7 + R.ear + q * 1.9), a = f > .82 ? .7 : 0; R['e' + q] = lerp(R['e' + q] ?? 0, a, dt ? 1 - Math.exp(-dt * 12) : 1); } const bo = lift(R, X); R.tv ??= bo; R.tv = lerp(R.tv, bo, dt ? 1 - Math.exp(-dt * 7) : 1); }
+// a képre visszatérő ló az utolsó lépéseit csontok nélkül végigszámolja, így a farka és a füle is ott tart, ahol amúgy lenne
+export function wakeHorse(G, [mode, ph, t, o]) { const R = G.userData; R.pre = R.gap = 1; for (let i = 24; i; i--) { poseHorse(G, mode, ph - R.dw * i / 60, t - i / 60, o); } R.pre = R.gap = 0; poseHorse(G, mode, ph, t, o); }
 function apply(R, X, t, dt, o) {
   const b = R.b, A0 = X.pit, rp = PIV.root, k = R.leg || 1, by = X.y + (k - 1) * .72; b.root.position.y = rp[1] + by; b.root.position.z = rp[2] + X.z; // a csikó hosszabb lábú: a törzs magasabban van
   b.root.rotation.set(A0, 0, X.roll); b.chest.rotation.set(X.cp, X.bend * .12, 0); b.loin.rotation.set(X.lp, -X.bend * .14, 0); b.pelvis.rotation.set(X.pp, -X.bend * .14, 0);
@@ -252,14 +258,14 @@ function apply(R, X, t, dt, o) {
   { const q = (R.nk || 1) * (1 + .2 * R.graze); for (const n of ['n2', 'n3', 'head']) b[n].position.copy(b[n].userData.p).multiplyScalar(q); } // legeléskor a nyak megnyúlik
   const y = X.bend; b.n1.rotation.set(X.n[0], y * .22, 0); b.n2.rotation.set(X.n[1], y * .24, 0); b.n3.rotation.set(X.n[2], y * .2, 0); b.head.rotation.set(X.h ?? 0, y * .22, 0);
   // fülek: külön-külön figyelnek
-  const e = R.ear, run = R.mode === 'gallop' || R.mode === 'jump' ? 1 : 0; for (const q of [0, 1]) { const f = sin(t * .7 + e + q * 1.9), a = f > .82 ? .7 : 0; R['e' + q] = lerp(R['e' + q] ?? 0, a, dt ? 1 - Math.exp(-dt * 12) : 1); b['ear' + q].rotation.set(.1 - run * .12 + R['e' + q] * -.28, (q ? -1 : 1) * (.15 + R['e' + q] * 1.3), 0); }
+  const e = R.ear, run = R.mode === 'gallop' || R.mode === 'jump' ? 1 : 0; for (const q of [0, 1]) b['ear' + q].rotation.set(.1 - run * .12 + R['e' + q] * -.28, (q ? -1 : 1) * (.15 + R['e' + q] * 1.3), 0);
   // farok: késve követi a testet
-  const sw = .1 * sin(t * 1.3 + e) + (sin(t * .37 + e * 2) > .9 ? .5 * sin(t * 7) : 0), bo = R.mode === 'rear' || R.mode === 'bow' ? 0 : X.y * 2.2; R.tv ??= bo; R.tv = lerp(R.tv, bo, dt ? 1 - Math.exp(-dt * 7) : 1); const lag = (bo - R.tv) * 2.5; b.t1.rotation.set(X.tail * .75 - Ap, 0, sw * .3); b.t2.rotation.set(X.tail * .55 + lag, 0, sw * .4 - y * .2); b.t3.rotation.set(X.tail * .25 + lag * 1.6, 0, sw * .5 - y * .25); b.t4.rotation.set(-X.tail * .2 + lag * 2, 0, sw * .6);
+  const sw = .1 * sin(t * 1.3 + e) + (sin(t * .37 + e * 2) > .9 ? .5 * sin(t * 7) : 0), lag = (lift(R, X) - R.tv) * 2.5; b.t1.rotation.set(X.tail * .75 - Ap, 0, sw * .3); b.t2.rotation.set(X.tail * .55 + lag, 0, sw * .4 - y * .2); b.t3.rotation.set(X.tail * .25 + lag * 1.6, 0, sw * .5 - y * .25); b.t4.rotation.set(-X.tail * .2 + lag * 2, 0, sw * .6);
 }
 // szár: a zabla karikáitól a lovas kezéig
 const _a = V(), _b = V(), _m = new T.Matrix4();
 export function setReins(G, hands) {
-  const R = G.userData, P = R.rein.geometry.attributes.position; if (!hands) { R.rein.visible = false; return; } R.rein.visible = true; G.updateMatrixWorld(true); _m.copy(R.rig.matrixWorld).invert(); const put = (k, x, y, z, w = .0072) => { P.setXYZ(k, x, y + w, z); P.setXYZ(k + 1, x, y - w, z); };
+  const R = G.userData, P = R.rein.geometry.attributes.position; if (!R.rig.visible) { R.rd = [hands]; return; } if (!hands) { R.rein.visible = false; return; } R.rein.visible = true; G.updateMatrixWorld(true); _m.copy(R.rig.matrixWorld).invert(); const put = (k, x, y, z, w = .0072) => { P.setXYZ(k, x, y + w, z); P.setXYZ(k + 1, x, y - w, z); };
   for (let s = 0; s < 2; s++) { _a.set(...DAT.bits[s]).applyMatrix4(R.bridle.matrixWorld).applyMatrix4(_m); hands[s].getWorldPosition(_b).applyMatrix4(_m); for (let i = 0; i <= 8; i++) { const u = i / 8; put(s * 18 + i * 2, lerp(_a.x, _b.x, u) + (s ? -1 : 1) * .075 * sin(PI * u) ** .8 * G.scale.x, lerp(_a.y, _b.y, u) - sin(PI * u) * .035, lerp(_a.z, _b.z, u)); } }
   // a szár vége a két kéz között hurokban lóg a nyak jobb oldalán
   hands[0].getWorldPosition(_a).applyMatrix4(_m); const on = R.rider && _a.distanceTo(_b) < .32; for (let i = 0; i <= 8; i++) { const u = i / 8, q = on ? sin(PI * u) : 0; put(36 + i * 2, on ? lerp(_a.x, _b.x, u) - .1 * q : _b.x, on ? lerp(_a.y, _b.y, u) - .15 * q ** .8 : _b.y, on ? lerp(_a.z, _b.z, u) + .02 * q : _b.z, on ? .0068 : 0); } P.needsUpdate = true;
