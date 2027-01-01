@@ -628,12 +628,11 @@ export const KAHELY = [[0, 3], [10, 4], [18, 5], [27, 6]]; // ennyi különböz�
 export const OSSZ = [[3, 1.2], [5, 1.35]]; // összhang: ennyi azonos csapatbeli ennyiszer erősebb
 export const PITY = [[3, 25], [4, 100]]; // ennyi lapon belül biztosan jön epikus, illetve legendás
 // ládák: c lapok száma, o esélyek százalékban, min: az első lap legalább ilyen, g ár arany patkóban, p pecsét jár mellé
-// g: ára arany patkóban; DOBOGO: melyik láda jár az 1., 2. és 3. helyért (w: hordókerülés, n: a Budapest Nagydíjtól fölfelé, a többi verseny: '')
-export const DOBOGO = { '': ['arany', 'ezust', 'fa'], w: ['western', 'ezust', 'fa'], n: ['bajnok', 'arany', 'ezust'] };
+// g: ára arany patkóban; DOBOGO: melyik láda jár az 1., 2. és 3. helyért (n: a Budapest Nagydíjtól fölfelé, minden más verseny: '')
+export const DOBOGO = { '': ['arany', 'ezust', 'fa'], n: ['bajnok', 'arany', 'ezust'] };
 export const CHEST = {
   fa:     { n: 'Faláda', c: 2, o: [62, 26, 9.5, 2.2, .3], min: 0, g: 6, p: 2, d: 'Naponta egy ingyen van, és versenyen a harmadik helyért is jár.', h: [0xa9713c, 0x8a8f96] },
   ezust:  { n: 'Ezüstláda', c: 3, o: [45, 32, 17, 5, 1], min: 1, g: 15, p: 6, d: 'Versenyen a második helyért, a három napi küldetésért és fejezetekért jár.', h: [0x7f93a8, 0xe3e9ef] },
-  western:{ n: 'Westernláda', c: 3, o: [40, 32, 20, 6.5, 1.5], min: 1, w: 1, g: 20, p: 8, d: 'A hordókerülés győztesének jár. Egy western munkatárs biztosan van benne.', h: [0x8a4a26, 0xd9a441] },
   arany:  { n: 'Aranyláda', c: 4, o: [25, 34, 28, 10.5, 2.5], min: 2, g: 40, p: 15, d: 'Versenygyőzelemért, feljutásért, teljesített mesterségért és fejezetekért jár.', h: [0xd9962a, 0xffe08a] },
   bajnok: { n: 'Bajnokláda', c: 5, o: [0, 30, 42, 22, 6], min: 3, g: 90, p: 30, d: 'A Budapest Nagydíj és a világkupák győztesének, meg a nagy fejezetek végén jár.', h: [0x6a2f8f, 0xffc52e] },
 };

@@ -7,7 +7,8 @@ const R = Math.random;
 
 /* ---------- mentés ---------- */
 export function upgradeKa(S, old) {
-  const nw = !S.ka, K = S.ka ||= { c: {}, on: [], ch: {}, pe: 0, p: [0, 0], free: '', fd: 0, x: {} }; for (const k in D.CHEST) K.ch[k] ??= 0; for (const k of ['ladak', 'kupc']) S.st[k] ??= 0;
+  const nw = !S.ka, K = S.ka ||= { c: {}, on: [], ch: {}, pe: 0, p: [0, 0], free: '', fd: 0, x: {} }; for (const k in D.CHEST) K.ch[k] ??= 0; if ('western' in K.ch) { K.ch.arany += K.ch.western; delete K.ch.western; } // a próbaváltozat Westernládájából Aranyláda lett
+  for (const k of ['ladak', 'kupc']) S.st[k] ??= 0;
   for (const k in K.c) if (!D.CARD[k]) delete K.c[k]; K.on = K.on.filter(k => K.c[k]);
   if (nw && old) { K.ch.fa += 1; K.ch.ezust += 1; if (S.goal > 30) K.ch.arany += 1; if (S.goal > 75) K.ch.bajnok += 1; } // a régi lovardák köszöntő ajándéka
   calcKa(S);
@@ -56,12 +57,12 @@ export function buyChest(S, k) { const g = D.CHEST[k]?.g; if (!g || !M.spend(S, 
 // ritkaság kisorsolása: lo alatt nem lehet, a többi esélye arányosan nő
 function rar(o, lo) { let s = 0; for (let i = lo; i < 5; i++) s += o[i]; let r = R() * s; for (let i = lo; i < 5; i++) if (o[i] && (r -= o[i]) < 0) return i; for (let i = 4; i >= lo; i--) if (o[i]) return i; return lo; }
 // az azonos ritkaságúak közül a még hiányzó lap kétszer akkora eséllyel jön
-function who(S, r, team) { const L = Object.keys(D.CARD).filter(k => D.CARD[k].r === r && (!team || D.CARD[k].t === team)), w = L.map(k => S.ka.c[k] ? 1 : 2); let q = R() * w.reduce((a, b) => a + b, 0), i = 0; while (i < L.length - 1 && (q -= w[i]) >= 0) i++; return L[i]; }
+function who(S, r) { const L = Object.keys(D.CARD).filter(k => D.CARD[k].r === r), w = L.map(k => S.ka.c[k] ? 1 : 2); let q = R() * w.reduce((a, b) => a + b, 0), i = 0; while (i < L.length - 1 && (q -= w[i]) >= 0) i++; return L[i]; }
 export function openChest(S, k, now) {
   const C = D.CHEST[k], K = S.ka; if (!C) return null; if (k === 'fa' && freeChest(S, now)) K.free = M.dayKey(now); else if (K.ch[k] > 0) K.ch[k]--; else return null;
   const L = []; for (let i = 0; i < C.c; i++) {
     let lo = i ? 0 : C.min; K.p[0]++; K.p[1]++; if (K.p[1] >= D.PITY[1][1]) lo = 4; else if (K.p[0] >= D.PITY[0][1]) lo = Math.max(lo, 3);
-    const r = rar(C.o, lo); if (r > 2) K.p[0] = 0; if (r > 3) K.p[1] = 0; L.push({ r, ...takeCard(S, who(S, r, C.w && i === C.c - 1 ? 'western' : '')) });
+    const r = rar(C.o, lo); if (r > 2) K.p[0] = 0; if (r > 3) K.p[1] = 0; L.push({ r, ...takeCard(S, who(S, r)) });
   }
   K.pe += C.p; S.st.ladak++; L.sort((a, b) => a.r - b.r); // a legritkább a végére marad
   if (K.on.length < 3) for (const q of L) if (q.nw && K.on.length < 3) { K.on.push(q.k); q.on = 1; } calcKa(S); // az első három munkatárs magától munkába áll

@@ -3808,8 +3808,6 @@ export default {
 "Naponta egy ingyen van, és versenyen a harmadik helyért is jár.": "One a day is free, and third place in a competition earns one too.",
 "Ezüstláda": "Silver chest",
 "Versenyen a második helyért, a három napi küldetésért és fejezetekért jár.": "For second place in a competition, the three daily quests and chapters.",
-"Westernláda": "Western chest",
-"A hordókerülés győztesének jár. Egy western munkatárs biztosan van benne.": "For the winner of a barrel race. Always holds a Western team member.",
 "Aranyláda": "Golden chest",
 "Versenygyőzelemért, feljutásért, teljesített mesterségért és fejezetekért jár.": "For winning a competition, promotion, completed trades and chapters.",
 "Bajnokláda": "Champion's chest",

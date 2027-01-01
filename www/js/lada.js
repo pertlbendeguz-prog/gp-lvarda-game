@@ -10,11 +10,10 @@ import { sfx, buzz } from './audio.js';
 const { T, C, Kit } = A, { sin, cos, PI, abs, max, min, random } = Math, lerp = (a, b, t) => a + (b - a) * t, P2 = PI * 2, W = 1.5, R = .48, H = .6, mul = (c, k) => C(c).multiplyScalar(k);
 
 /* ---------- a láda ---------- */
-const star5 = (r, d) => { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * PI / 5, q = i % 2 ? r * .45 : r; s[i ? 'lineTo' : 'moveTo'](sin(a) * q, cos(a) * q); } return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); };
 const arc = (r, w, inner) => { let g = new T.CylinderGeometry(r, r, w, 30, 1, inner, 0, PI).rotateZ(PI / 2); g.scale(1, .84, 1); g = g.toNonIndexed(); if (inner) { const p = g.attributes.position.array; for (let i = 0; i < p.length; i += 9) for (let j = 0; j < 3; j++) { const q = p[i + 3 + j]; p[i + 3 + j] = p[i + 6 + j]; p[i + 6 + j] = q; } g.computeVertexNormals(); } g.userData.b = 1; return g; };
 // visszaadja az egész ládát; userData.lid a nyíló tető (a hátsó élén fordul)
 export function chestMesh(k) {
-  const [wood, met] = D.CHEST[k].h, lac = k === 'fa' || k === 'western' ? 8 : 14, b = new Kit(), l = new Kit(), G = new T.Group(), dark = mul(wood, .5), vel = { fa: 0x5a3a24, ezust: 0x2f4a78, western: 0x8f2f22, arany: 0x8f1f33, bajnok: 0xb8862a }[k], rich = k === 'arany' || k === 'bajnok';
+  const [wood, met] = D.CHEST[k].h, lac = k === 'fa' ? 8 : 14, b = new Kit(), l = new Kit(), G = new T.Group(), dark = mul(wood, .5), vel = { fa: 0x5a3a24, ezust: 0x2f4a78, arany: 0x8f1f33, bajnok: 0xb8862a }[k], rich = k === 'arany' || k === 'bajnok';
   for (const e of [-1, 1]) { b.box(W, H, .06, wood, 0, .05, e * (R - .03), 0, 0, 0, lac); b.box(.06, H, R * 2, wood, e * (W / 2 - .03), .05, 0, 0, 0, 0, lac); b.box(W - .12, H - .04, .01, vel, 0, .09, e * (R - .066), 0, 0, 0, 0); b.box(.01, H - .04, R * 2 - .12, vel, e * (W / 2 - .066), .09, 0, 0, 0, 0, 0); } b.box(W, .05, R * 2, dark, 0, .05, 0, 0, 0, 0, 1); b.box(W - .1, .02, R * 2 - .1, vel, 0, .22, 0, 0, 0, 0, 0);
   // pántok, sarokvasak, zár, fülek
   for (const x of [-.47, .47]) { b.box(.13, H + .012, .03, met, x, .045, R + .006, 0, 0, 0, 9); b.box(.13, H, .03, met, x, .045, -R - .006, 0, 0, 0, 9); l.add(arc(R + .028, .13), met, x, 0, R, 0, 0, 0, false, 9); for (const y of [.14, .34, .54]) b.add(new T.SphereGeometry(.022, 9, 6), mul(met, 1.25), x, y, R + .022, 0, 0, 0, false, 9); }
@@ -23,11 +22,10 @@ export function chestMesh(k) {
   b.box(.3, .28, .03, mul(met, 1.06), 0, .36, R + .018, 0, 0, 0, 9); b.add(new T.CylinderGeometry(.034, .034, .02, 14).rotateX(PI / 2), 0x17120f, 0, .53, R + .026, 0, 0, 0, false, 0); b.box(.024, .09, .02, 0x17120f, 0, .43, R + .026, 0, 0, 0, 0);
   // tető: kívül deszka vagy lakk, belül bársony
   l.add(arc(R, W), wood, 0, 0, R, 0, 0, 0, false, lac); l.add(arc(R - .05, W - .06, true), vel, 0, .005, R, 0, 0, 0, false, 0); for (const e of [-1, 1]) { l.add(arc(R + .014, .075), mul(met, .92), e * (W / 2 - .02), 0, R, 0, 0, 0, false, 9); } l.box(W + .03, .055, .035, met, 0, -.002, R * 2 + .008, 0, 0, 0, 9); l.box(.17, .2, .035, met, 0, -.1, R * 2 + .038, 0, 0, 0, 9); l.add(new T.SphereGeometry(.034, 10, 8), mul(met, 1.2), 0, -.05, R * 2 + .06, 0, 0, 0, false, 9);
-  // jelvény a tetőn: patkó, csillag vagy korona
-  const ey = .26, ez = R * 2 - .03, em = k === 'fa' ? 0x9aa0a8 : k === 'ezust' ? 0xf4f7fa : 0xffcf4a, tl = -.72; if (k === 'western') l.add(star5(.15, .03), em, 0, ey, ez, 0, tl, 0, false, 9); else l.add(new T.TorusGeometry(.1, .029, 9, 24, PI * 1.5).rotateZ(-PI / 4), em, 0, ey, ez, 0, tl, 0, false, 9);
+  // jelvény a tetőn: patkó vagy korona
+  const ey = .26, ez = R * 2 - .03, em = k === 'fa' ? 0x9aa0a8 : k === 'ezust' ? 0xf4f7fa : 0xffcf4a, tl = -.72; l.add(new T.TorusGeometry(.1, .029, 9, 24, PI * 1.5).rotateZ(-PI / 4), em, 0, ey, ez, 0, tl, 0, false, 9);
   if (rich) { for (const x of [-.47, .47]) for (const [a, c] of [[.5, 0xd8243a], [1.05, 0x2f9be0], [1.6, 0x35b56a]]) l.add(new T.OctahedronGeometry(.045, 1), c, x, sin(a) * (R + .035) * .84, R + cos(a) * (R + .035), 0, 0, 0, false, 14); for (const e of [-1, 1]) b.add(new T.OctahedronGeometry(.06, 1), k === 'bajnok' ? 0x38c8e8 : 0xd8243a, e * .25, .3, R + .012, 0, 0, 0, false, 14); }
   if (k === 'bajnok') { l.cyl(.15, .13, .07, 0xffd257, 0, R * .84 + .005, R, 20, 0, 0, 0, 9); for (let i = 0; i < 6; i++) { const a = i / 6 * P2; l.add(new T.ConeGeometry(.036, .13, 7), 0xffd257, sin(a) * .125, R * .84 + .13, R + cos(a) * .125, 0, 0, 0, false, 9); l.add(new T.SphereGeometry(.02, 8, 6), 0xfff2c0, sin(a) * .125, R * .84 + .2, R + cos(a) * .125, 0, 0, 0, false, 9); } }
-  if (k === 'western') for (const y of [.16, .5]) b.add(new T.CylinderGeometry(.024, .024, W + .02, 8).rotateZ(PI / 2), 0xd9b77a, 0, y, R + .03, 0, 0, 0, false, 11);
   const lm = l.mesh(); const lid = new T.Group(); lid.add(lm); lid.position.set(0, H + .05, -R); G.add(b.mesh(), lid); G.userData.lid = lid; return G;
 }
 
