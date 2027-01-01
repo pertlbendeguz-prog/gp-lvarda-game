@@ -31,7 +31,7 @@ export const bestOf = r => { const i = best(r); return [i, r.p[i]]; };
 
 /* ---------- színkönyv ---------- */
 export const coatKey = g => M.coatName(g, 8).replace(/almásszürke|fehérszürke|sötétszürke/, 'szürke');
-export const COATS = ['pej', 'fekete', 'sárga', 'szürke', 'fakó', 'izabella', 'füstös fekete', 'krém', 'pejderes', 'vörösderes', 'deres'].flatMap(c => [c, c + ' tarka']);
+export const COATS = ['pej', 'fekete', 'sárga', 'szürke', 'fakó', 'izabella', 'füstös fekete', 'krém', 'pejderes', 'vörösderes', 'deres'].flatMap(c => [c, c + ' tarka', c + ' párducfoltos']);
 export const coatN = S => COATS.filter(c => S.szk[c]).length;
 
 /* ---------- napló ---------- */

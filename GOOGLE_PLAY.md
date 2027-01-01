@@ -79,7 +79,7 @@ Play Console, **Irányelvek és programok**, **Alkalmazástartalom**. Mindegyike
 | Adatvédelmi irányelvek | https://pertlbendeguz-prog.github.io/gp-lvarda-game/adatvedelem.html |
 | Hirdetések | Nem tartalmaz hirdetést |
 | Alkalmazás-hozzáférés | Minden funkció elérhető bejelentkezés nélkül |
-| Tartalombesorolás | Játék. Erőszak, ijesztő tartalom, szexualitás, káromkodás, drog, szerencsejáték: mind nem. Nincs csevegés, helymegosztás és digitális vásárlás. A lóárverésen csak játékpénz van. |
+| Tartalombesorolás | Játék. Erőszak, ijesztő tartalom, szexualitás, káromkodás, drog, szerencsejáték: mind nem. Nincs csevegés, helymegosztás és digitális vásárlás. A lóárverésen csak játékpénz van. A munkatársládák véletlen lapokat adnak, arany patkóért is vehetők: ha a kérdőív véletlen jutalomra kérdez rá, jelöld be, hogy van ilyen. Az androidos változatban patkót nem lehet pénzért venni, az esélyek a játékban látszanak. Ha egyszer vásárlás kerül bele, ezt a választ át kell írni. |
 | Célközönség és tartalom | 9–12, 13–15, 16–17, 18 és felette |
 | Adatbiztonság | Nem gyűjt és nem oszt meg felhasználói adatot |
 | Hirdetésazonosító | Nem használja |

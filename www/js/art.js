@@ -64,7 +64,7 @@ export function coatColors(h) {
   else if (a) { body = C(c1 ? 0xcfa25a : h.id % 3 === 0 ? 0x5b2c18 : h.id % 3 === 1 ? 0x7d3f1e : 0x6b3218); pt = C(0x1d1512); mane = C(0x17110f); }
   else { body = C(c1 ? 0x3a2f2a : 0x2e282a); pt = C(0x161316); mane = C(0x131013); }
   const G = has(g, 'G'), age = h.age; let gw = 0; if (G) { gw = T.MathUtils.clamp((age - 1.5) / 11, .12, 1); body = mix(body, C(0xeeeeee), .25 + gw * .72); pt = mix(pt, C(0x9a9aa0), .15 + gw * .7); mane = mix(mane, C(0xf4f4f4), .2 + gw * .75); if (gw < .7) body = mix(body, C(0x6e727c), .45 * (1 - gw)); }
-  return { body, pt, mane, G, gw, dap: G && gw > .15 && gw < .8, roan: has(g, 'R'), tob: has(g, 'T'), pts: e && a && !c2, sock: h.sock, blaze: h.blaze, s: h.id * 1.37 + 2 };
+  return { body, pt, mane, G, gw, dap: G && gw > .15 && gw < .8, roan: has(g, 'R'), tob: has(g, 'T') && !has(g, 'L'), leo: has(g, 'L') ? dbl(g, 'L') ? 2 : 1 : 0, met: D.BREEDS[h.b].met || 0, pts: e && a && !c2, sock: h.sock, blaze: h.blaze, s: h.id * 1.37 + 2 };
 }
 // új test: egybefüggő, csontvázas háló; a jegyek magasságát a zoknik bitjei adják
 export function makeHorse3D(h) {
