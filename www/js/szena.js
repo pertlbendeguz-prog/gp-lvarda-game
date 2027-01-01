@@ -1,16 +1,15 @@
-// Széna: egy közös tároló, háromféle bála, évszakos árak, aszály, kemény tél és szénaszerződések.
+// Széna: a tároló és a bálatelep, háromféle bála, évszakos árak, aszály, kemény tél és szénaszerződések.
 // Tiszta szabály, nem nyúl a képernyőhöz; a modul szintjén semmi nem fut le.
 import * as D from './data.js';
 import * as M from './sim.js';
 const R = Math.random, pick = a => a[Math.floor(R() * a.length)], rnd = (a, b) => a + R() * (b - a), irnd = (a, b) => Math.floor(rnd(a, b + 1)), lerp = (a, b, k) => a + (b - a) * k, r10 = v => Math.round(v / 10) * 10, sum = a => a.reduce((x, y) => x + y, 0);
 
-/* ---------- a 3.7-es szénatároló és bálatelep egy épület lett ---------- */
-const OLD = { h: [30, 90, 220, 500, 900, 1500, 2000, 2600, 3300, 4000], hc: [0, 160e3, 700e3, 2e6, 6e6, 14e6, 17e6, 21e6, 25e6, 30e6], b: [0, 500, 1100, 1900, 2900, 4200, 5800, 7800, 10200, 13000, 16000], bc: [1e6, 2e6, 3.6e6, 6e6, 9e6, 13e6, 18e6, 24e6, 31e6, 39e6] };
-// az új szinten legalább annyi széna fér el, mint eddig a kettőn együtt; ami drágább volt, annak a különbözete visszajár
-export function mergeHay(S) {
-  if (!S.b || S.b.bala == null) return; const E = S.epit || {}; let h = S.b.hay, b = S.b.bala; if (E.bala) { b = Math.min(10, b + 1); delete E.bala; } if (E.hay && (b || h > 5)) { h = Math.min(10, h + 1); delete E.hay; }
-  delete S.b.bala; if (!b && h < 7) { S.b.hay = h; return; } const cap = OLD.h[h - 1] + OLD.b[b], l = D.HAYCAP.findIndex(c => c >= cap) + 1, back = sum(OLD.hc.slice(0, h)) + sum(OLD.bc.slice(0, b)) - sum(D.BUILD.hay.cost.slice(0, l)); S.b.hay = l;
-  if (back > 0) { S.money += back; S.log.unshift({ d: S.day, x: 'A szénatároló és a bálatelep egy épület lett. A különbözet visszajárt: ' + M.ft(back) + '.', k: 'good' }); }
+/* ---------- a 3.8.0-ban a bálatelep a szénatároló 7–16. szintje volt, azóta megint külön sora van ---------- */
+const V38 = [[15e6, '2100 adag, letakart bálasor'], [16e6, '2900 adag, két bálasor'], [18e6, '3900 adag, három bálasor'], [20e6, '5200 adag, négy bálasor'], [22e6, '6700 adag, bálacsarnok'], [24e6, '8500 adag, magasabb csarnok és traktor'], [27e6, '10 700 adag, két csarnok'], [30e6, '13 300 adag, három csarnok'], [34e6, '16 400 adag, magas csarnokok cseréptetővel'], [39e6, '20 000 adag, nagy középső csarnok']];
+// a férőhely pontosan ugyanannyi marad; amelyik szintet a 3.8.0-ban drágábban építették, annak a különbözete visszajár
+export function splitHay(S) {
+  if (S.rev !== 13 || S.b.bala != null) return; const l = S.b.hay, E = S.epit || {}, paid = V38.map(([, x]) => S.log.some(n => n.x === 'Szénatároló: ' + x)); S.b.bala = Math.max(0, l - 6); S.b.hay = Math.min(6, l); if (l > 5 && E.hay) { E.bala = E.hay; delete E.hay; paid[l - 6] = true; }
+  const back = V38.reduce((q, [c], i) => q + (paid[i] ? c - D.BUILD.bala.cost[i] : 0), 0); if (back > 0) { S.money += back; S.log.unshift({ d: S.day, x: 'A bálatelep újra külön épül, olcsóbban. A különbözet visszajárt: ' + M.ft(back) + '.', k: 'good' }); }
 }
 export function upgradeSzena(S) {
   S.szn ??= 0; S.szk ??= 1; S.klim ??= { a: 0, t: 0, r: M.seasonOf(S) === 0 && M.dayOf(S) < 9 ? M.yearOf(S) - 1 : M.yearOf(S), f: 0, p: '', nw: '' }; S.szer ??= { l: [], a: [], nx: S.day + 1, w: 0, id: 1 };

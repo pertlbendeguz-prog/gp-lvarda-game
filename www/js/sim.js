@@ -89,7 +89,7 @@ export function newGame(name) {
 }
 /* ---------- korábbi mentések kiegészítése: minden új mező itt kap alapértéket ---------- */
 export function upgrade(S) {
-  const rv = S.rev || 2; SZ.mergeHay(S);
+  const rv = S.rev || 2; SZ.splitHay(S);
   const old = (S.rev || 2) < 3; if (!S.epit && S.day > 1) S.n33 = 1; for (const k in D.BUILD) S.b[k] ??= 0; for (const k in D.STAFF) S.staff[k] ??= 0;
   for (const [k, v] of Object.entries({ sl: {}, auto: {}, free: {}, cols: ['lila'], col: 'lila', dbl: 0, top: 0, visits: 0, br: 0, got: {}, ads: {}, epit: {} })) S[k] ??= v;
   for (const k in S.epit) if (!D.BUILD[k] || D.BUILD[k].cost[S.b[k]] == null || !(S.epit[k]?.s > 0)) delete S.epit[k];
@@ -108,8 +108,8 @@ export function upgrade(S) {
   const o36 = S.rev < 11; if (o36) { const was = D.GOALS.filter(g => !(g[6] > 6)), at = was[S.goal]; S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1; S.rev = 11; if (S.day > 1) S.n36 = 1; } KA.upgradeKa(S, o36 && S.day > 1);
   // 3.7: a bálatelep telke
   F.upgradeBala(S);
-  // 3.8: egy szénatároló, háromféle bála, aszály, szerződések; a mesterségek közé két új lépcső került
-  SZ.upgradeSzena(S); delete S.n37; if (S.rev < 13) { S.rev = 13; if (S.day > 1 && !o36) S.n37 = 1; if (rv > 4 && S.tr.gazda > 4) S.tr.gazda += S.tr.gazda > 7 ? 2 : 1; }
+  // 3.8: háromféle bála, aszály, szerződések; a mesterségek közé két új lépcső került
+  SZ.upgradeSzena(S); if (S.rev < 13) { S.rev = 13; if (S.day > 1 && !o36) S.n37 = 1; if (rv > 4 && S.tr.gazda > 4) S.tr.gazda += S.tr.gazda > 7 ? 2 : 1; } else if (S.rev < 14 && S.day > 1 && !S.n37) S.n38 = 1; S.rev = 14; // 3.8.1: a bálatelep megint külön sor
   if (r9 && (S.news === 89 || S.news === 9)) S.news8 = F.trackAll(S); return S;
 }
 
@@ -117,7 +117,7 @@ export function upgrade(S) {
 export const seasonOf = S => Math.floor((S.day - 1) / D.SEASON_DAYS) % 4;
 export const yearOf = S => Math.floor((S.day - 1) / (D.SEASON_DAYS * 4)) + 1;
 export const dayOf = S => (S.day - 1) % D.SEASON_DAYS + 1;
-export const hayCap = S => D.HAYCAP[S.b.hay - 1]; // a széna és a szenázs együtt
+export const hayCap = S => D.HAYCAP[S.b.hay - 1] + D.BALA[S.b.bala || 0]; // a széna és a szenázs együtt
 export const riderCap = S => 1 + S.b.club * 3 + (S.assoc ? S.assoc.lv : 0);
 export const skill = (S, k) => S.staff[k] ? S.sl[k] || 1 : 0; // képzési szint, 0 ha nincs ilyen ember
 export const on = (S, k) => S.staff[k] > 0 && S.auto[k] !== 0;
