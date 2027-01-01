@@ -2,6 +2,7 @@
 import * as A from './art.js';
 import * as D from './data.js';
 import { facePic } from './world.js';
+import { TM } from './look.js';
 const { T, Kit } = A, PI = Math.PI;
 const HAT = {}; // a kalap, kendő, bajusz egyszer készül el, utána közös
 export function villager(k) {
@@ -38,3 +39,31 @@ export function cardPerson(k) {
   CHAT[k] ||= [cardHat(l).mesh(false), cardChest(l).mesh(false)]; const b = p.userData.b, [hat, ch] = CHAT[k]; if (hat.children?.length || hat.geometry) b.head.add(hat.clone()); if (ch.children?.length || ch.geometry) { const q = ch.clone(), e = b.chest.userData.at ||= p.userData.at('chest'); q.position.set(-e[0], -e[1], -e[2]); b.chest.add(q); } return p;
 }
 export const cardFace = k => facePic('k' + k, () => { const p = cardPerson(k); p.userData.detail(true); return p; }, 1.34, { cilinder: .055, western: .028, kalap: .02 }[D.CARD[k].l.hat] ?? -.012, 320);
+
+/* ---------- csikós: bő ing és gatya, pitykés mellény, magas szárú csizma, pörge kalap darutollal ---------- */
+const CS = {}, sm = T.MathUtils.smoothstep;
+// bő ruha csöve a test körül: R = [[közép, oldal, előre, oldalsugár, elősugár, redő, lengés, [csont, csont, súly]], …]
+function tubes(list, n, N, bi) {
+  const P = [], I = [], F = [], SI = [], SW = []; for (const R of list) { const b0 = P.length / 3; for (const [c, u, v, r1, r2, pl, fl, [a, b, k]] of R) for (let j = 0; j <= n; j++) { const q = j / n * PI * 2, w = 1 + pl * Math.sin(q * N), s = Math.sin(q) * r1 * w, o = Math.cos(q) * r2 * w; for (let i = 0; i < 3; i++) P.push(c[i] + u[i] * s + v[i] * o); F.push(fl); SI.push(bi(a), bi(b), 0, 0); SW.push(1 - k, k, 0, 0); } for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < n; j++) { const a = b0 + i * (n + 1) + j; I.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } }
+  const g = new T.BufferGeometry(), A = (k, v, s) => g.setAttribute(k, new T.Float32BufferAttribute(v, s)); A('position', P, 3); A('aF', F, 1); A('skinWeight', SW, 4); g.setAttribute('skinIndex', new T.Uint16BufferAttribute(SI, 4)); g.setIndex(I); g.computeVertexNormals(); g.userData.sh = 1; g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.6); return g;
+}
+function csGeo(bi) {
+  if (CS.cloth) return CS; const X = [1, 0, 0], Z = [0, 0, 1], cloth = [], boot = [];
+  for (const s of [0, 1]) { const g = s ? -1 : 1, m = v => [v[0] * g, v[1], v[2]];
+    cloth.push([[.94, .09, .088, .118, 0, 0], [.86, .094, .1, .124, .01, 0], [.76, .1, .112, .13, .02, .04], [.64, .104, .124, .139, .035, .14], [.53, .106, .135, .15, .05, .35], [.44, .106, .147, .162, .065, .7], [.365, .106, .158, .174, .08, 1], [.36, .106, .15, .166, .08, 1]].map(([y, x, a, b, pl, fl]) => [[x * g, y, .002], X, Z, a, b, pl, fl, y > .78 ? ['hips', 'ul' + s, sm(.96 - y, 0, .16)] : ['ul' + s, 'll' + s, 1 - sm(y, .42, .58)]]));
+    const A = [.16, 1.392, -.012], B = [.345, 1.19, -.02], H = [.505, .995, 0], row = (p, q, t, r, pl, fl, w) => { const d = q.map((v, i) => v - p[i]), l = Math.hypot(...d), e = d.map(v => v / l), u = [-e[1], e[0], 0], ul = Math.hypot(...u), U = u.map(v => v / ul), W = [e[1] * U[2] - e[2] * U[1], e[2] * U[0] - e[0] * U[2], e[0] * U[1] - e[1] * U[0]]; return [m(p.map((v, i) => v + d[i] * t)), m(U), m(W), r, r, pl, fl, w]; };
+    cloth.push([row(A, B, .0, .052, 0, 0, ['chest', 'ua' + s, .6]), row(A, B, .14, .066, .01, 0, ['chest', 'ua' + s, .85]), row(A, B, .45, .07, .03, .1, ['ua' + s, 'la' + s, 0]), row(A, B, .8, .072, .04, .2, ['ua' + s, 'la' + s, .2]), row(B, H, .12, .078, .05, .35, ['ua' + s, 'la' + s, .8]), row(B, H, .42, .09, .07, .6, ['ua' + s, 'la' + s, 1]), row(B, H, .72, .108, .09, 1, ['ua' + s, 'la' + s, 1]), row(B, H, .73, .1, .09, 1, ['ua' + s, 'la' + s, 1])]);
+    boot.push([[.452, .074, .076], [.455, .078, .08], [.435, .078, .08], [.43, .073, .075], [.33, .07, .071], [.24, .064, .066], [.17, .056, .064], [.125, .053, .066], [.1, .05, .064]].map(([y, a, b]) => [[.101 * g, y, y < .2 ? -.01 : -.004], X, Z, a, b, y < .22 && y > .11 ? .02 : 0, 0, ['foot' + s, 'll' + s, sm(y, .08, .16)]])); }
+  CS.cloth = tubes(cloth, 40, 13, bi); CS.boot = tubes(boot, 22, 5, bi);
+  { const k = new Kit(), L = [[0, .124], [.045, .121], [.078, .108], [.094, .082], [.1, .045], [.104, .006], [.14, .0], [.172, .01], [.19, .034], [.194, .056], [.187, .057], [.181, .036], [.166, .017], [.138, .008], [.1, .004]].map(v => new T.Vector2(...v)), g = new T.LatheGeometry(L, 40); g.scale(.98, 1, 1.1); k.add(g, 0x15120f, 0, 0, 0, 0, 0, 0, false, 0); const r = new T.CylinderGeometry(.1045, .1075, .024, 32, 1, true); r.scale(.98, 1, 1.1); k.add(r, 0x3a3f58, 0, .02, 0, 0, 0, 0, false, 0); for (const [a, h] of [[-.35, .24], [-.62, .2], [-.15, .2]]) { const f = new T.ConeGeometry(.017, h, 7); f.scale(.45, 1, 1); f.translate(0, h / 2, 0); f.rotateX(a); k.add(f, 0xe8e6df, .1, .03, -.03, 0, 0, -.16, false, 0); } CS.hat = k.mesh(false); }
+  { const k = new Kit(); for (const e of [-1, 1]) { const q = new T.SphereGeometry(1, 12, 8); q.scale(.03, .0085, .012); k.add(q, 0x2a1a12, e * .023, .0285, .104, e * .28, 0, e * -.3, false, 0); } CS.mou = k.mesh(false); }
+  { const k = new Kit(); k.box(.066, .034, .052, 0x1c1411, .102, 0, -.05, 0, 0, 0, 0); CS.heel = k.mesh(false); }
+  for (const q of [CS.hat, CS.mou, CS.heel]) q.traverse(o => { if (o.geometry) o.geometry.userData.sh = 1; }); return CS;
+}
+// o.wind: mennyire lobog a ruha (0–1)
+export function csikos(o = {}) {
+  const c = o.top ?? 0x2d4a86, p = A.makePerson({ look: 31, helmet: false, top: c, pants: o.pants ?? c, boot: 0x120e0c, vest: 0x17130f, long: false, hair: 0x2a1a12, ...o }), R = p.userData, b = R.b, N = R.S.bones.map(q => q.name), g = csGeo(n => N.indexOf(n)), U = { uT: TM, uF: { value: (o.wind ?? 0) * .03 + .003 } };
+  const cm = new T.MeshStandardMaterial({ color: c, roughness: .86, envMapIntensity: .5, side: T.DoubleSide }), bm = new T.MeshStandardMaterial({ color: 0x15100e, roughness: .3, envMapIntensity: .9, side: T.DoubleSide }); cm.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aF;uniform float uT,uF;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed+=vec3(sin(uT*11.+position.y*17.+position.x*9.),0.,sin(uT*13.+position.y*14.-position.x*12.)-.7)*aF*uF;'); }; cm.customProgramCacheKey = () => 'csikos';
+  for (const [ge, mt] of [[g.cloth, cm], [g.boot, bm]]) { const q = new T.SkinnedMesh(ge, mt); q.bind(R.S, new T.Matrix4()); q.castShadow = q.receiveShadow = true; q.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.6); R.rig.add(q); R.mats.push(mt); }
+  const hat = g.hat.clone(); hat.position.set(0, .142, -.008); hat.rotation.x = -.04; b.head.add(hat, g.mou.clone()); for (const s of [0, 1]) { const q = g.heel.clone(), e = R.at('foot' + s); q.position.set(-e[0] - (s ? .204 : 0), -e[1], -e[2]); b['foot' + s].add(q); } R.detail(true); return p;
+}
