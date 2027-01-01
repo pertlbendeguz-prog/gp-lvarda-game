@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.8.5'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
+export const VER = '3.8.6'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -598,7 +598,6 @@ export const CARD = {
   dodi:    { n: 'Dodi', j: 'Béreslegény', r: 0, e: ['epites'], t: 'gazda', d: 'Két zsák cement az egyik, kettő a másik vállán.', l: { k: 5160, h: 0x3a2416, top: 0xb5532a } },
   dome:    { n: 'Döme', j: 'Hordógurító', r: 0, e: ['west'], t: 'western', d: 'Három hordót egyszerre görget, egyenesen.', l: { k: 5271, h: 0xa8642c, top: 0x8a4a26, hat: 'western' } },
   nora:    { n: 'Nóra', j: 'Recepciós', r: 1, e: ['csillag'], t: 'vendeg', d: 'Mindenkinek tudja a nevét, a lovakét is.', l: { k: 6112, h: 0x2a1a12, long: 1, top: 0xf2f0ea } },
-  zoli:    { n: 'Zoli', j: 'Patkolókovács', r: 1, e: ['egeszseg'], t: 'istallo', d: 'Jó pata, jó ló. Ennyi a titka.', l: { k: 6223, h: 0x1e140e, top: 0x6b4a2c, apron: 1, mou: 1 } },
   lili:    { n: 'Lili', j: 'Fotós', r: 1, e: ['hirnev'], t: 'vendeg', d: 'A képeit az egész ország megosztja.', l: { k: 6334, h: 0xd94a6a, top: 0x2b2b33, hat: 'sapka' } },
   misi:    { n: 'Misi', j: 'Lókupec', r: 1, e: ['kupec'], t: 'gazda', d: 'Egy kézfogással többet ér el, mint más egy hétig.', l: { k: 6445, h: 0x4a2a18, top: 0x7a2f2f, hat: 'kalap', mou: 1 } },
   anna:    { n: 'Anna', j: 'Lóápoló', r: 1, e: ['ejjel'], t: 'istallo', d: 'Este minden lónak suttog egy mesét.', l: { k: 6556, h: 0xd8b060, long: 1, top: 0x7aa98a } },
@@ -606,7 +605,7 @@ export const CARD = {
   bori:    { n: 'Bori', j: 'Könyvelő', r: 1, e: ['ber'], t: 'gazda', d: 'Olyan kedvezményt is talál, ami nincs is.', l: { k: 6778, h: 0x8a4a26, top: 0x4a5a8a } },
   klari:   { n: 'Klári', j: 'Csikónevelő', r: 1, e: ['csiko'], t: 'istallo', d: 'A csikók utána mennek, mint a kiskacsák.', l: { k: 6889, h: 0xc8862a, long: 1, top: 0xe58aa8, kendo: 0x5f8ad0 } },
   joe:     { n: 'Kulacsos Jani', j: 'Gulyás', r: 1, e: ['west'], t: 'western', d: 'Füttyszóra fordítja a fél gulyát.', l: { k: 6190, h: 0x3a2416, top: 0xa8432a, hat: 'western', kend: 0xf0b13a } },
-  peti:    { n: 'Peti', j: 'Londiner', r: 1, e: ['szallo'], t: 'vendeg', d: 'Hat bőrönd, két lépcső, egy mosoly.', l: { k: 6201, h: 0x2a1a12, top: 0xa82a3a, hat: 'sapka' } },
+  peti:    { n: 'Zoli', j: 'Londiner', r: 1, e: ['szallo'], t: 'vendeg', d: 'Hat bőrönd, két lépcső, egy mosoly.', l: { k: 6201, h: 0x2a1a12, top: 0xa82a3a, hat: 'sapka' } },
   dora:    { n: 'Dr. Fodor Dóra', j: 'Lódoktor', r: 2, e: ['egeszseg'], t: 'istallo', d: 'Már az istállóajtóból látja, mi a baj.', l: { k: 7112, h: 0x5a2e1a, long: 1, top: 0xf6f6f2 } },
   mate:    { n: 'Máté', j: 'Szponzorvadász', r: 2, e: ['dij'], t: 'sport', d: 'Minden kupa mellé szerez egy borítékot.', l: { k: 7223, h: 0x2a1a12, top: 0x24344f, tie: 1 } },
   hedvig:  { n: 'Hedvig', j: 'Ünnepszervező', r: 2, e: ['vendeg'], t: 'vendeg', d: 'Nála még a kedd is ünnepnap.', l: { k: 7334, h: 0xd8b060, long: 1, top: 0x7a3fa0 } },
@@ -623,6 +622,7 @@ export const CARD = {
   aranka:  { n: 'Arany Aranka', j: 'Igazgató', r: 4, e: ['penz', 'vendeg'], t: 'vendeg', d: 'Amihez hozzáér, abból haszon lesz.', l: { k: 9112, h: 0xe6b84a, long: 1, top: 0xe0a82a, gold: 1 } },
   csaba:   { n: 'Csaba vezér', j: 'Lovasbajnok', r: 4, e: ['pont', 'edzes'], t: 'sport', d: 'Háromszoros világbajnok, és még mindig gyakorol.', l: { k: 9223, h: 0x2a1a12, top: 0xf6f2ea, hat: 'kobak', gold: 1, mou: 1 } },
   ilka:    { n: 'Tündér Ilka', j: 'Méntelepvezető', r: 4, e: ['csiko', 'kupec'], t: 'istallo', d: 'A csikói már állni is ügetve tanulnak.', l: { k: 9334, h: 0xc04a1e, long: 1, top: 0x4fae7a, gold: 1 } },
+  zoli:    { n: 'Peti', j: 'Patkolókovács', r: 4, e: ['egeszseg', 'pont'], t: 'istallo', d: 'Jó pata, jó ló. Ennyi a titka.', l: { k: 6223, h: 0x1e140e, top: 0x6b4a2c, apron: 1, mou: 1, gold: 1 } }, // a zoli és a peti kulcs a régi mentések miatt maradt a helyén, csak a nevük cserélt gazdát
   vilma:   { n: 'Vadnyugati Vilma', j: 'Rodeókirálynő', r: 4, e: ['west', 'vendeg'], t: 'western', d: 'Ha ő lovagol, megtelik a lelátó.', l: { k: 9445, h: 0xe8d8b0, long: 1, top: 0xd9307a, hat: 'western', gold: 1, kend: 0xf6f2ea } },
 };
 export const KAN = [[2, 4, 8, 14], [2, 3, 6, 10], [1, 2, 4, 6], [1, 2, 3, 4], [1, 1, 2, 3]]; // ennyi azonos lap kell a következő szinthez
