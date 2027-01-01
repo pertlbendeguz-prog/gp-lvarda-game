@@ -153,20 +153,40 @@ function step(O, i, u, g, o) { // egy láb célja: O = [y, z, csüdszög, patasz
   const e = g.hold ? ss(q, .08, .82) : ss(q, .02, .86), z = lerp(a[1], b[1], e) + ov * sin(PI * clamp((q - .42) / .58, 0, 1)), h = g.hold ? ss(q, 0, .34) * (1 - ss(q, .6, 1)) : fr ? ss(q, 0, .36) * (1 - ss(q, .42, 1)) * 1.02 : ss(q, 0, .4) * (1 - ss(q, .4, 1)) * 1.02;
   O[0] = lerp(a[0], b[0], ss(q, 0, .7)) + H * h; O[1] = z; O[5] = h; const fl = sin(PI * clamp(q * 1.12, 0, 1)); O[2] = lerp(a[2], b[2], q) + fl * (fr ? .75 : .62); O[3] = lerp(a[3], b[3], q) + fl * (fr ? 1.0 : .8); O[4] = side * (q - .5) * (1 + .3 * fl); if (fr) O[2] = O[2]; O[6] = fl;
 }
-const leg = () => [0, 0, 0, 0, 0, 0, 0], NEW = () => ({ L: [leg(), leg(), leg(), leg()], y: 0, pit: 0, cp: 0, lp: 0, pp: 0, n: [0, 0, 0], h: 0, tail: 0, bend: 0, roll: 0 });
-const cp5 = (a, b, k) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) a.L[i][j] = lerp(b.L[i][j], a.L[i][j], k); for (const f of ['y', 'pit', 'cp', 'lp', 'pp', 'h', 'tail', 'bend', 'roll']) a[f] = lerp(b[f], a[f], k); for (let j = 0; j < 3; j++) a.n[j] = lerp(b.n[j], a.n[j], k); };
+const leg = () => [0, 0, 0, 0, 0, 0, 0], NEW = () => ({ L: [leg(), leg(), leg(), leg()], y: 0, z: 0, pit: 0, cp: 0, lp: 0, pp: 0, n: [0, 0, 0], h: 0, tail: 0, bend: 0, roll: 0 });
+const FX = ['y', 'z', 'pit', 'cp', 'lp', 'pp', 'h', 'tail', 'bend', 'roll'], cp5 = (a, b, k) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) a.L[i][j] = lerp(b.L[i][j], a.L[i][j], k); for (const f of FX) a[f] = lerp(b[f], a[f], k); for (let j = 0; j < 3; j++) a.n[j] = lerp(b.n[j], a.n[j], k); };
 const key = (K, k) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] < k) i++; const a = K[i], b = K[i + 1], t = ss(k, a[0], b[0]); return [lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)]; };
 const JF = [[0, -.5, .3, .9], [.1, -.3, .34, 1.6], [.24, -.17, .25, 2.0], [.55, -.18, .22, 2.0], [.72, -.4, .4, .9], [.86, -.68, .44, .1], [1, -.69, .12, 0]], JH = [[0, -1.0, .2, .1], [.15, -1.02, -.56, .6], [.3, -.8, -.66, 1.0], [.5, -.62, -.52, 1.1], [.7, -.55, -.34, 1.0], [.86, -.74, -.06, .6], [1, -.95, .22, 0]];
 const HEAD0 = ang(HD.HAX[0], HD.HAX[1]);
 
-// mód: idle, graze, walk, trot, collect, extend, passage, piaffe, canter, ccanter, gallop, jump. ph: fázis 0..1, t: idő (mp)
+// a csípő helye a test szögeiből, és a síkban álló hátsó pata csüdje (bz: a párta helye, pa: a csüd süllyedése)
+const hipAt = (A, lp, pp) => { const a = rot(PIV.loin[1] - PIV.root[1], PIV.loin[2] - PIV.root[2], A), b = rot(PIV.pelvis[1] - PIV.loin[1], PIV.pelvis[2] - PIV.loin[2], A + lp), c = rot(J.hip[1] - PIV.pelvis[1], J.hip[2] - PIV.pelvis[2], A + lp + pp); return [PIV.root[1] + a[0] + b[0] + c[0], PIV.root[2] + a[1] + b[1] + c[1]]; };
+const plant = (L, bz, pa, up = 0) => { const f = rot(...Q0.pa, pa); L[0] = J.hcor[1] - f[0] + up; L[1] = bz - f[1]; L[2] = pa; L[3] = L[4] = L[5] = L[6] = 0; };
+// helyben végzett mozdulat: a hátsó paták a földön maradnak, a test fölöttük mozdul. k: 0–1 az elejétől a végéig, m: mekkora
+function rear(X, k, t, m) { // ágaskodás: összeszedi magát, a fara leül, az eleje felemelkedik, elöl kapál, majd puhán visszaér
+  const on = ss(k, .07, .3), off = ss(k, .74, .93), u = on * (1 - off) * m, g = ss(k, 0, .07) * (1 - ss(k, .1, .24)), ld = ss(k, .86, .93) * (1 - ss(k, .93, 1)), hold = on * (1 - off), sw = sin(t * 4.3) * .022 * hold;
+  X.pit = -.88 * u - .05 * g + .02 * ld + sw; X.lp = -.05 * u - .03 * g; X.pp = -.1 * u - .12 * g; X.cp = -.05 * u; const h = hipAt(X.pit, X.lp, X.pp); X.y = 1.27 - .15 * u - .06 * g - .012 * ld - h[0]; X.z = -.6 - .05 * u - .04 * g - h[1];
+  for (const i of [2, 3]) { const q = ss(k, .01 + (i - 2) * .05, .1 + (i - 2) * .05); plant(X.L[i], J.hcor[2] + (i === 2 ? .17 : .09) * q * (1 - ss(k, .95, 1)), -.3 * u, .07 * sin(PI * q)); }
+  const e = rot(J.elbow[1] - PIV.root[1], J.elbow[2] - PIV.root[2], X.pit + X.cp), ey = PIV.root[1] + X.y + e[0], ez = PIV.root[2] + X.z + e[1];
+  for (const i of [0, 1]) { const L = X.L[i], w = off > 0 ? 1 - ss(off, .3, .96) : ss(on, .04 + i * .05, .5 + i * .06), p = .5 + .5 * sin(t * 7.4 + (i ? PI : 0)), a = .15 + .7 * p * hold; L[0] = lerp(REST[i][0], ey + lerp(-.27, .0, a), w); L[1] = lerp(REST[i][1], ez + lerp(.2, .6, a), w); L[2] = L[3] = -.3 * w; L[4] = 0; L[5] = w * lerp(.95, .55, a); L[6] = w > 0 ? 1 : 0; }
+  X.n = [.28 * u - .16 * g, .12 * u, .2 * u + .1 * g]; X.h = lerp(.06, -.34 - .1 * g - HEAD0 - (X.pit + X.cp + X.n[0] + X.n[1] + X.n[2]), max(hold, g)) + .07 * sin(t * 3.1) * hold; X.tail = .05 + .2 * u + .1 * g;
+}
+function bow(X, k, t) { // meghajlás: az egyik mellső láb előre nyúlik, a másikra letérdel
+  const u = ss(k, .04, .34) * (1 - ss(k, .74, .98)); X.pit = .42 * u; X.pp = .04 * u; X.cp = .03 * u; const h = hipAt(X.pit, 0, X.pp); X.y = 1.27 - .025 * u - h[0]; X.z = -.6 - .15 * u - h[1]; for (const i of [2, 3]) plant(X.L[i], J.hcor[2] + (i === 2 ? .05 : -.05) * u, -.12 * u);
+  const e = rot(J.elbow[1] - PIV.root[1], J.elbow[2] - PIV.root[2], X.pit + X.cp), ey = PIV.root[1] + X.y + e[0], ez = PIV.root[2] + X.z + e[1], A = X.L[0], B = X.L[1], q = ss(k, .02, .2) * (1 - ss(k, .84, 1)), s = sin(PI * ss(k, .02, .2)) + sin(PI * ss(k, .84, 1));
+  A[0] = REST[0][0] - .07 * u + .07 * s; A[1] = REST[0][1] + .27 * q; A[2] = -.5 * u; A[3] = -.3 * u; A[4] = 0; A[5] = A[6] = 0; B[0] = lerp(REST[1][0], min(REST[1][0], ey - .36), u) + .05 * sin(PI * u); B[1] = lerp(REST[1][1], ez - .2, u); B[2] = 1.25 * u; B[3] = 1.5 * u; B[4] = 0; B[5] = B[6] = 0;
+  X.n = [.56 * u, .37 * u, .3 * u]; X.h = lerp(.06, .12 - HEAD0 - (X.pit + X.cp + X.n[0] + X.n[1] + X.n[2]), u) + .03 * sin(t * 3) * u; X.tail = .05 + .1 * u;
+}
+
+// mód: idle, graze, walk, trot, collect, extend, passage, piaffe, canter, ccanter, gallop, jump, rear, bow. ph: fázis 0..1, t: idő (mp)
 export function poseHorse(G, mode, ph, t = 0, o = {}) {
-  const R = G.userData; if (o.frame) mode = { trot: 'collect', canter: 'ccanter' }[mode] || mode; const X = R.X ||= NEW(), S = R.S ||= NEW(); if (R.mode !== mode) { if (R.mode && R.lt !== undefined) { S.L.forEach((l, i) => l.splice(0, 7, ...X.L[i])); for (const f of ['y', 'pit', 'cp', 'lp', 'pp', 'h', 'tail', 'bend', 'roll']) S[f] = X[f]; S.n = [...X.n]; R.fade = mode === 'jump' ? .1 : R.mode === 'jump' ? .16 : .3; R.fT = R.fade; } R.mode = mode; } const dt = clamp(t - (R.lt ?? t), 0, .1); R.lt = t; if (R.fT > 0) R.fT = dt ? max(0, R.fT - dt) : 0;
-  X.cp = X.lp = X.pp = X.pit = X.y = X.roll = 0; X.bend = o.bend || 0; const r = R.ph * 7;
+  const R = G.userData; if (o.frame) mode = { trot: 'collect', canter: 'ccanter' }[mode] || mode; const X = R.X ||= NEW(), S = R.S ||= NEW(); if (R.mode !== mode) { if (R.mode && R.lt !== undefined) { S.L.forEach((l, i) => l.splice(0, 7, ...X.L[i])); for (const f of FX) S[f] = X[f]; S.n = [...X.n]; R.fade = mode === 'jump' ? .1 : R.mode === 'jump' ? .16 : .3; R.fT = R.fade; } R.mode = mode; } const dt = clamp(t - (R.lt ?? t), 0, .1); R.lt = t; if (R.fT > 0) R.fT = dt ? max(0, R.fT - dt) : 0;
+  X.cp = X.lp = X.pp = X.pit = X.y = X.z = X.roll = 0; X.bend = o.bend || 0; const r = R.ph * 7;
   if (mode === 'idle' || mode === 'graze') {
     R.graze += ((mode === 'graze' ? 1 : 0) - R.graze) * (dt ? 1 - Math.exp(-dt * 2.2) : .06); const z = R.graze, bt = sin(t * 1.15 + r); X.y = .003 * bt - .022 * z; X.pit = .05 * z; const rs = z < .3 ? ss(sin(t * .11 + r * 3), .35, .6) - ss(-sin(t * .11 + r * 3), .35, .6) : 0; // pihentetett hátsó láb
     for (let i = 0; i < 4; i++) { const L = X.L[i], R0 = REST[i], w = i === 2 ? max(0, rs) : i === 3 ? max(0, -rs) : 0; L[0] = R0[0] + w * .055; L[1] = R0[1] + (i === 0 ? .32 * z : i === 1 ? -.2 * z : i === 2 ? -.095 : -.05) + w * .1; L[2] = w * .5; L[3] = w * .72; L[4] = i < 2 ? (i ? -1 : 1) * .05 * z : 0; L[5] = w; L[6] = 0; } X.roll = rs * .028; X.pp = 0;
     const lk = .06 * sin(t * .31 + r) + .035 * sin(t * .83 + r * 2); X.n[0] = z * 1.2 + .015 * bt + lk * (1 - z); X.n[1] = z * .66 + lk * .5 * (1 - z); X.n[2] = z * .26; X.h = lerp(.06 + .05 * sin(t * .47 + r), -1.44 + .06 * sin(t * 2.6 + r), z); X.tail = .04 + .03 * sin(t * .9 + r); X.bend = .16 * sin(t * .19 + r * 4) * (1 - z * .4); R.nod = 0; R.vert = null;
+  } else if (mode === 'rear' || mode === 'bow') { R.graze = 0; (mode === 'rear' ? rear : bow)(X, clamp(ph, 0, 1), t, o.h ?? 1); R.vert = null;
   } else if (mode === 'jump') {
     R.graze = 0; const k = clamp(ph, 0, 1), up = sin(PI * k), Y = o.y || 0, sp = o.span || 4; X.pit = lerp(-.37, .34, ss(k, .08, .94)) * (o.h ? clamp(.55 + o.h * .45, .6, 1.15) : 1) * (1 - .5 * ss(k, .94, 1)); X.lp = .16 * up; X.pp = -.2 * up + .1 * ss(k, .55, .8); X.cp = -.06 * up; X.n = [.18 * up + .16, .1 * up, .08 * up]; X.h = .1 + .12 * up; X.tail = .5 + .25 * up; X.y = 0;
     for (let i = 0; i < 4; i++) { const fr = i < 2, kk = clamp(k + (i % 2 ? .025 : -.02) * (fr ? 1 : .6), 0, 1), a = key(fr ? JF : JH, kk), b = fr ? J.elbow : J.hip, p = PIV.root, A = X.pit, v = rot(b[1] + a[0] - p[1], b[2] + a[1] - p[2], A), L = X.L[i]; L[0] = p[1] + v[0]; L[1] = p[2] + v[1]; L[2] = a[2] * .8 + A * .4; L[3] = a[2] + A * .4; L[4] = fr ? (i ? 1 : -1) * .02 : 0; L[5] = fr ? up : up * .7; L[6] = 1;
@@ -186,10 +206,10 @@ export function poseHorse(G, mode, ph, t = 0, o = {}) {
   apply(R, X, t, dt, o);
 }
 function apply(R, X, t, dt, o) {
-  const b = R.b, A0 = X.pit, rp = PIV.root, k = R.leg || 1, by = X.y + (k - 1) * .72; b.root.position.y = rp[1] + by; // a csikó hosszabb lábú: a törzs magasabban van
+  const b = R.b, A0 = X.pit, rp = PIV.root, k = R.leg || 1, by = X.y + (k - 1) * .72; b.root.position.y = rp[1] + by; b.root.position.z = rp[2] + X.z; // a csikó hosszabb lábú: a törzs magasabban van
   b.root.rotation.set(A0, 0, X.roll); b.chest.rotation.set(X.cp, X.bend * .12, 0); b.loin.rotation.set(X.lp, -X.bend * .14, 0); b.pelvis.rotation.set(X.pp, -X.bend * .14, 0);
   const at = (n, q, Ab, pr) => { const v = rot(q[1] - pr[1], q[2] - pr[2], Ab); return v; }, Ac = A0 + X.cp, Al = A0 + X.lp, Ap = Al + X.pp;
-  const w = (p, a) => { const v = rot(p[1] - rp[1], p[2] - rp[2], a); return [rp[1] + by + v[0], rp[2] + v[1]]; };
+  const w = (p, a) => { const v = rot(p[1] - rp[1], p[2] - rp[2], a); return [rp[1] + by + v[0], rp[2] + X.z + v[1]]; };
   const ch = w(PIV.chest, A0), lo = w(PIV.loin, A0), pv = (() => { const v = rot(PIV.pelvis[1] - PIV.loin[1], PIV.pelvis[2] - PIV.loin[2], Al); return [lo[0] + v[0], lo[1] + v[1]]; })();
   for (let i = 0; i < 4; i++) {
     const L = X.L[i], s = i % 2 ? '1' : '0', sx = i % 2 ? -1 : 1; let ty = L[0], tz = L[1];
@@ -209,7 +229,7 @@ function apply(R, X, t, dt, o) {
   // fülek: külön-külön figyelnek
   const e = R.ear, run = R.mode === 'gallop' || R.mode === 'jump' ? 1 : 0; for (const q of [0, 1]) { const f = sin(t * .7 + e + q * 1.9), a = f > .82 ? .7 : 0; R['e' + q] = lerp(R['e' + q] ?? 0, a, dt ? 1 - Math.exp(-dt * 12) : 1); b['ear' + q].rotation.set(.1 - run * .12 + R['e' + q] * -.28, (q ? -1 : 1) * (.15 + R['e' + q] * 1.3), 0); }
   // farok: késve követi a testet
-  const sw = .1 * sin(t * 1.3 + e) + (sin(t * .37 + e * 2) > .9 ? .5 * sin(t * 7) : 0), bo = X.y * 2.2; R.tv ??= bo; R.tv = lerp(R.tv, bo, dt ? 1 - Math.exp(-dt * 7) : 1); const lag = (bo - R.tv) * 2.5; b.t1.rotation.set(X.tail * .75 - Ap, 0, sw * .3); b.t2.rotation.set(X.tail * .55 + lag, 0, sw * .4 - y * .2); b.t3.rotation.set(X.tail * .25 + lag * 1.6, 0, sw * .5 - y * .25); b.t4.rotation.set(-X.tail * .2 + lag * 2, 0, sw * .6);
+  const sw = .1 * sin(t * 1.3 + e) + (sin(t * .37 + e * 2) > .9 ? .5 * sin(t * 7) : 0), bo = R.mode === 'rear' || R.mode === 'bow' ? 0 : X.y * 2.2; R.tv ??= bo; R.tv = lerp(R.tv, bo, dt ? 1 - Math.exp(-dt * 7) : 1); const lag = (bo - R.tv) * 2.5; b.t1.rotation.set(X.tail * .75 - Ap, 0, sw * .3); b.t2.rotation.set(X.tail * .55 + lag, 0, sw * .4 - y * .2); b.t3.rotation.set(X.tail * .25 + lag * 1.6, 0, sw * .5 - y * .25); b.t4.rotation.set(-X.tail * .2 + lag * 2, 0, sw * .6);
 }
 // szár: a zabla karikáitól a lovas kezéig
 const _a = V(), _b = V(), _m = new T.Matrix4();
@@ -220,6 +240,8 @@ export function setReins(G, hands) {
   hands[0].getWorldPosition(_a).applyMatrix4(_m); const on = R.rider && _a.distanceTo(_b) < .32; for (let i = 0; i <= 8; i++) { const u = i / 8, q = on ? sin(PI * u) : 0; put(36 + i * 2, on ? lerp(_a.x, _b.x, u) - .1 * q : _b.x, on ? lerp(_a.y, _b.y, u) - .15 * q ** .8 : _b.y, on ? lerp(_a.z, _b.z, u) + .02 * q : _b.z, on ? .0068 : 0); } P.needsUpdate = true;
 }
 export const SEAT = DAT.seat;
+// egy pont a ló testén (nyugalmi helyével megadva) a világban; n: a csont, amelyikhez tartozik. bitAt: a zabla karikája
+export const spot = (G, n, x, y, z, out) => out.set(x - piv(n)[0], y - piv(n)[1], z - piv(n)[2]).applyMatrix4(G.userData.b[n].matrixWorld), bitAt = (G, s, out) => out.set(...DAT.bits[s]).applyMatrix4(G.userData.bridle.matrixWorld);
 // a lovas bokája (a saját terében) a nyereghez mérve; k: a lovas mérete
 function setFoot(G, T0, k, rx, ry) { const s = G.scale; G.userData.stirrup(abs(T0.x) * k / s.x, SEAT + T0.y * k / s.y, -.045 + T0.z * k / s.z, rx, ry); }
 /* ---------- lovas a nyeregben ---------- */
