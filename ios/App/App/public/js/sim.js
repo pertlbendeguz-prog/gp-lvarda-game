@@ -272,7 +272,7 @@ export function tick(S, dt) {
   if (S.phase !== 'day') return;
   const t0 = S.t; S.t = Math.min(D.DAY_END, S.t + dt); const T = S.t;
   if (t0 < 420 && T >= 420) { let n = groomCap(S); for (const h of [...S.horses].sort((a, b) => a.clean - b.clean)) if (n-- > 0) care(S, h, true); if (on(S, 'med')) for (const h of S.horses) if (h.sick > 1 && !h.told) heal(S, h); if (groomCap(S)) emit('groomed'); }
-  if (S.ev && !S.ev.on && T >= S.ev.t) { S.ev.on = 1; emit('event', S.ev); }
+  if (S.ev && !S.ev.on && T >= S.ev.t) { if (D.EVENTS[S.ev.i][2](facade(S))) { S.ev.on = 1; emit('event', S.ev); } else S.ev = null; } // reggel óta változhatott a helyzet, például megtelt a nyeregtartó
   // előbb minden lezárul, ami letelt, és csak utána indul új: így a percre egymás után jövő edzés és óra nem írja felül egymást
   for (const g of S.guests) if (g.s === 'run' && T >= g.t + D.LESSON[g.k].d) endLesson(S, g, S.horses.find(x => x.id === g.h));
   for (const h of S.horses) if (h.busy?.tr && T >= h.busy.till) { const r = S.riders.find(x => x.id === h.plan?.r); const a = h.plan ? h.plan.a : 0; gain(S, h, a, gearGain(S, h, a, h.busy), r); N.moved(S, h, 22); h.busy = null; h.en = clamp(h.en - trainEn(S)); h.clean = clamp(h.clean - 10); S.st.trained++; emit('trained', h); }

@@ -1,7 +1,7 @@
 // Kaszálás traktorral: a hüvelykujjad iránya a menetirány, a fű a kasza előtt dől le, mögötted ott marad a rend.
 import * as A from './art.js';
 import * as D from './data.js';
-import { TM } from './world.js';
+import { TM, solids } from './world.js';
 import { tractor } from './telep.js';
 import { swath } from './field.js';
 import { Leaves, leafMesh } from './look.js';
@@ -16,7 +16,7 @@ function stork() { const k = new Kit(); k.ball(.24, 0xfaf8f2, 0, .82, 0, 1, .8, 
 export class Mow {
   // o: { S, i, box, done(q) }; q null: félbehagyta, különben 0–1, mennyire lett tiszta a rét
   constructor(world, o) {
-    Object.assign(this, o); this.w = world; const L = D.LAND[o.i], [x, z, w, d] = L.at, lv = o.S.coop?.lv || 0; this.L = L; this.f = world.fields.begin(o.i); this.W = 3.1 + lv * .38; this.G = new T.Group(); world.scene.add(this.G); this.keep = [world.t.x, world.t.z, world.dist, world.yaw]; this.rect = [x, z, w, d]; this.state = 'intro'; this.t = 0; this.v = 0; this.a = PI / 2; this.x = x - w / 2 - 4.2; this.z = z - d / 2 + this.W / 2 + .4; this.joy = null; this.keys = {}; this.time = 0; this.pct = 0; this.st = 0;
+    Object.assign(this, o); this.w = world; const L = D.LAND[o.i], [x, z, w, d] = L.at, lv = o.S.coop?.lv || 0; this.L = L; this.f = world.fields.begin(o.i); this.W = 3.1 + lv * .38; this.G = new T.Group(); world.scene.add(this.G); this.keep = [world.t.x, world.t.z, world.dist, world.yaw]; this.rect = [x, z, w, d]; this.state = 'intro'; this.t = 0; this.v = 0; this.a = PI / 2; this.x = x - w / 2 - 4.2; this.z = z - d / 2 + this.W / 2 + .4; this.ob = this.obst(); this.joy = null; this.keys = {}; this.time = 0; this.pct = 0; this.st = 0;
     this.car = tractor({ w: this.W }); this.G.add(this.car); const p = this.p = A.makePerson({ look: 33, helmet: false, top: 0x3e6f86, pants: 0x39404f }); p.userData.detail(true); const [sx, sy, sz] = this.car.userData.seat; p.position.set(sx, sy, sz); this.car.add(p); A.posePerson(p, 'sit', 0, { t: 0 });
     // rend: a kasza után maradó csomók
     { const k = new Kit(), l = new Leaves(); swath(k, l, C(0xa2ac50), 0, 0, seed(17)); const src = k.mesh().children[0]; this.rw = [new T.InstancedMesh(src.geometry, src.material, 700), leafMesh(l.geo(), 700)]; for (const [i, m] of this.rw.entries()) { m.count = 0; m.castShadow = !i; m.receiveShadow = true; m.frustumCulled = false; this.G.add(m); } }
@@ -30,6 +30,16 @@ export class Mow {
     e.addEventListener('pointerdown', dn); addEventListener('pointermove', this.mv = mv); addEventListener('pointerup', this.up = up); addEventListener('pointercancel', up); this.kd = ev => { if (this.state === 'intro' && ev.code === 'Enter') { it.querySelector('button').click(); return; } this.keys[ev.code] = 1; }; this.ku = ev => { delete this.keys[ev.code]; }; addEventListener('keydown', this.kd); addEventListener('keyup', this.ku); this.draw();
   }
   say(x, c = '') { const s = this.sayEl; s.textContent = x; s.className = 'sh-say ' + c; void s.offsetWidth; s.classList.add('go2'); }
+  // útban álló dolgok a rét körül: [x, z, fél szélesség, fél mélység, sugár]; a fáknak csak a törzse számít
+  obst() {
+    const [x, z, w, d] = this.rect, near = (a, b, r) => abs(a - x) < w / 2 + 13 + r && abs(b - z) < d / 2 + 13 + r, [B, O] = solids(this.S);
+    return [...B.filter(q => near(q[0], q[1], max(q[2], q[3]) / 2)).map(q => [q[0], q[1], q[2] / 2, q[3] / 2, .2]), ...O.filter(q => near(q[0], q[1], q[2])).map(q => [q[0], q[1], 0, 0, q[2]]), ...this.w.trees.filter(t => near(t[1], t[3], 0)).map(t => [t[1], t[3], 0, 0, .2 + t[4] * .22])];
+  }
+  // a traktor és a kasza teste nem mehet bele semmibe: oldalra csúszik, elfordul, szemből megáll
+  fit() {
+    const H = this.W / 2; for (let n = 0; n < 2; n++) for (const [u, f, r] of [[0, -.5, 1.1], [0, 1.5, 1], [0, 2.95, .5], [-H * .5, 2.95, .4], [H * .5, 2.95, .4], [-H, 2.95, .25], [H, 2.95, .25]]) { const s = sin(this.a), c = cos(this.a), rx = s * f + c * u, rz = c * f - s * u, px = this.x + rx, pz = this.z + rz;
+      for (const [x, z, w, d, R] of this.ob) { const dx = px - x, dz = pz - z; if (abs(dx) > w + R + r || abs(dz) > d + R + r) continue; let nx = dx - clamp(dx, -w, w), nz = dz - clamp(dz, -d, d), l = hypot(nx, nz), p = r + R - l; if (l < .001) { const a = w - abs(dx), b = d - abs(dz); p = min(a, b) + r + R; nx = a < b ? dx < 0 ? -1 : 1 : 0; nz = a < b ? 0 : dz < 0 ? -1 : 1; l = 1; } if (p <= 0) continue; nx /= l; nz /= l; this.x += nx * p; this.z += nz * p; this.a += clamp((nx * rz - nz * rx) * p * .25, -.05, .05); this.v *= 1 - .22 * max(0, -(nx * s + nz * c)); } }
+  }
   // kis térkép: a képernyőn felfelé van a rét hossza, ahogyan a kamera nézi
   draw() { const { nx, nz, it } = this.f, x = this.mx; x.fillStyle = '#e4dba0'; x.fillRect(0, 0, nz * 2, nx * 2); x.fillStyle = '#4f9a3a'; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (!it[j * nx + i][4]) x.fillRect(j * 2, (nx - 1 - i) * 2, 2, 2); const [cx, cz, w, d] = this.rect, px = (this.z - cz + d / 2) / d * nz * 2, py = (1 - (this.x - cx + w / 2) / w) * nx * 2; x.fillStyle = '#c23a2c'; x.beginPath(); x.arc(clamp(px, 2, nz * 2 - 2), clamp(py, 2, nx * 2 - 2), 3.4, 0, 7); x.fill(); }
   update(dt) {
@@ -37,7 +47,7 @@ export class Mow {
   }
   run(dt) {
     const j = this.joy, k = this.keys; let gx = 0, gz = 0, m = 0; if (j) { gx = -j.dy; gz = j.dx; m = hypot(gx, gz); } else { gx = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0); gz = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0); m = hypot(gx, gz); } let tv = 0, tu = 0; if (m > .18) { const e = wrap(atan2(gx, gz) - this.a); tu = clamp(e * 3, -1, 1); tv = VMAX * min(1, m * 1.15) * (1 - .55 * min(1, abs(e) / 1.6)); }
-    this.v += (tv - this.v) * min(1, dt * (tv > this.v ? 2.4 : 4.2)); this.st += (tu - this.st) * min(1, dt * 7); this.a += this.st * dt * min(2.1, .7 + this.v * .5) * (this.v > .15 ? 1 : 0); const [cx, cz, w, d] = this.rect, M = 7; this.x = clamp(this.x + sin(this.a) * this.v * dt, cx - w / 2 - M, cx + w / 2 + M); this.z = clamp(this.z + cos(this.a) * this.v * dt, cz - d / 2 - M, cz + d / 2 + M);
+    this.v += (tv - this.v) * min(1, dt * (tv > this.v ? 2.4 : 4.2)); this.st += (tu - this.st) * min(1, dt * 7); this.a += this.st * dt * min(2.1, .7 + this.v * .5) * (this.v > .15 ? 1 : 0); const [cx, cz, w, d] = this.rect, M = 7; this.x = clamp(this.x + sin(this.a) * this.v * dt, cx - w / 2 - M, cx + w / 2 + M); this.z = clamp(this.z + cos(this.a) * this.v * dt, cz - d / 2 - M, cz + d / 2 + M); this.fit();
     hum(.6 + this.v / VMAX * .75); if (this.v > .1) this.time += dt; const hx = this.x + sin(this.a) * 2.95, hz = this.z + cos(this.a) * 2.95, n = this.w.fields.cut(this.i, hx, hz, this.a, this.W / 2);
     if (n) { this.cc = (this.cc || 0) + n; for (let i = 0; i < min(7, n + 1); i++) { const q = this.pi = (this.pi + 1) % 150, s = (random() - .5) * this.W; this.pp.set([hx + cos(this.a) * s, .35 + random() * .3, hz - sin(this.a) * s], q * 3); this.pv[q] = [(random() - .5) * 2.4 - sin(this.a) * 1.4, 1.6 + random() * 1.8, (random() - .5) * 2.4 - cos(this.a) * 1.4, .8]; } this.row = (this.row || 0) + this.v * dt; if (this.row > .82) { this.row = 0; this.lay(); } if ((this.sn = (this.sn || 0) + dt) > .24) { this.sn = 0; sfx('snip'); } this.dirty = 1; }
     this.pct = 1 - this.f.left / this.f.n; if ((this.dm = (this.dm || 0) + dt) > .12) { this.dm = 0; this.draw(); this.A.textContent = floor(this.pct * 100) + '%'; const ok = this.pct >= NEED; if (this.ok.hidden === ok) { this.ok.hidden = !ok; if (ok) { this.say('Szépen halad', 'gold'); buzz(); } } } if (this.pct >= FULL) { this.say('Kész a rét!', 'gold'); sfx('win'); this.finish(true); }
