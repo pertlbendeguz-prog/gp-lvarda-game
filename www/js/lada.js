@@ -1,4 +1,4 @@
-// Ládák: a 3D-s alakjuk, és a nyitás jelenete: a láda lezuhan, megremeg, kinyílik, a lapok pedig egyenként fordulnak fel.
+// Ládák: a 3D-s alakjuk, és a nyitás jelenete: a láda lezuhan, megremeg, kinyílik, a lapok pedig egyenként fordulnak fel. Egyetlen lapnál nincs külön összesítő, a gombok a lap alá kerülnek.
 // Mi van benne, azt a kartya.js sorsolja ki; a lapok rajzát a kartyaui.js adja át.
 import * as A from './art.js';
 import * as D from './data.js';
@@ -60,19 +60,20 @@ export class Lada {
   hud() {
     this.box.innerHTML = `<div class="show lda"><div class="lda-t"></div><button class="sh-x" data-q aria-label="Kilépés">${ic('x')}</button><div class="lda-c" aria-live="polite"></div><div class="lda-f"></div></div>`; const e = this.el = this.box.firstChild; this.ttl = e.querySelector('.lda-t'); this.card = e.querySelector('.lda-c'); this.foot = e.querySelector('.lda-f');
     e.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b?.matches('[data-q]')) return this.home(); if (b?.matches('[data-all]')) return this.sum(); if (b?.matches('[data-more]')) { sfx('tap'); return this.start(this.k); } if (b?.matches('[data-ok]')) return this.home(); if (!b) this.tap(); }); e.addEventListener('contextmenu', ev => ev.preventDefault());
-    this.kd = ev => { if (ev.repeat) return; if (ev.code === 'Enter' || ev.code === 'Space') { ev.preventDefault(); if (this.state === 'sum') this.home(); else this.tap(); } else if (ev.code === 'Escape') this.home(); }; addEventListener('keydown', this.kd);
+    this.kd = ev => { if (ev.repeat) return; if (ev.code === 'Enter' || ev.code === 'Space') { ev.preventDefault(); if (this.state === 'sum' || this.one && this.fl && this.state === 'cards') this.home(); else this.tap(); } else if (ev.code === 'Escape') this.home(); }; addEventListener('keydown', this.kd);
   }
   say(x) { const q = this.ttl.querySelector('span'); if (q && q.textContent !== x) q.textContent = x; }
   tap() {
     if (this.state === 'wait') { const r = this.res = M.openChest(this.S, this.k, Date.now()); if (!r) return this.home(); this.save(); this.top = r.L.at(-1).r; const c = C(D.RITKAH[this.top]); this.ray.material.uniforms.c.value.copy(c); this.pl.color.copy(c).lerp(C(0xffe0a0), .4); this.sp.m.uniforms.c.value.copy(c).lerp(C(0xffe08a), .35); this.state = 'shake'; this.s = 0; this.say(''); sfx('ladar'); buzz(); }
-    else if (this.state === 'cards' && this.s > (this.fl ? .25 : 99)) this.next();
+    else if (this.state === 'cards' && !this.one && this.s > (this.fl ? .25 : 99)) this.next();
   }
   next() {
-    const L = this.res.L; if (++this.i >= L.length) return this.sum(); const q = L[this.i], hot = q.r > 2; this.q = q; this.s = 0; this.fl = false; this.hot = hot ? .95 + (q.r - 3) * .5 : .34; this.ray.material.uniforms.c.value.set(D.RITKAH[q.r]); sfx('lap');
-    this.card.innerHTML = `<div class="kf r${q.r} ${hot ? 'hot' : ''}"><div class="kf-b">${ic('patko')}</div>${this.ui.big(this.S, q)}</div>`; this.foot.innerHTML = `<p>${this.i + 1}/${L.length}<span></span></p>${L.length - this.i > 1 ? '<button class="btn sm sec" data-all>Mindet felfedem</button>' : ''}`; this.say('');
+    const L = this.res.L; if (++this.i >= L.length) return this.sum(); const q = L[this.i], hot = q.r > 2; this.q = q; this.one = L.length < 2; this.s = 0; this.fl = false; this.hot = hot ? .95 + (q.r - 3) * .5 : .34; this.ray.material.uniforms.c.value.set(D.RITKAH[q.r]); sfx('lap');
+    this.card.innerHTML = `<div class="kf r${q.r} ${hot ? 'hot' : ''}"><div class="kf-b">${ic('patko')}</div>${this.ui.big(this.S, q)}</div>`; this.foot.innerHTML = this.one ? '' : `<p>${this.i + 1}/${L.length}<span></span></p>${L.length - this.i > 1 ? '<button class="btn sm sec" data-all>Mindet felfedem</button>' : ''}`; this.say('');
   }
-  flip() { this.fl = true; this.s = 0; const r = this.q.r; this.card.firstChild.classList.add('fl'); sfx(['lap0', 'lap0', 'lap2', 'lap3', 'lap4'][r]); if (r > 2) { buzz('HEAVY'); this.sp.burst(r > 3 ? 110 : 60, r > 3 ? 1.25 : 1, .9); } this.foot.querySelector('p span').textContent = 'Koppints a folytatáshoz'; }
-  sum() { this.state = 'sum'; this.s = 0; this.say(''); this.el.classList.add('sum'); this.ray.material.uniforms.c.value.set(D.RITKAH[this.top]); this.card.innerHTML = this.ui.sum(this.S, this.res); const n = this.S.ka.ch[this.k]; this.foot.innerHTML = `${n > 0 ? `<button class="btn big" data-more>Még egy, ${n} maradt</button>` : ''}<button class="btn ${n > 0 ? 'sec' : 'big'}" data-ok>Kész</button>`; sfx('ok'); }
+  flip() { this.fl = true; this.s = 0; const r = this.q.r; this.card.firstChild.classList.add('fl'); sfx(['lap0', 'lap0', 'lap2', 'lap3', 'lap4'][r]); if (r > 2) { buzz('HEAVY'); this.sp.burst(r > 3 ? 110 : 60, r > 3 ? 1.25 : 1, .9); } if (this.one) this.foot.innerHTML = `<div class="ks-p">${ic('medal')}<span><b>+${this.res.pe} pecsét</b> a láda mellé, összesen ${this.S.ka.pe}</span></div><div class="lda-b">${this.more()}</div>`; else this.foot.querySelector('p span').textContent = 'Koppints a folytatáshoz'; }
+  more() { const n = this.S.ka.ch[this.k]; return `${n > 0 ? `<button class="btn big" data-more>Még egy, ${n} maradt</button>` : ''}<button class="btn ${n > 0 ? 'sec' : 'big'}" data-ok>Kész</button>`; }
+  sum() { this.state = 'sum'; this.s = 0; this.say(''); this.el.classList.add('sum'); this.ray.material.uniforms.c.value.set(D.RITKAH[this.top]); this.card.innerHTML = this.ui.sum(this.S, this.res); this.foot.innerHTML = this.more(); sfx('ok'); }
   home() { if (this.state === 'gone') return; this.state = 'gone'; sfx('tap'); this.done(); }
   resize(w, h) { this.w0 = w; this.h0 = h; this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.sp.m.uniforms.h.value = h * (this.gl.getPixelRatio?.() || 1); }
   update(dt) {

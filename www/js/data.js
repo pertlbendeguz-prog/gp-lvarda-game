@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.8.1'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
+export const VER = '3.8.2'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -176,7 +176,7 @@ export const GOALS = [
   [1, 'Vegyél fel egy lovászt', s => s.staff.groom, 1, 40e3, 'Emberek: ő ápol helyetted.'],
   [1, 'Fogadj be egy bérlovat', s => s.st.boarded, 1, 60e3, 'Lovak, Bértartás fül. Napi biztos bevétel.'],
   [1, 'Legyen 2 saját nyerged', s => Object.values(s.sad).reduce((a, b) => a + b, 0), 2, 50e3, 'Gazdaság, Felszerelés. Ha nincs elég, bérelned kell.', 1],
-  [1, 'Nyiss ki egy ládát', s => s.st.ladak || 0, 1, 60e3, 'Emberek, Kártyák. Naponta egy faláda ingyen van, benne munkatársakkal.', 7],
+  [1, 'Nyiss ki egy ládát', s => s.st.ladak || 0, 1, 60e3, 'Emberek, Kártyák. Naponta egy faláda ingyen van, benne egy munkatárssal.', 7],
   [1, 'Legyen 2 lovas tagod', s => s.riders.length, 2, 60e3, 'Emberek, Lovasok. Klubházzal több fér be.'],
   [1, 'Építsd fel a klubházat', s => s.b.club, 1, 100e3, ''],
   [1, 'Érj el 1 csillagnyi hírnevet', s => s.rep, 200, 120e3, 'Jó értékelések és versenyek hozzák.'],
@@ -631,14 +631,14 @@ export const KAMAX = 5, KAPE = [1, 3, 10, 30, 90], KAHIV = [10, 30, 100, 300, 90
 export const KAHELY = [[0, 3], [10, 4], [18, 5], [27, 6]]; // ennyi különböző kártyával ennyien dolgozhatnak egyszerre
 export const OSSZ = [[3, 1.2], [5, 1.35]]; // összhang: ennyi azonos csapatbeli ennyiszer erősebb
 export const PITY = [[3, 25], [4, 100]]; // ennyi lapon belül biztosan jön epikus, illetve legendás
-// ládák: c lapok száma, o esélyek százalékban, min: az első lap legalább ilyen, g ár arany patkóban, p pecsét jár mellé
+// ládák: c lapok száma, o esélyek százalékban, min: az első lap legalább ilyen (egylapos ládánál az o már ezzel számol), g ár arany patkóban, p pecsét jár mellé
 // g: ára arany patkóban; DOBOGO: melyik láda jár az 1., 2. és 3. helyért (n: a Budapest Nagydíjtól fölfelé, minden más verseny: '')
 export const DOBOGO = { '': ['arany', 'ezust', 'fa'], n: ['bajnok', 'arany', 'ezust'] };
 export const CHEST = {
-  fa:     { n: 'Faláda', c: 2, o: [62, 26, 9.5, 2.2, .3], min: 0, g: 6, p: 2, d: 'Naponta egy ingyen van, és versenyen a harmadik helyért is jár.', h: [0xa9713c, 0x8a8f96] },
-  ezust:  { n: 'Ezüstláda', c: 3, o: [45, 32, 17, 5, 1], min: 1, g: 15, p: 6, d: 'Versenyen a második helyért, a három napi küldetésért és fejezetekért jár.', h: [0x7f93a8, 0xe3e9ef] },
-  arany:  { n: 'Aranyláda', c: 4, o: [25, 34, 28, 10.5, 2.5], min: 2, g: 40, p: 15, d: 'Versenygyőzelemért, feljutásért, teljesített mesterségért és fejezetekért jár.', h: [0xd9962a, 0xffe08a] },
-  bajnok: { n: 'Bajnokláda', c: 5, o: [0, 30, 42, 22, 6], min: 3, g: 90, p: 30, d: 'A Budapest Nagydíj és a világkupák győztesének, meg a nagy fejezetek végén jár.', h: [0x6a2f8f, 0xffc52e] },
+  fa:     { n: 'Faláda', c: 1, o: [62, 26, 9.5, 2.2, .3], min: 0, g: 6, p: 1, d: 'Naponta egy ingyen van, és versenyen a harmadik helyért is jár.', h: [0xa9713c, 0x8a8f96] },
+  ezust:  { n: 'Ezüstláda', c: 1, o: [0, 58, 31, 9, 2], min: 1, g: 15, p: 3, d: 'Versenyen a második helyért, a három napi küldetésért és fejezetekért jár.', h: [0x7f93a8, 0xe3e9ef] },
+  arany:  { n: 'Aranyláda', c: 1, o: [0, 0, 68, 26, 6], min: 2, g: 40, p: 8, d: 'Versenygyőzelemért, feljutásért, teljesített mesterségért és fejezetekért jár.', h: [0xd9962a, 0xffe08a] },
+  bajnok: { n: 'Bajnokláda', c: 2, o: [0, 30, 42, 22, 6], min: 3, g: 90, p: 15, d: 'A Budapest Nagydíj és a világkupák győztesének, meg a nagy fejezetek végén jár.', h: [0x6a2f8f, 0xffc52e] },
 };
 
 export const PADS = {
