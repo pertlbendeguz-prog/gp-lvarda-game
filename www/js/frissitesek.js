@@ -1,6 +1,11 @@
 // Frissítések: mi változott az egyes verziókban. A Beállítások aljáról nyílik, a legújabb van elöl.
 // Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
 export const UPD = [
+  ['3.8.6', '2027-01-01', 'Peti, a legendás patkolókovács', 'Peti, the Legendary farrier', [
+    ['A patkolókovács neve mostantól Peti, és legendás kártya lett. Ritkább a betegség, olcsóbb az állatorvos, és erősebbek a lovaid a versenyeken.', 'The farrier is now called Peti, and his card is Legendary. Illness is rarer, the vet is cheaper and your horses are stronger in competitions.'],
+    ['Ha már megvolt a kártyája, megmarad: első szintű legendásként folytatod, a képzése ára visszajárt, a többi lapjáért pecsétet kaptál.', 'If you already had the card, you keep it: it starts again as a level 1 Legendary, you got the training costs back, and seals for your spare cards.'],
+    ['A londiner neve Zoli lett.', 'The bellhop is now called Zoli.'],
+  ]],
   ['3.8.5', '2027-01-01', 'Frissítések lap', 'What\'s new page', [
     ['A Beállítások alján megnézheted, melyik verzió mit hozott, a legelsőig visszamenőleg.', 'At the bottom of Settings you can see what each version brought, all the way back to the first one.'],
   ]],

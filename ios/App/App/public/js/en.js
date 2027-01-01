@@ -3755,6 +3755,8 @@ export default {
 "Gulyás": "Cattle herder",
 "Füttyszóra fordítja a fél gulyát.": "Turns half the herd with one whistle.",
 "Peti": "Peti",
+"Peti, a patkolókovács legendás lett.": "Peti the farrier is now Legendary.",
+"Peti, a patkolókovács legendás lett. A képzése ára visszajárt: {}.": "Peti the farrier is now Legendary. You got his training costs back: {}.",
 "Londiner": "Bellhop",
 "Hat bőrönd, két lépcső, egy mosoly.": "Six suitcases, two flights of stairs, one smile.",
 "Dr. Fodor Dóra": "Dr. Dóra Fodor",
