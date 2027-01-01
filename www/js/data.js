@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.4.4'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
+export const VER = '3.5.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
 export const SLOT = 30;
@@ -186,11 +186,11 @@ export const GOALS = [
   [3, 'Szülessen meg az első csikó', s => s.st.foals, 1, 300e3, 'Egy kanca lapján válassz mént. Előre látod, milyen színű lehet.'],
   [3, 'Neveld fel: lépjen munkába egy saját csikó', s => s.st.grown, 1, 500e3, 'Három évesen lehet nyereg alá venni.'],
   [3, 'Legyen 10 ló a tanyán', s => s.horses.length, 10, 400e3, ''],
-  [3, 'Alapíts lovas egyesületet', s => s.assoc ? 1 : 0, 1, 500e3, 'Gazdaság, Lovas egyesület. A versenyeredményeitek után támogatás jár.', 1],
+  [3, 'Alapíts lovas egyesületet', s => s.assoc ? 1 : 0, 1, 500e3, 'Építés, Lovas egyesület. A versenyeredményeitek után támogatás jár.', 1],
   [3, 'Összeszokott páros: 50-es kötődés', s => Math.max(0, ...s.horses.flatMap(h => Object.values(h.bond))), 50, 300e3, 'Ugyanaz a lovas eddze ugyanazt a lovat.'],
   [4, 'Juss fel az Országos bajnokságba', s => s.league.tier, 3, 1e6, ''],
   [4, 'Építs fedeles lovardát', s => s.b.hall, 1, 800e3, ''],
-  [4, 'Alapíts szövetkezetet', s => s.coop ? 1 : 0, 1, 900e3, 'Gazdaság, Szövetkezet. Saját gépekkel ingyen kaszálsz.', 1],
+  [4, 'Alapíts szövetkezetet', s => s.coop ? 1 : 0, 1, 900e3, 'Építés, Szövetkezet. Saját gépekkel ingyen kaszálsz.', 1],
   [4, 'Építs jártatógépet', s => s.b.walker, 1, 900e3, 'Aki napokig nem mozog, feszült lesz. A gép magától megjáratja őket.', 4],
   [4, 'Nézz szét egy lóárverésen', s => s.st.auc, 1, 800e3, 'Gazdaság, Események. Minden évszak 5. napján.', 5],
   [4, 'Ússz egyet egy lóval a patakban', s => s.st.swims, 1, 600e3, 'Egy ló lapján: Úsztatni viszem. Télen befagy.', 4],
@@ -214,7 +214,7 @@ export const GOALS = [
   [6, 'Segíts célba egy visszajárót a terápián', s => s.st.thok, 1, 3e6, 'Lóterápiás központ kell hozzá, és nyugodt lovak.', 4],
   [6, 'Építs lovas tábort', s => s.b.camp, 1, 3e6, 'Építés, Épületek. Nyaranta öt napig gyerekek lakják be a tanyát.', 5],
   [6, 'Nyisd meg a lovas szállót', s => s.b.hotel, 1, 3e6, 'Építés, Épületek. Az országút mellé kerül, a kaputól jobbra.', 3],
-  [6, 'Vidd el kocsikázni a szálló vendégeit', s => s.st.drives, 1, 2e6, 'Gazdaság, Lovas szálló: válassz csapatot, és fogj be két lovat.', 3],
+  [6, 'Vidd el kocsikázni a szálló vendégeit', s => s.st.drives, 1, 2e6, 'Koppints a szállóra a tanyán, válassz csapatot, és fogj be két lovat.', 3],
   [6, 'Juss be az Európa-kupába', s => s.league.tier, 6, 6e6, ''],
   [6, 'Legyen 10 lovas tagod', s => s.riders.length, 10, 5e6, 'Nagyobb klubház kell hozzá.'],
   [7, 'Nevelj harmadik generációs lovat', s => Math.max(0, ...s.horses.map(h => h.gen || 0)), 3, 8e6, 'A saját csikóid csikójának a csikója.'],
@@ -228,8 +228,8 @@ export const GOALS = [
   [7, 'Építsd fel az 52 boxos istállót', s => s.b.big, 1, 12e6, 'Építés, Épületek. A tanya hátsó sarkában kap helyet.', 2],
   [7, 'Építs hajtópályát', s => s.b.fogat, 1, 6e6, 'Építés, Épületek. A körút mögött, a bal hátsó sarokban.', 3],
   [7, 'Építs galopp-pályát', s => s.b.galopp, 1, 9e6, 'A legnagyobb beruházás a tanyán. A körút mögött kap helyet.', 3],
-  [7, 'Nyerj meg egy akadályhajtást', s => s.st.hwins, 1, 6e6, 'Gazdaság, Fogatok. Minden évszak 3., 7. és 11. napján.', 3],
-  [7, 'Nyerj meg egy galoppfutamot', s => s.st.gwins, 1, 10e6, 'Gazdaság, Galopp. Telivér és kisbéri való hozzá, sok vágtaedzéssel.', 3],
+  [7, 'Nyerj meg egy akadályhajtást', s => s.st.hwins, 1, 6e6, 'Koppints a hajtópályára. Minden évszak 3., 7. és 11. napján.', 3],
+  [7, 'Nyerj meg egy galoppfutamot', s => s.st.gwins, 1, 10e6, 'Koppints a galopp-pályára. Telivér és kisbéri való hozzá, sok vágtaedzéssel.', 3],
   [8, 'Juss ki a világbajnokságra', s => s.league.tier, 8, 20e6, ''],
   [8, 'Edz egy lovat 95-re', s => Math.max(0, ...s.horses.map(h => Math.max(...h.v))), 95, 15e6, 'Ehhez kivételes plafon kell: nemzedékek munkája.'],
   [8, 'Nyerd meg a világbajnokságot', s => s.st.world, 1, 60e6, 'Innentől a mezőny minden győzelmed után erősebb.'],
