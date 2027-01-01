@@ -406,7 +406,7 @@ export function finishShow(S, disc, h, r, res, field) {
   if (h.home && pl <= 3) S.br += pl === 1 ? 2 : 1;
   if (pl === 1) { S.st.wins++; addGems(S, 2 + Math.floor(tier / 3)); if (tier >= 5) { S.st.gp++; S.gpw++; } if (tier === LAST) { S.st.world++; S.top++; if (h.home) S.st.worldhome++; } }
   let up = false; if (S.league.pts >= T.need && tier < LAST) { S.league = { tier: tier + 1, pts: 0 }; up = true; KA.addChest(S, 'arany'); note(S, 'Feljutottál: ' + D.TIERS[tier + 1].n + '!', 'good'); }
-  note(S, h.n + ': ' + pl + '. hely, ' + D.DISC[disc].n + '.', pl <= 3 ? 'good' : ''); const chest = KA.showChest(S, tier, pl); if (chest) KA.addChest(S, chest); goals(S); return { all, pl, prize, pts, up, fin, ap, chest };
+  note(S, h.n + ': ' + pl + '. hely, ' + D.DISC[disc].n + '.', pl <= 3 ? 'good' : ''); const chest = KA.podChest(KA.showPod(tier), pl); if (chest) KA.addChest(S, chest); goals(S); return { all, pl, prize, pts, up, fin, ap, chest };
 }
 // versenymenedzser: délután ötkor elindítja, akit te nem indítottál
 export function autoShow(S) {

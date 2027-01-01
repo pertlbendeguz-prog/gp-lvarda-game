@@ -1,6 +1,6 @@
 // Ládák és munkatárskártyák: nyitás, esélyek, gyűjtemény, szintek, csapat, pecsétek. Tiszta szabály, nem nyúl a képernyőhöz.
 // A sim.js-szel kölcsönösen hivatkoznak egymásra, ezért itt a modul szintjén semmi nem fut le.
-// Ládát csak a játékban szerzett arany patkóból lehet venni (S.gem): a pénzért vásárolt patkó (tárca) erre nem költhető.
+// Ládát arany patkóért is lehet venni: előbb a játékban szerzett patkó fogy (S.gem), utána a boltban vásárolt (tárca), lásd M.spend.
 import * as D from './data.js';
 import * as M from './sim.js';
 const R = Math.random;
@@ -52,7 +52,7 @@ export const chestN = (S, now) => Object.values(S.ka.ch).reduce((a, b) => a + b,
 export const faCost = S => Math.round(Math.max(60e3, S.ema * .4) / 1e4) * 1e4; // forintért játéknaponta egy faláda
 export const faOk = S => S.ka.fd !== S.day;
 export function buyFa(S) { const c = faCost(S); if (!faOk(S) || S.money < c) return false; M.pay(S, -c, 'Ládák'); S.ka.fd = S.day; S.ka.ch.fa++; return true; }
-export function buyChest(S, k) { const g = D.CHEST[k].g; if (!g || S.gem < g) return false; S.gem -= g; M.emit('gems', -g); S.ka.ch[k]++; return true; }
+export function buyChest(S, k) { const g = D.CHEST[k]?.g; if (!g || !M.spend(S, g)) return false; S.ka.ch[k]++; return true; }
 // ritkaság kisorsolása: lo alatt nem lehet, a többi esélye arányosan nő
 function rar(o, lo) { let s = 0; for (let i = lo; i < 5; i++) s += o[i]; let r = R() * s; for (let i = lo; i < 5; i++) if (o[i] && (r -= o[i]) < 0) return i; for (let i = 4; i >= lo; i--) if (o[i]) return i; return lo; }
 // az azonos ritkaságúak közül a még hiányzó lap kétszer akkora eséllyel jön
@@ -71,7 +71,8 @@ export function openChest(S, k, now) {
 export const pityLeft = S => D.PITY.map(([r, n], i) => [r, Math.max(1, n - S.ka.p[i])]);
 // jutalomládák: fejezet végén, teljesített mesterségért, versenyeken
 export const chapChest = c => c < 3 ? 'ezust' : c < 7 ? 'arany' : 'bajnok';
-export const showChest = (S, tier, pl) => pl > 3 ? '' : pl > 1 ? 'fa' : tier < 5 ? 'ezust' : 'bajnok';
+export const podChest = (t, pl) => D.DOBOGO[t][pl - 1] || ''; // dobogós hely ládája
+export const showPod = tier => tier < 5 ? '' : 'n';
 // tennivaló jelvény: bontatlan láda vagy léptethető kártya, amire van pénz
 export const kaTodo = (S, now) => chestN(S, now) + Object.keys(S.ka.c).filter(k => kaUpOk(S, k) && S.money >= kaNeed(S, k).ft).length;
 

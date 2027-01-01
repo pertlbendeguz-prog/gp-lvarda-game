@@ -55,7 +55,7 @@ export function bigReward(S, k, hs, r, pl, tm) {
   const g = k === 'g', T = g ? galD(S) : k === 'w' ? M.wesD(S) : hajD(S), l = S.b[AT[k]], prize = Math.round((PRZ[pl - 1] || 0) * T.purse * tm * M.kaX(S, 'dij') / 1e4) * 1e4, w = k, di = { g: 3, h: 4, w: 5 }[k]; if (prize) M.pay(S, prize, 'Versenydíj'); M.addRep(S, (REPP[pl - 1] || 0) * (.8 + l * .4)); S.st[w + 'runs']++;
   let gain = 0; for (const h of hs) { h.shown = 1; h.en = clamp(h.en - (g ? 42 : 32)); h.clean = clamp(h.clean - 18); h.mood = clamp(h.mood + (pl < 4 ? 10 : -1)); gain += GAIN[k](S, h, 2.2); M.moved(S, h, 32); if (pl < 4) { h.ros++; M.K.podium(S, h, pl, D.DISC[di].n); } } if (r) { r.idle = 0; r.mood = clamp(r.mood + 5); if (pl < 4) r.ros++; }
   if (pl < 4) { S.st[w + 'pod']++; S.ros.unshift({ pl, d: S.day, tier: l, disc: di, h: hs.map(h => h.n).join(' és '), r: r ? r.n : '' }); } if (pl === 1) { S.st[w + 'wins']++; S[w + 'top']++; M.addGems(S, 2 + l); } const ap = M.assocPts(S, M.showPts(S, pl, false) * .5);
-  M.note(S, hs.map(h => h.n).join(' és ') + ': ' + pl + '. hely, ' + T.n + '.', pl < 4 ? 'good' : ''); if (M.on(S, 'boss') && S.phase === 'day') M.autoAssign(S); M.goals(S); return { pl, prize, ap, gain: gain / hs.length };
+  M.note(S, hs.map(h => h.n).join(' és ') + ': ' + pl + '. hely, ' + T.n + '.', pl < 4 ? 'good' : ''); if (M.on(S, 'boss') && S.phase === 'day') M.autoAssign(S); const chest = M.podChest(k === 'w' ? 'w' : '', pl); if (chest) M.addChest(S, chest); M.goals(S); return { pl, prize, ap, gain: gain / hs.length, chest };
 }
 export const finishGal = (S, h, r, pl) => bigReward(S, 'g', [h], r, pl, 1);
 // lovaglás nélkül: a saját zsoké viszi

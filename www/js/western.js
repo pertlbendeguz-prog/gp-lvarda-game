@@ -34,7 +34,7 @@ export function wesSim(e, s) { const p = clamp(.15 - (e - s) / 150, .03, .45); l
 export const wesT = q => q.out ? 999 : round((q.t + q.c * 5) * 100) / 100; // minden feldöntött hordó öt másodperc
 export function enterWes(S, h) { const T = wesD(S); if (!isWes(S) || M.entLeft(S, 'w') < 1 || S.money < T.fee || M.galProblem(S, h)) return false; M.enterBig(S, 'w', T.fee); M.freeH(S, h); return true; }
 export function finishWes(S, h, r, q, field) {
-  const all = [...field, { me: 1, r: r ? r.n : 'Te', h: h.n, ...q }].map(x => ({ ...x, T: wesT(x) })).sort((a, b) => a.T - b.T), pl = all.findIndex(x => x.me) + 1; if (!q.c && !q.out) S.st.wclean++; const z = M.bigReward(S, 'w', [h], r, pl, 1); const chest = pl === 1 ? 'western' : pl < 4 ? 'fa' : ''; if (chest) M.addChest(S, chest); return { ...z, all, chest };
+  const all = [...field, { me: 1, r: r ? r.n : 'Te', h: h.n, ...q }].map(x => ({ ...x, T: wesT(x) })).sort((a, b) => a.T - b.T), pl = all.findIndex(x => x.me) + 1; if (!q.c && !q.out) S.st.wclean++; return { ...M.bigReward(S, 'w', [h], r, pl, 1), all };
 }
 
 /* ---------- a pálya: lóherelevél három hordóval ---------- */
