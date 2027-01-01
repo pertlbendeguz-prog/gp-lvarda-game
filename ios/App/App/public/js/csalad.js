@@ -18,14 +18,14 @@ function coatBook(S) {
 /* ---------- törzskönyvi lap: ami akkor is megmarad, ha a ló már nincs a tanyán ---------- */
 const best = h => h.p.indexOf(Math.max(...h.p));
 export function put(S, h) {
-  const o = S.reg[h.id] || {}; return S.reg[h.id] = { ...o, id: h.id, n: h.n, b: h.b, sex: h.sex, g: h.g, sock: h.sock ?? o.sock ?? 0, blaze: h.blaze ?? o.blaze ?? 0, p: [...h.p], calm: h.calm, ...(h.home ? { home: 1 } : {}), ...(h.pid ? { q: h.pid } : {}), ...(h.par ? { pn: h.par } : {}), ...(h.gen ? { gen: h.gen } : {}), ...(h.ln ? { ln: h.ln } : {}), ...(h.ros ? { ros: h.ros } : {}), ...(h.jegy?.length ? { j: h.jegy.length } : {}), ...(o.d ? { d: o.d } : {}) };
+  const o = S.reg[h.id] || {}; return S.reg[h.id] = { ...o, id: h.id, n: h.n, b: h.b, sex: h.sex, g: h.g, mk: h.mk || o.mk || M.marks(h), p: [...h.p], calm: h.calm, ...(h.home ? { home: 1 } : {}), ...(h.pid ? { q: h.pid } : {}), ...(h.par ? { pn: h.par } : {}), ...(h.gen ? { gen: h.gen } : {}), ...(h.ln ? { ln: h.ln } : {}), ...(h.ros ? { ros: h.ros } : {}), ...(h.jegy?.length ? { j: h.jegy.length } : {}), ...(o.d ? { d: o.d } : {}) };
 }
 export const live = (S, id) => S.horses.find(h => h.id === id);
 export const recOf = (S, id) => { const h = typeof id === 'number' ? live(S, id) : null; return h ? put(S, h) : S.reg[id] || ghostOf(S, id); };
 // akinek nem ismerjük a szüleit, annak a tenyésztője lapjáról írjuk be őket: a színük és a képességük illik a csikójukéhoz
 function ghost(c, w) {
-  const r = seeded(c.id + w), B = D.BREEDS[c.b].g, N = w === 'k' ? D.NAMES_K : D.NAMES_M, g = {}; for (const k in c.g) { const a = c.g[k][w === 'k' ? 0 : 1], q = B[k] ?? 0, o = r() < q ? k : 'n'; g[k] = r() < .5 ? a + o : o + a; }
-  const nm = c.pn?.[w === 'k' ? 0 : 1] || N[Math.floor(r() * N.length)], s = w === 'k' ? 1 : -1; return { id: c.id + w, n: nm, b: c.b, sex: w === 'k' ? 'k' : 'm', g, sock: Math.floor(r() * 16), blaze: Math.floor(r() * 4), p: c.p.map((x, i) => clamp(Math.round(x + s * ((hash(c.id + 'p' + i) % 15) - 7) - 2), 15, 97)), calm: clamp(Math.round(c.calm + s * ((hash(c.id + 'c') % 19) - 9)), 5, 99), out: 1 };
+  const r = seeded(c.id + w), B = D.BREEDS[c.b].g, N = w === 'k' ? D.NAMES_K : D.NAMES_M, g = {}; for (const k in c.g) { const a = c.g[k][w === 'k' ? 0 : 1], q = B[k] ?? 0, o = r() < q ? k : 'n'; g[k] = r() < .5 ? a + o : o + a; } Object.assign(g, M.fitGenes(g, c.b));
+  const nm = c.pn?.[w === 'k' ? 0 : 1] || N[Math.floor(r() * N.length)], s = w === 'k' ? 1 : -1; return { id: c.id + w, n: nm, b: c.b, sex: w === 'k' ? 'k' : 'm', g, mk: M.rollMarks(c.b, r, g), p: c.p.map((x, i) => clamp(Math.round(x + s * ((hash(c.id + 'p' + i) % 15) - 7) - 2), 15, 97)), calm: clamp(Math.round(c.calm + s * ((hash(c.id + 'c') % 19) - 9)), 5, 99), out: 1 };
 }
 const ghostOf = (S, id) => { const m = /^(.*)([km])$/.exec(id); if (!m) return null; const c = /^\d+$/.test(m[1]) ? recOf(S, +m[1]) : ghostOf(S, m[1]); return c ? ghost(c, m[2]) : null; };
 export function parents(S, c) { const q = c.q || []; return ['k', 'm'].map((w, i) => (q[i] != null && (live(S, q[i]) || S.reg[q[i]]) ? recOf(S, q[i]) : ghost(c, w))); }
@@ -36,7 +36,7 @@ export const bestOf = r => { const i = best(r); return [i, r.p[i]]; };
 
 /* ---------- színkönyv ---------- */
 export const coatKey = g => M.coatName(g, 8).replace(/almásszürke|fehérszürke|sötétszürke/, 'szürke');
-export const COATS = ['pej', 'fekete', 'sárga', 'szürke', 'fakó', 'izabella', 'füstös fekete', 'krém', 'pejderes', 'vörösderes', 'deres'].flatMap(c => [c, c + ' tarka', c + ' párducfoltos']);
+export const COATS = ['pej', 'fekete', 'sárga', 'szürke', 'fakó', 'izabella', 'füstös fekete', 'krém', 'pejderes', 'vörösderes', 'deres', 'vadas fakó', 'vörösfakó', 'egérfakó'].flatMap(c => [c, c + ' tarka', c + ' párducfoltos']);
 export const coatN = S => COATS.filter(c => S.szk[c]).length;
 
 /* ---------- napló ---------- */
@@ -56,9 +56,9 @@ export const lineSell = (S, h) => { const l = h.ln && lineOf(S, h); return l ? 1
 
 /* ---------- események, a sim.js hívja ---------- */
 // apa felvétele a könyvbe fedeztetéskor (idegen mén is)
-export const sireRec = s => ({ sock: s.sock, blaze: s.blaze, ln: s.ln || null });
+export const sireRec = s => ({ mk: M.marks(s), ln: s.ln || null });
 export function born(S, f, m, s) {
-  put(S, m); if (!S.reg[s.id] && s.id != null) S.reg[s.id] = { id: s.id, n: s.n, b: s.b, sex: 'm', g: s.g, sock: s.sock ?? s.id % 16, blaze: s.blaze ?? s.id % 4, p: [...s.p], calm: s.calm, ...(s.pid ? { q: s.pid } : {}), ...(s.gen ? { gen: s.gen } : {}), ext: 1 };
+  put(S, m); if (!S.reg[s.id] && s.id != null) S.reg[s.id] = { id: s.id, n: s.n, b: s.b, sex: 'm', g: s.g, mk: M.marks(s), p: [...s.p], calm: s.calm, ...(s.pid ? { q: s.pid } : {}), ...(s.gen ? { gen: s.gen } : {}), ext: 1 };
   const l = S.lines.find(x => x.id === (m.ln || s.ln)); if (l) { f.ln = l.id; f.p[l.a] = Math.min(99, f.p[l.a] + LINEB[lineLv(l)]); lineAdd(S, f, 3); }
   put(S, f); S.reg[f.id].d = S.day; const c = coatKey(f.g), nw = !S.szk[c]; log(S, 'szul', f.id, f.n + ' megszületett: ' + m.n + ' és ' + s.n + ' csikója'); if (nw) { S.szk[c] = S.day; M.addGems(S, 2); log(S, 'szin', f.id, 'Új szín a színkönyvben: ' + c); const n = coatN(S); if (n === 11 || n === COATS.length) M.addGems(S, n === 11 ? 20 : 50); }
 }

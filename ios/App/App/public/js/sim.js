@@ -13,6 +13,7 @@ import * as WE from './western.js';
 import * as KA from './kartya.js';
 import * as SZ from './szena.js';
 import * as UG from './ugeto.js';
+import { rollGenes, rollMarks, marks, foalGenes, foalMarks, fitGenes, has, coatOf, upgradeSzin } from './szin.js';
 export * from './gazda.js';
 export * from './birtok.js';
 export * from './mozgas.js';
@@ -25,6 +26,7 @@ export * from './kartya.js';
 export * from './szena.js';
 export * from './ugeto.js';
 export * from './fogadas.js';
+export * from './szin.js';
 export * as P from './palya.js';
 export * as K from './csalad.js';
 export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -40,23 +42,6 @@ export const lvE = l => l <= 3 ? l : 3 + (l - 3) * .5; // a magasabb szintek má
 let hush = false; // csendes javítás közben nem szól a felületnek
 export const emit = (k, d) => hush || listener(k, d);
 
-/* ---------- genetika ---------- */
-const DOM = { E: 'E', A: 'A', C: 'C', G: 'G', T: 'T', R: 'R', L: 'L' }; // L: párducfolt; a 3.6 előtti lovakban még nincs benne, ott üresnek számít
-const al = (k, dom) => dom ? k : 'n';
-export function rollGenes(bk) { const p = D.BREEDS[bk].g, g = {}; for (const k in DOM) { const q = p[k] ?? 0; g[k] = al(k, R() < q) + al(k, R() < q); } return g; }
-export const has = (g, k) => !!g[k] && (g[k][0] === k || g[k][1] === k);
-export const dbl = (g, k) => !!g[k] && g[k][0] === k && g[k][1] === k;
-export function coatName(g, age = 8) {
-  const e = has(g, 'E'), a = has(g, 'A'), c = has(g, 'C'), cc = dbl(g, 'C');
-  let n = cc ? 'krém' : !e ? (c ? 'izabella' : 'sárga') : a ? (c ? 'fakó' : 'pej') : (c ? 'füstös fekete' : 'fekete');
-  if (has(g, 'R')) n = n === 'sárga' ? 'vörösderes' : n === 'pej' ? 'pejderes' : 'deres';
-  if (has(g, 'G')) n = age < 4 ? 'sötétszürke' : age < 9 ? 'almásszürke' : 'fehérszürke';
-  if (has(g, 'L')) n = n + ' párducfoltos'; else if (has(g, 'T')) n = n + ' tarka';
-  return n;
-}
-const cross = (a, b) => { const g = {}; for (const k in DOM) g[k] = (a[k] || 'nn')[irnd(0, 1)] + (b[k] || 'nn')[irnd(0, 1)]; return g; };
-export function foalColors(a, b) { const m = {}; const N = 400; for (let i = 0; i < N; i++) { const n = coatName(cross(a, b)).replace(/almásszürke|fehérszürke|sötétszürke/, 'szürke'); m[n] = (m[n] || 0) + 1 / N; } return Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, 5); }
-
 /* ---------- lovak és emberek ---------- */
 export function makeHorse(S, o = {}) {
   const bk = o.b || pick(Object.keys(D.BREEDS)), B = D.BREEDS[bk], age = o.age ?? irnd(3, 14), sex = o.sex || pick(['k', 'k', 'm', 'h']);
@@ -64,7 +49,7 @@ export function makeHorse(S, o = {}) {
   const p = o.p || B.p.map(x => clamp(Math.round(x + q + gauss() * 9), 20, 97));
   const exp = clamp((age - 2.5) / 8, 0, 1);
   const v = o.v || p.map(x => Math.round(clamp(x * (.18 + .38 * exp + R() * .12), 5, x)));
-  return { id: S.nid++, n: o.n || pick(sex === 'k' ? D.NAMES_K : D.NAMES_M), b: bk, sex, age, g: o.g || rollGenes(bk), sock: irnd(0, 15), blaze: irnd(0, 3), p, v,
+  const g = o.g || rollGenes(bk); return { id: S.nid++, n: o.n || pick(sex === 'k' ? D.NAMES_K : D.NAMES_M), b: bk, sex, age, g, mk: o.mk || (o.x?.sock == null ? rollMarks(bk, R, g) : marks({ id: o.x.id ?? 1, b: bk, g, ...o.x })), p, v,
     calm: o.calm ?? Math.round(clamp(B.calm + gauss() * 12 + (age > 10 ? 6 : 0), 5, 99)), en: o.en ?? irnd(75, 95), mood: 75, hp: 90, clean: o.clean ?? 80, bond: {}, plan: null, own: true, edu: {}, jegy: [], ep: null, busy: null, sick: 0, care: 0, treat: 0, prac: 0, trained: 0, ros: 0, ...o.x };
 }
 export const adult = h => h.age >= 3;
@@ -81,7 +66,7 @@ function makeStud(S) { const h = makeHorse(S, { sex: 'm', age: irnd(6, 14), q: r
 function makeBoarder(S) {
   const want = clamp(1 + Math.floor(S.rep / 220 + R()), 1, 5);
   const h = makeHorse(S, { q: rnd(-4, 6) }); h.own = false; h.owner = person(); h.want = want; h.fee = Math.round((11e3 + want * 5e3 + R() * 4e3) / 500) * 500; h.sat = 75;
-  if (S.b.rideg && R() < .4) { h.b = pick(['hucul', 'hafling', 'conne', 'noniusz', 'mura', 'quarter', 'shetl', 'musztang', 'criollo', 'appa']); h.g = rollGenes(h.b); h.rb = 1; h.fee = Math.round((5e3 + want * 1500 + R() * 2e3) / 500) * 500; } return h; // rideg bértartást kereső gazda
+  if (S.b.rideg && R() < .4) { h.b = pick(['hucul', 'hafling', 'conne', 'noniusz', 'mura', 'quarter', 'shetl', 'musztang', 'criollo', 'appa']); h.g = rollGenes(h.b); h.mk = rollMarks(h.b, R, h.g); h.rb = 1; h.fee = Math.round((5e3 + want * 1500 + R() * 2e3) / 500) * 500; } return h; // rideg bértartást kereső gazda
 }
 export function newGame(name) {
   const S = { v: 2, name: name || 'GP Lovarda', day: 1, t: D.DAY_START, phase: 'day', money: 450e3, rep: 30, nid: 1, horses: [], riders: [], guests: [], market: [], studs: [], board: [], appl: [],
@@ -105,7 +90,7 @@ export function upgrade(S) {
     let back = 0; S.deco = S.deco.filter(d => { const hit = Object.values(D.SITES).some(([x, z, w, q]) => Math.abs(d.x - x) < w / 2 + D.DECO[d.k].r && Math.abs(d.z - z) < q / 2 + D.DECO[d.k].r); if (hit) back += D.DECO[d.k].c || 0; return !hit; });
     if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Új telket mértek ki, ezért néhány díszed árát visszakaptad: ' + ft(back) + '.', k: '' }); } calcBeauty(S); S.rev = 3; S.news = 1;
   }
-  if ((S.rev || 2) < 4) { S.news = old ? 3 : 2; S.rev = 4; } S.gem ??= 10; S.hayPrice0 ??= S.hayPrice; F.upgrade5(S); F.upgrade6(S); Q.upgrade7(S); const r9 = S.rev < 9, r0 = S.rev; N.upgrade8(S); K.upgradeTree(S); E9.upgrade9(S); FE.upgradeFeed(S); KO.upgradeFalu(S); PA.upgradePal(S); TI.upgradeTitok(S); WE.upgradeWest(S); UG.upgradeUg(S);
+  if ((S.rev || 2) < 4) { S.news = old ? 3 : 2; S.rev = 4; } S.gem ??= 10; S.hayPrice0 ??= S.hayPrice; F.upgrade5(S); F.upgrade6(S); Q.upgrade7(S); const r9 = S.rev < 9, r0 = S.rev; N.upgrade8(S); K.upgradeTree(S); E9.upgrade9(S); FE.upgradeFeed(S); KO.upgradeFalu(S); PA.upgradePal(S); TI.upgradeTitok(S); WE.upgradeWest(S); UG.upgradeUg(S); upgradeSzin(S);
   // 3.2: a régi sorszámok az új célok közé csúsznak; a 9-esnél régebbi mentéseket a korábbi lépések már a helyükre tették
   if (S.rev < 10) { if (r0 === 9) { const was = D.GOALS.filter(g => !(g[6] > 5)), at = was[S.goal]; S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1; } S.rev = 10; S.n32 = 1; }
   // 3.6: western és kártyák
@@ -216,7 +201,7 @@ export function suits(S, g, h) {
   if (S.beauty > 20) add(Math.min(10, S.beauty / 20), 'Szép tanya'); if (L.ter) q = Math.min(clamp(q), N.therMax(h));
   return { q: clamp(q), stars: clamp(Math.floor(q / 19) + 1, 1, 5), why: why.sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])) };
 }
-export const wishOk = (w, h) => w === 'szurke' ? has(h.g, 'G') : w === 'sotet' ? /fekete/.test(coatName(h.g, h.age)) : w === 'poni' ? size(h) < .9 : w === 'nagy' ? size(h) >= 1.01 : w === 'nyugodt' ? h.calm >= 75 : h.clean >= 80;
+export const wishOk = (w, h) => w === 'szurke' ? has(h.g, 'G') : w === 'sotet' ? /fekete/.test(coatOf(h)) : w === 'poni' ? size(h) < .9 : w === 'nagy' ? size(h) >= 1.01 : w === 'nyugodt' ? h.calm >= 75 : h.clean >= 80;
 export const enUse = (S, h) => S.guests.filter(g => g.h === h.id && g.s === 'wait').reduce((a, g) => a + lessonEn(S, g.k, h), 0);
 export const enLeft = (S, h, g) => h.en - S.guests.filter(x => x !== g && x.h === h.id && x.s === 'wait').reduce((a, x) => a + lessonEn(S, x.k, h), 0) - (g ? lessonEn(S, g.k, h) : 0);
 export function canWork(S, h) { return adult(h) && h.own && !h.sick && !(h.preg && h.preg.due - S.day < 5) && !retired(h); }
@@ -340,7 +325,7 @@ function nightOne(S, h, c) {
 }
 function nightFoal(S, h, notes) {
   if (!h.preg || S.day < h.preg.due) return;
-  const f = birth(S, h); if (F.room(S)) { if (h.out && F.outN(S) < F.outCap(S)) f.out = 1; else F.settle(S, f); S.horses.push(f); S.st.foals++; notes.push(['good', 'Megszületett ' + f.n + '! ' + cap(coatName(f.g, 5)) + ' ' + (f.sex === 'k' ? 'kancacsikó' : 'méncsikó') + '.']); S.born = [S.born || []].flat().concat(f.id); } else { const p = Math.round(value(f) * .8 / 1e3) * 1e3; pay(S, p, 'Csikó'); S.st.foals++; notes.push(['', 'Csikó született, de nem volt neki hely, ezért jó helyre eladtad: ' + ft(p) + '.']); } h.preg = null;
+  const f = birth(S, h); if (F.room(S)) { if (h.out && F.outN(S) < F.outCap(S)) f.out = 1; else F.settle(S, f); S.horses.push(f); S.st.foals++; notes.push(['good', 'Megszületett ' + f.n + '! ' + cap(coatOf(f, 5)) + ' ' + (f.sex === 'k' ? 'kancacsikó' : 'méncsikó') + '.']); S.born = [S.born || []].flat().concat(f.id); } else { const p = Math.round(value(f) * .8 / 1e3) * 1e3; pay(S, p, 'Csikó'); S.st.foals++; notes.push(['', 'Csikó született, de nem volt neki hely, ezért jó helyre eladtad: ' + ft(p) + '.']); } h.preg = null;
 }
 function nightEnd(S, notes, grant) {
   F.nightAfter(S, notes); N.nightNote(S, notes);
@@ -362,8 +347,8 @@ export function mendNight(S) {
 }
 export const cap = s => s[0].toUpperCase() + s.slice(1);
 function birth(S, m) {
-  const f = m.preg.sire, b = R() < .5 ? m.b : f.b, kin = m.preg.kin ? 8 : 0, bonus = foalBonus(S, kin) + FE.feedFoal(m) + (m.star ? 4 : 0) + (f.star ? 4 : 0);
-  const h = makeHorse(S, { b, age: 0, sex: R() < .5 ? 'k' : 'm', g: cross(m.g, f.g), p: m.p.map((x, i) => Math.round(clamp((x + f.p[i]) / 2 + 2.5 + bonus + gauss() * 9, 20, 99))), v: [3, 3, 3], calm: Math.round(clamp((m.calm + f.calm) / 2 - kin + gauss() * 12, 5, 99)), clean: 90 });
+  const f = m.preg.sire, { b, g } = foalGenes(m, f), kin = m.preg.kin ? 8 : 0, bonus = foalBonus(S, kin) + FE.feedFoal(m) + (m.star ? 4 : 0) + (f.star ? 4 : 0);
+  const h = makeHorse(S, { b, age: 0, sex: R() < .5 ? 'k' : 'm', g, mk: foalMarks(b, m, f, g), p: m.p.map((x, i) => Math.round(clamp((x + f.p[i]) / 2 + 2.5 + bonus + gauss() * 9, 20, 99))), v: [3, 3, 3], calm: Math.round(clamp((m.calm + f.calm) / 2 - kin + gauss() * 12, 5, 99)), clean: 90 });
   h.home = 1; h.par = [m.n, f.n]; h.gen = 1 + Math.max(m.gen || 0, f.gen || 0); h.pid = [m.id, f.id]; K.born(S, h, m, f); S.br += clamp((avgP(h) - 55) / 5, 0, 8); return h;
 }
 export const foalBonus = (S, kin = 0) => [0, 0, 3, 4, 5][S.b.foal] + (S.b.vet ? 1 : 0) + rank(S) + KA.kaV(S, 'csiko') - kin;
@@ -500,7 +485,7 @@ export function importV1(o) {
   const cap20 = (o.horses || []).slice(0, 20); S.b.stable = D.BOXES.findIndex(n => n >= Math.max(3, cap20.length)) + 1; S.horses = [];
   for (const x of cap20) {
     const bk = BK[(x.breed || '').toLowerCase()] || 'sport', c = C[x.color] || C.pej, g = { E: c[0], A: c[1], C: 'nn', G: 'nn', T: 'nn', R: 'nn' }; if (c[2]) g[c[2]] = c[2] + 'n';
-    const q = ((x.quality || 3) - 3) * 6, h = makeHorse(S, { n: String(x.name || 'Ló').slice(0, 24), b: bk, sex: x.gender === 'kanca' ? 'k' : 'm', age: clamp(x.age || 0, 0, 24), g, q }); h.v = h.p.map(p => Math.round(clamp(p * clamp(x.training || 0) / 100 * .7, 3, p)));
+    const q = ((x.quality || 3) - 3) * 6, h = makeHorse(S, { n: String(x.name || 'Ló').slice(0, 24), b: bk, sex: x.gender === 'kanca' ? 'k' : 'm', age: clamp(x.age || 0, 0, 24), g: fitGenes(g, bk), q }); h.v = h.p.map(p => Math.round(clamp(p * clamp(x.training || 0) / 100 * .7, 3, p)));
     if (x.type === 'boarded') { h.own = false; h.owner = person(); h.want = 2; h.fee = 18e3; h.sat = 75; } S.horses.push(h);
   }
   if (!S.horses.length) S.horses = newGame().horses;
