@@ -40,7 +40,7 @@ export const feedPrice = (S, k) => Math.max(50, Math.round(S.fdp[k] * (1 - feedC
 export const feedCost = S => KS.reduce((a, k) => a + feedDay(S, k) * feedPrice(S, k), 0);
 export function buyFeed(S, k, n, quiet) { n = Math.min(Math.floor(n), feedCap(S) - S.fdk[k]); const c = n * feedPrice(S, k); if (n <= 0 || S.money < c) return 0; M.pay(S, -c, 'Takarmány'); S.fdk[k] += n; if (!quiet) M.emit('hay', n); return n; }
 export function feedMorning(S) {
-  const s = M.seasonOf(S), R = () => .92 + Math.random() * .18; S.fdp = { z: Math.round(900 * [1.05, 1, .85, 1.15][s] * R() / 10) * 10, l: Math.round(1100 * [1, .85, 1, 1.25][s] * R() / 10) * 10, r: Math.round(500 * [1.15, 1, .8, 1.1][s] * R() / 10) * 10 };
+  const s = M.seasonOf(S), R = () => .92 + Math.random() * .18; S.fdp = { z: Math.round(900 * [1.05, 1, .85, 1.15][s] * R() * M.feedMul(S, 'z') / 10) * 10, l: Math.round(1100 * [1, .85, 1, 1.25][s] * R() * M.feedMul(S, 'l') / 10) * 10, r: Math.round(500 * [1.15, 1, .8, 1.1][s] * R() * M.feedMul(S, 'r') / 10) * 10 };
   if (S.fdo) for (const k of KS) { const n = feedDay(S, k); if (n && S.fdk[k] < n * 2) buyFeed(S, k, Math.min(n * 5 - S.fdk[k], Math.max(0, S.money * .3) / feedPrice(S, k)), true); }
 }
 /* ---------- este: a sim.js endDay hívja ---------- */
