@@ -103,6 +103,8 @@ export function upgrade(S) {
   if (S.rev < 10) { if (r0 === 9) { const was = D.GOALS.filter(g => !(g[6] > 5)), at = was[S.goal]; S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1; } S.rev = 10; S.n32 = 1; }
   // 3.6: western és kártyák
   const o36 = S.rev < 11; if (o36) { const was = D.GOALS.filter(g => !(g[6] > 6)), at = was[S.goal]; S.goal = at ? D.GOALS.indexOf(at) : D.GOALS.indexOf(was[was.length - 1]) + 1; S.rev = 11; if (S.day > 1) S.n36 = 1; } KA.upgradeKa(S, o36 && S.day > 1);
+  // 3.7: bálatelep
+  F.upgradeBala(S); if (S.rev < 12) { S.rev = 12; if (S.day > 1 && !o36) S.n37 = 1; }
   if (r9 && (S.news === 89 || S.news === 9)) S.news8 = F.trackAll(S); return S;
 }
 
@@ -110,7 +112,7 @@ export function upgrade(S) {
 export const seasonOf = S => Math.floor((S.day - 1) / D.SEASON_DAYS) % 4;
 export const yearOf = S => Math.floor((S.day - 1) / (D.SEASON_DAYS * 4)) + 1;
 export const dayOf = S => (S.day - 1) % D.SEASON_DAYS + 1;
-export const hayCap = S => D.HAYCAP[S.b.hay - 1];
+export const hayCap = S => D.HAYCAP[S.b.hay - 1] + D.BALA[S.b.bala || 0];
 export const riderCap = S => 1 + S.b.club * 3 + (S.assoc ? S.assoc.lv : 0);
 export const skill = (S, k) => S.staff[k] ? S.sl[k] || 1 : 0; // képzési szint, 0 ha nincs ilyen ember
 export const on = (S, k) => S.staff[k] > 0 && S.auto[k] !== 0;
@@ -293,7 +295,7 @@ export function endDay(S) {
   S.phase = 'eve'; const n = S.horses.length, notes = [], season = seasonOf(S);
   for (const g of S.guests) if (g.s === 'wait') { g.s = 'miss'; addRep(S, -3); }
   // széna
-  const need = F.hayNeed(S), eat = Math.min(S.hay, need), hungry = Math.min(n, Math.ceil((need - eat) / need * n)); S.hay -= eat; FE.feedNight(S, notes); if (hungry) notes.push(['bad', hungry + ' lónak nem jutott széna. Rendelj a Lovak lapon.']);
+  const need = F.hayNeed(S), eat = Math.min(S.hay, need), hungry = Math.min(n, Math.ceil((need - eat) / need * n)); S.hay -= eat; S.hown = F.hayOwn(S); FE.feedNight(S, notes); if (hungry) notes.push(['bad', hungry + ' lónak nem jutott széna. Rendelj a Lovak lapon.']);
   // bértartás
   let bi = 0; for (const h of S.horses) if (!h.own && !h.job) { bi += h.fee; h.sat = clamp(h.sat + (h.clean > (h.rb ? 25 : 50) ? 3 : -8) + (h.mood > 55 ? 3 : -7) + (h.rb ? S.b.rideg * 2 >= h.want ? 2 : -4 : S.b.stable + S.b.paddock >= h.want + 1 ? 2 : -5) + (h.sick ? h.told ? 2 : -12 : 0)); if (h.sick && !h.told) notes.push(['bad', h.owner + ' haragszik, mert nem szóltál neki, hogy beteg a lova: ' + h.n + '.']); }
   if (bi) pay(S, bi, 'Bértartás');
@@ -375,7 +377,7 @@ export function dropRider(S, r) { S.riders.splice(S.riders.indexOf(r), 1); S.hor
 export function hire(S, k, d) { const n = S.staff[k] + d; if (n < 0 || n > D.STAFF[k].max || d > 0 && hireProblem(S, k)) return false; S.staff[k] = n; goals(S); return true; }
 export function hireProblem(S, k) { const s = D.STAFF[k]; return s.rep && S.rep < s.rep ? (s.rep / 200).toFixed(1).replace('.', ',') + ' csillag kell' : s.need && !S.b[s.need] ? D.BUILD[s.need].n + ' kell' : ''; }
 export function trainStaff(S, k) { const l = S.sl[k] || 1, c = D.TRAIN[l]; if (!S.staff[k] || c == null || S.money < c) return false; pay(S, -c, 'Képzés'); S.sl[k] = l + 1; note(S, D.STAFF[k].n + ': ' + (l + 1) + '. képzési szint.', 'good'); return true; }
-export function buyHay(S, n, quiet) { n = Math.min(n, hayCap(S) - S.hay); if (n <= 0 || S.money < n * S.hayPrice) return false; pay(S, -n * S.hayPrice, 'Széna'); S.hay += n; if (!quiet) emit('hay', n); return true; }
+export function buyHay(S, n, quiet) { n = Math.min(n, hayCap(S) - S.hay); if (n <= 0 || S.money < n * S.hayPrice) return false; pay(S, -n * S.hayPrice, 'Széna'); S.hown = F.hayOwn(S); S.hay += n; if (!quiet) emit('hay', n); return true; }
 export function placeDeco(S, k, x, z, r = 0) { const d = D.DECO[k]; if (d.g) { if (S.free[k] > 0) S.free[k]--; else if (!spend(S, d.g)) return false; } else { if (S.money < d.c) return false; pay(S, -d.c, 'Díszek'); } S.st.decos++; S.deco.push({ k, x, z, r }); calcBeauty(S); goals(S); emit('deco', k); return true; }
 export function removeDeco(S, i) { const d = S.deco[i]; S.deco.splice(i, 1); if (D.DECO[d.k].g) S.free[d.k] = (S.free[d.k] || 0) + 1; else pay(S, D.DECO[d.k].c * .5, 'Díszek'); calcBeauty(S); }
 export function calcBeauty(S) { const c = {}; S.beauty = Math.round(S.deco.reduce((a, d) => { c[d.k] = (c[d.k] || 0) + 1; return a + D.DECO[d.k].b * Math.pow(.88, c[d.k] - 1); }, 0)); }
