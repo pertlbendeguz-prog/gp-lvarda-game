@@ -11,12 +11,14 @@ export function upgradeKa(S, old) {
   for (const k of ['ladak', 'kupc']) S.st[k] ??= 0;
   for (const k in K.c) if (!D.CARD[k]) delete K.c[k]; K.on = K.on.filter(k => K.c[k]);
   if (nw && old) { K.ch.fa += 1; K.ch.ezust += 1; if (S.goal > 30) K.ch.arany += 1; if (S.goal > 75) K.ch.bajnok += 1; } // a régi lovardák köszöntő ajándéka
+  // 3.8.6: a patkolókovács zöld lapból legendás lett; aki már megkapta, első szintű legendásként viszi tovább, a képzés ára visszajár, a többi lapjáért pecsét
+  if (!K.pk) { K.pk = 1; const c = K.c.zoli; if (c) { let m = 0, n = c.n; for (let i = 0; i < c.l - 1; i++) { m += D.KAFT[1] * D.KAMUL[i]; n += D.KAN[1][i]; } S.money += m; K.pe += n * D.KAPE[1]; K.c.zoli = { l: 1, n: 0, w: 1 }; S.log.unshift({ d: S.day, x: 'Peti, a patkolókovács legendás lett.' + (m ? ' A képzése ára visszajárt: ' + M.ft(m) + '.' : ''), k: 'good' }); } }
   calcKa(S);
 }
 
 /* ---------- hatások ---------- */
 export const kaMul = l => 1 + .25 * (l - 1);
-export const kaBase = (k, i, l = 1) => { const c = D.CARD[k], E = D.KAEFF[c.e[i]], v = E.v[c.r] * (i ? .5 : 1) * kaMul(l); return E.int ? Math.max(1, Math.round(v)) : Math.round(v * 10) / 10; };
+export const kaBase = (k, i, l = 1) => { const c = D.CARD[k], E = D.KAEFF[c.e[i]], v = Math.min(E.m ?? 1e9, E.v[c.r] * (i ? .5 : 1) * kaMul(l)); return E.int ? Math.max(1, Math.round(v)) : Math.round(v * 10) / 10; };
 export const kaTeam = S => { const n = {}; for (const k of S.ka.on) n[D.CARD[k].t] = (n[D.CARD[k].t] || 0) + 1; return n; };
 export const osszMul = n => D.OSSZ.reduce((a, [q, m]) => n >= q ? m : a, 1);
 export function calcKa(S) {
