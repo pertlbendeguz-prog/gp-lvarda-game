@@ -2,7 +2,7 @@
 import * as A from './art.js';
 import * as D from './data.js';
 import * as M from './sim.js';
-import './telep.js';
+import { wrapped } from './telep.js';
 import './truck.js';
 import { marks, ringAt } from './telepek.js';
 import { westAt, WAC, WPATH } from './westerntelep.js';
@@ -14,7 +14,7 @@ import { Team } from './kocsi.js';
 import { CampLife } from './tabor.js';
 import { Fields } from './field.js';
 import { carve, GLSL as WGL, BANK, landRows, rowShift, stream, shore, Ducks, POND, WL } from './patak.js';
-import { makeSky, makeLand, makeSun, bakeEnv, Splat, Grass, Leaves, TM, QL, QLV, quality, Weather, WET, SNOW } from './look.js';
+import { makeSky, makeLand, makeSun, bakeEnv, Splat, Grass, Leaves, TM, QL, QLV, quality, Weather, WET, SNOW, setDry } from './look.js';
 export { makeSky, makeLand, makeSun, bakeEnv, Splat, Grass, TM, QL, QLV, quality, Weather, WET, SNOW };
 const { T, C, Kit, seed } = A, V2 = (x, z) => ({ x, z }), lerp = (a, b, t) => a + (b - a) * t, clamp = M.clamp, ss = T.MathUtils.smoothstep;
 
@@ -31,7 +31,8 @@ export const PLOT = { // középpont, forgatás, helyigény (sz, m), kamera-táv
   ...Object.fromEntries(Object.entries(D.SITES11).map(([k, [x, z, w, d]]) => [k, [x, z, 0, w, d, 48]])),
 };
 const FLAT = { round: 1, paddock: 1, sand: 1, jump: 1, trail: 2, foal: 1, rideg: 1, galopp: 2, fogat: 1, camp: 1, western: 2 }, OPEN = { bala: 1, therapy: 1, walker: 1, truck: 1, hay: 2, solar: 2 }; // építkezéskor: FLAT: pálya vagy karám, nincs fala (2: a közepe bővítéskor is szabad); OPEN: bővítéskor nem kell elé állvány (2: nyitott az eleje, az állvány az eresz elé kerül)
-export const LV = (S, k) => k === 'assoc' ? S.assoc?.lv || 0 : k === 'coop' ? S.coop?.lv || 0 : S.b[k] || 0; // az egyesület és a szövetkezet szintje nem az épületek között van
+const PI2 = Math.PI / 2, WRP = [-3.4, -33.2];
+export const LV = (S, k) => k === 'assoc' ? S.assoc?.lv || 0 : k === 'coop' ? S.coop?.lv || 0 : k === 'bala' ? Math.max(0, S.b.hay - 6) : k === 'hay' ? Math.min(10, S.b.hay) : S.b[k] || 0; // az egyesület és a szövetkezet szintje nem az épületek között van; a szénatároló a 7. szinttől a mellette lévő telken bővül
 const IN = { stable: 1, barn: 1, big: 1, hall: 1 }; // itt a ló bent van, kívülről nem látszik
 const PAD = [[-32, 8, 20, 16], [-32, -11, 20, 16], [-32, 26, 20, 14]], HUB = [0, 2], RID = [-55, -66, 36, 32], SHOWN = 20; // RID: a ridegszállás legelője; SHOWN: ennyi ló van egyszerre a karámokban
 const RBLOCK = l => [[-60, -82.5, 5 + Math.min(3, l) * 1.6], ...(l > 2 ? [[-42.5, -81.5, 5.4], [-46, -59, 1.8], [-43.2, -59, 1.8]] : []), ...(l > 3 ? [[-69.5, -55.5, 5.6]] : []), ...(l > 4 ? [[-53, -65.5, 6.6]] : [])]; // beállók és kút: ezeket kikerülik
@@ -83,23 +84,25 @@ export class World {
   drop(a) { this.ride(a, false); free(a.o); this.life.remove(a.o); }
   /* ---- felépítés ---- */
   sync(first) {
-    const S = this.S, s = M.seasonOf(S); if (s !== this.season) { this.season = s; this.buildLand(s); this.wipe(); this.dk = ''; first = true; }
+    const S = this.S, s = M.seasonOf(S); const dr = M.dry(S); if (s !== this.season || dr !== this.dr) { this.season = s; this.dr = dr; setDry(dr); this.buildLand(s); this.wipe(); this.dk = ''; first = true; }
     let paint = first; for (const k in PLOT) { const lv = LV(S, k), key = lv + ''; if (this.bk[k]?.key === key) continue; paint = true; const old = this.bk[k]; if (old) { dispose(old.o); this.built.remove(old.o); } const o = this.makeB(k, lv); o.userData.plot = k; this.built.add(o); this.bk[k] = { key, o, pop: first || !old ? 1 : 0 }; }
     this.syncWorks(); const dk = JSON.stringify(S.deco) + s; if (dk !== this.dk) { this.dk = dk; dispose(this.decos); this.decos.clear(); A.setSeason(s); S.deco.forEach((d, i) => { const o = A.DECO3D[d.k](); o.position.set(d.x, 0, d.z); o.rotation.y = d.r; o.userData.deco = i; this.decos.add(o); }); paint = true; } if (paint) { this.paint(); if (this.lamps) this.lamps.dirty = true; }
     if (this.name !== S.name || this.tk !== this.bk.truck.o) { this.name = S.name; this.tk = this.bk.truck.o; this.sign(); }
-    this.fields.sync(S, s); M.boxNos(S);
+    this.fields.sync(S, s); this.wraps(S); M.boxNos(S);
     const ids = new Set(S.horses.map(h => h.id)); for (const [id, a] of this.act) if (!ids.has(id)) { this.drop(a); this.act.delete(id); }
     S.horses.forEach((h, i) => { let a = this.act.get(h.id); const k = Math.floor(h.age * (h.age < 3 ? 3 : 1)) + (S.col || '') + (h.pad || ''); if (a && a.k !== k) { const o = A.makeHorse3D({ ...h, col: M.colHex(S) }); o.position.copy(a.o.position); o.rotation.copy(a.o.rotation); this.drop(a); a.o = o; a.k = k; a.rider = null; this.life.add(o); o.userData.horse = h.id; } if (!a) { a = { h, k, o: A.makeHorse3D({ ...h, col: M.colHex(S) }), place: this.hm(h), path: null, mode: 'idle', ph: Math.random(), wait: 0, tx: null }; a.o.userData.horse = h.id; a.o.position.set(...(h.out ? this.spot(RID, h.id) : [0, 0, -10.6])); a.o.visible = !!h.out; this.life.add(a.o); this.act.set(h.id, a); } a.h = h; a.n = i; }); // n: a ló sorszáma; az i az útpontoké, azt itt nem szabad felülírni
     { let i = 0; for (const a of this.act.values()) a.r = !a.h.out && !(S.b.foal && (a.h.age < 3 || a.h.preg)) ? i++ : 0; this.rota = Math.max(1, Math.ceil(i / SHOWN)); } // sok lónál csapatokban, váltva mennek ki
     this.syncStaff();
   }
+  // becsomagolt szenázsbálák a szénatároló mellett: annyi, amennyi a készlethez illik
+  wraps(S) { const n = M.szBales(S); if (n === this.wn) return; this.wn = n; if (this.wrp) { dispose(this.wrp); this.scene.remove(this.wrp); this.wrp = null; } if (!n) return; const k = new Kit(); for (let i = 0; i < n; i++) wrapped(k, i < 6 ? -(i % 3) * 1.34 : -.67 - (i - 6) % 2 * 1.34, i < 6 ? 0 : 1.08, i < 6 ? (i / 3 | 0) * 1.36 : i === 8 ? 1.36 : 0, PI2); this.wrp = new T.Group(); this.wrp.add(k.mesh()); this.wrp.position.set(WRP[0], 0, WRP[1]); this.scene.add(this.wrp); }
   // építkezések: amíg egy épület készül, állvány és anyag áll a telkén; üres telken a falak a munkával együtt nőnek
   syncWorks() {
     const S = this.S, E = S.epit || {}; for (const k in this.wk) { const w = this.wk[k]; if (E[k] && w.l === S.b[k]) continue; dispose(w.o); this.works.remove(w.o); delete this.wk[k]; }
-    for (const k in E) if (PLOT[k] && !this.wk[k]) {
-      const l = S.b[k], pad = k === 'paddock' && PAD[l < PAD.length ? l : 0], [x, z] = pad || PLOT[k], [w, d] = pad ? [pad[2], pad[3]] : PLOT[k].slice(3), flat = FLAT[k]; let up = null, y = flat ? 2.4 : 4.2;
+    for (const e in E) if (PLOT[e] && !this.wk[e]) {
+      const k = e === 'hay' && S.b.hay > 5 ? 'bala' : e, l = LV(S, k), pad = k === 'paddock' && PAD[l < PAD.length ? l : 0], [x, z] = pad || PLOT[k], [w, d] = pad ? [pad[2], pad[3]] : PLOT[k].slice(3), flat = FLAT[k]; let up = null, y = flat ? 2.4 : 4.2;
       if (l && flat !== 2) { const b = new T.Box3().setFromObject(this.bk[k].o), W = Math.min(14, (b.max.x - b.min.x) * .6), X = clamp((b.max.x + b.min.x) / 2 - x, -3, 3), low = flat || OPEN[k] === 1, wall = low ? null : OPEN[k] ? b.max.z : this.wall(k, x + X, W); up = { x: pad ? 0 : X, w: low ? Math.min(W, 9) : W, h: wall == null ? 0 : Math.min(6, Math.max(2.6, b.max.y * .6)), z: wall != null ? wall - z + .15 : pad ? d / 2 + .3 : b.max.z - z + .2 }; if (up.h) y = up.h + .9; }
-      const o = A.worksite(w, d, up, flat); o.position.set(x, 0, z); o.userData.plot = k; this.works.add(o); this.wk[k] = { l, o, at: [x, z + (up?.h ? up.z : 0), y] };
+      const o = A.worksite(w, d, up, flat); o.position.set(x, 0, z); o.userData.plot = k; this.works.add(o); this.wk[e] = { l: S.b[e], o, at: [x, z + (up?.h ? up.z : 0), y] };
     }
   }
   // hol a homlokzat: elölről öt sugár, fejmagasság fölött; ami messze kilóg (tornác, lámpa), azt kihagyja
@@ -117,7 +120,7 @@ export class World {
   paint() {
     const S = this.S, p = this.splat; p.reset(); const R = (q, w, v = .95) => p.curve(q, w, 0, v);
     R([[0, 60], [0, 46], [1.5, 30], [2, 14], [0, 2], [0, -7]], 4); R([[0, 3], [-6, 5.9], [-20, 6.3], [-22.5, 8]], 2.8); R([[-20, -12], [-20, 6], [-20, 27]], 2.3); R([[2, 14], [5.2, 17.4], [8.4, 18]], 2.5); R([[0, 0], [6, -5], [19, -5.5], [48, -5.5], [56, -15]], 2.6); R([[2, 31], [15, 32], [28.5, 32], [28.7, 22], [28.8, 13], [31, 13]], 2.4); R([[28.4, -5.4], [29, 3], [28.8, 13]], 2.2); R([[-20, 17.5], [-46, 17.5], [-46.5, 2], [-49, 2]], 2.1); R([[33, -5.5], [33, -10]], 4); R([[-2, 34], [-6, 36]], 2.8); R([[-22.6, 35.4], [-20.4, 32.6], [-20, 26]], 1.9); R([[-20, -10], [-20.6, -19], [-18, -25.5], [-14, -27]], 2); R([[-46.5, 3], [-46.6, -12], [-48.5, -20], [-54, -23.5]], 2); R([[62, 54], [62, 48], [62, 42.5]], 2.4); p.disc(0, -3.4, 12.6, 5.2, 0, .95);
-    R([[-20.8, -19], [-22.9, -29], [-23.1, -34], [-20.5, -45.5], [-9, -51.6], [2, -52.6], [2, -56]], 3); R([[2, -51.8], [14, -50.6], [34, -47.4], [60, -46.8], [60, -51]], S.b.big ? 3 : 2.2, S.b.big ? .95 : .6); R([[-22, -43], [-26, -50], [-34, -54.6], [-37, -55]], 2.5); R([[-46.4, 17.5], [-49.5, 24], [-54, 29.5], [-57, 32]], 2.2); R([[-21, -20], [-22.6, -26.5], [-27.6, -29.6]], S.b.walker ? 2.6 : 1.6, S.b.walker ? .95 : .5); if (S.b.solar) R([[26, 32.4], [27.4, 38], [28.4, 44.4], [33, 45.8], [41, 45.6]], 2.3); if (S.b.therapy) R([[-46.4, 17.5], [-50, 21.6], [-62, 22.2], [-68, 24.4], [-70.5, 30]], 2.2); if (S.b.western) R([[47, -5.5], [62, -4.4], [76, -3.6], [88, -3.6], [94, -3.6]], 2.6); if (S.b.bala) R([[32, -47.6], [32, -44], [31.4, -38]], 2.6); if (S.b.camp) R([[-49, -20.2], [-56, -21.4], [-64, -21], [-70, -21]], 2.2); p.curve([[-59, 58], [-59, 67]], 5, 2, .9); R([[-1.5, 58], [-2.2, 74], [-2.6, 90.5]], 2.6); R([[81.6, 57], [81.4, 74], [80, 90.4]], 2.4);
+    R([[-20.8, -19], [-22.9, -29], [-23.1, -34], [-20.5, -45.5], [-9, -51.6], [2, -52.6], [2, -56]], 3); R([[2, -51.8], [14, -50.6], [34, -47.4], [60, -46.8], [60, -51]], S.b.big ? 3 : 2.2, S.b.big ? .95 : .6); R([[-22, -43], [-26, -50], [-34, -54.6], [-37, -55]], 2.5); R([[-46.4, 17.5], [-49.5, 24], [-54, 29.5], [-57, 32]], 2.2); R([[-21, -20], [-22.6, -26.5], [-27.6, -29.6]], S.b.walker ? 2.6 : 1.6, S.b.walker ? .95 : .5); if (S.b.solar) R([[26, 32.4], [27.4, 38], [28.4, 44.4], [33, 45.8], [41, 45.6]], 2.3); if (S.b.therapy) R([[-46.4, 17.5], [-50, 21.6], [-62, 22.2], [-68, 24.4], [-70.5, 30]], 2.2); if (S.b.western) R([[47, -5.5], [62, -4.4], [76, -3.6], [88, -3.6], [94, -3.6]], 2.6); if (S.b.hay > 6) R([[32, -47.6], [32, -44], [31.4, -38]], 2.6); if (S.b.camp) R([[-49, -20.2], [-56, -21.4], [-64, -21], [-70, -21]], 2.2); p.curve([[-59, 58], [-59, 67]], 5, 2, .9); R([[-1.5, 58], [-2.2, 74], [-2.6, 90.5]], 2.6); R([[81.6, 57], [81.4, 74], [80, 90.4]], 2.4);
     // körút: ezen járnak a kocsik; leágazik a két pályához, a szállóhoz és a nyergesházhoz
     for (const e of [-1, 1]) R([[e * 87, 55.5], ...(e > 0 ? [[83.4, 46.5], [83.2, 19]] : []), [e * 87, e > 0 ? 9 : 20], [e * 87, -30], [e * 87, -80], [e * 86.4, -93], [e * 82, -98], [e * 60, -98.4]], 3.6, .9); R([[-60, -98.4], [0, -98.4], [60, -98.4]], 3.6, .9); R([[-26, -50.4], [-31, -54], [-32, -62], [-32, -84], [-32, -98]], 2.6); R([[60, -46.8], [74, -46], [87, -44]], 2.8); R([[-87, 32], [-97, 32], [-105, 27], [-105, 21], [-97, 16], [-87, 15]], 2.6); R([[-87, -22], [-95, -24], [-98, -30], [-95, -36], [-87, -38]], 2.6); R([[87, -54], [98, -56], [104.6, -62], [98, -68], [87, -70]], 2.6); R([[24, -98], [24, -106]], 4.4); R([[-60, -98], [-60, -106]], 4); p.curve([[106, 57], [106, 46]], 5.4, 2, .95); R([[62, 48.4], [73, 47.4], [75.5, 42], [75.5, 24], [73.4, 18.6], [69, 14.6]], 2.4); R([[-84, 90.4], [-40, 90.6], [0, 90.3], [40, 90.7], [84, 90.4]], 2.3);
     for (const { at: [x, z, w, d] } of D.LAND) p.rect(x, z, w - 1, d - 1, 0, .5); if (S.b.rideg) { const l = S.b.rideg; for (const [x, z, r] of RBLOCK(l)) p.disc(x, z + (r > 3 ? 1.5 : 0), r * 1.25, r > 3 ? 4.6 : r, 0, .8); for (const [x, z] of [[-52 + l * 1.2, -77.5], [-70, -64], ...(l > 1 ? [[-68.5, -75.5]] : []), ...(l > 3 ? [[-53, -53.5]] : [])]) p.disc(x, z, 2.7, 2.4, 0, .72); p.disc(-37, -55, 4.4, 3, 0, .85); } p.curve([[-170, 57], [-60, 55], [0, 54], [70, 55], [170, 60]], 6.6, 2, 1);
@@ -252,8 +255,8 @@ export class World {
   ground(x, y) { const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x, y), this.cam); const o = r.ray.origin, d = r.ray.direction, k = -o.y / d.y; return k > 0 ? V2(o.x + d.x * k, o.z + d.z * k) : null; }
   pick(x, y) {
     let best = null, bd = .09 * (this.cam.aspect < 1 ? 1.25 : 1); const v = new T.Vector3(); for (const a of this.act.values()) if (a.o.visible) { v.set(a.o.position.x, 1.1 * a.o.userData.s, a.o.position.z).project(this.cam); const d = Math.hypot((v.x - x) * Math.min(1, this.cam.aspect), v.y - y); if (d < bd) { bd = d; best = a; } } if (best) return { horse: best.h.id };
-    const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x, y), this.cam); const d = r.intersectObjects(this.decos.children, true)[0], g = this.ground(x, y); if (d) { let o = d.object; while (o && o.userData.deco == null) o = o.parent; if (o) return { deco: o.userData.deco }; } const b = r.intersectObjects([...this.built.children, ...this.works.children], true)[0]; if (b) { let o = b.object; while (o && !o.userData.plot) o = o.parent; if (o) return { plot: o.userData.plot }; }
-    if (g) { const i = this.fields.at(g.x, g.z); if (i >= 0) return { land: i }; } if (g) for (const k in PLOT) { const [px, pz, , w, dd] = PLOT[k]; if (Math.abs(g.x - px) < w * .44 && Math.abs(g.z - pz) < dd * .44) return { plot: k }; } return null;
+    const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x, y), this.cam); const d = r.intersectObjects(this.decos.children, true)[0], g = this.ground(x, y); if (d) { let o = d.object; while (o && o.userData.deco == null) o = o.parent; if (o) return { deco: o.userData.deco }; } const b = r.intersectObjects([...this.built.children, ...this.works.children], true)[0]; if (b) { let o = b.object; while (o && !o.userData.plot) o = o.parent; if (o) return { plot: o.userData.plot === 'bala' ? 'hay' : o.userData.plot }; }
+    if (g) { const i = this.fields.at(g.x, g.z); if (i >= 0) return { land: i }; } if (g) for (const k in PLOT) { const [px, pz, , w, dd] = PLOT[k]; if (Math.abs(g.x - px) < w * .44 && Math.abs(g.z - pz) < dd * .44) return { plot: k === 'bala' ? 'hay' : k }; } return null;
   }
   project(x, y, z) { const v = new T.Vector3(x, y, z).project(this.cam); return { x: (v.x + 1) / 2 * this.W, y: (1 - v.y) / 2 * this.H, ok: v.z < 1 }; }
   resize(w, h) { this.W = w; this.H = h; this.cam.aspect = w / h; this.cam.fov = w < h ? 38 : 32; this.cam.updateProjectionMatrix(); }

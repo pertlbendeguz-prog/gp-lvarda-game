@@ -47,8 +47,8 @@ export const settle = (S, h) => { const r = room(S); if (r === 'out') h.out = 1;
 // állandó boxszám: aki egyszer kapott egyet, az ott lakik
 export function boxNos(S) { const n = boxes(S), used = new Set(); for (const h of S.horses) { if (h.out) { delete h.box; continue; } if (h.box == null || h.box >= n || used.has(h.box)) h.box = null; else used.add(h.box); } let i = 0; for (const h of S.horses) if (!h.out && h.box == null) { while (used.has(i)) i++; h.box = i; used.add(i); } }
 export const GRAZE = [.4, .25, .55, 1.2]; // a kint élő ló napi szénája évszakonként
-export const hayNeed = S => Math.max(1, Math.ceil(S.horses.reduce((a, h) => a + (h.out ? GRAZE[M.seasonOf(S)] : 1), 0) * M.kaM(S, 'szena')));
-export const hayDays = S => Math.floor(S.hay / hayNeed(S));
+export const hayNeed = S => M.ration(S).need; // amennyi réti széna ma este kell
+export const hayDays = S => Math.floor(S.hay / Math.max(1, hayNeed(S)));
 export const hard = h => D.HARD[h.b] || 0;
 export const outProblem = (S, h) => h.sick ? 'Beteg' : h.busy ? 'Most dolgozik' : h.owner && !h.rb ? 'A gazdája boxot kért' : outN(S) >= outCap(S) ? (S.b.rideg ? 'Megtelt' : 'Nincs ridegszállás') : '';
 export const inProblem = (S, h) => h.busy ? 'Most dolgozik' : inBox(S) >= boxes(S) ? 'Nincs szabad box' : '';
@@ -75,14 +75,14 @@ export function tellOwner(S, h) {
 /* ---------- kaszálók ---------- */
 export const haOwn = S => S.land.reduce((a, l, i) => a + (l ? D.LAND[i].ha : 0), 0);
 export const dung = S => Math.round(30 * Math.min(1, S.horses.length / Math.max(1, haOwn(S) * 2))) / 100; // istállótrágya: több ló, dúsabb fű
-export const cutYield = (S, i, q = 1) => Math.round(D.LAND[i].ha * D.HAHAY * Math.min(1, S.land[i].g / 100) * (1 + dung(S)) * q);
-export const mowFee = (S, i, self) => S.coop ? 0 : D.LAND[i].ha * (self ? 8e3 : 24e3);
+export const cutYield = (S, i, q = 1) => Math.round(D.LAND[i].ha * M.haPer(S.land[i]) * Math.min(1, S.land[i].g / 100) * (1 + dung(S)) * q);
+export const mowFee = (S, i, self) => (S.coop ? 0 : D.LAND[i].ha * (self ? 8e3 : 24e3)) + M.foil(S, i);
 export const mowProblem = (S, i) => { const l = S.land[i]; return !l ? 'Nem a tiéd' : l.st ? 'Szárad a rend' : l.g < 50 ? 'Még alacsony' : ''; };
 export const mowable = S => S.land.filter((l, i) => l && !mowProblem(S, i)).length;
 export const haySell = S => (S.coop ? D.COOP[S.coop.lv - 1].sell : .6) + M.faluHay(S);
 export const hayTag = q => q > .86 ? 'kiváló' : q > .7 ? 'jó' : q > .5 ? 'közepes' : 'gyenge';
 export const dryNeed = S => S.coop?.lv > 1 ? 1 : D.DRY;
-export function buyLand(S, i) { const l = D.LAND[i]; if (S.land[i] || S.money < l.c || S.rep < l.rep) return false; M.pay(S, -l.c, 'Földvétel'); S.land[i] = { g: [55, 60, 50, 10][M.seasonOf(S)], st: 0, dry: 0, q: 1, y: 0 }; S.st.land++; M.note(S, 'A tiéd lett: ' + l.n + ', ' + l.ha + ' hektár.', 'good'); M.emit('land', i); M.goals(S); return true; }
+export function buyLand(S, i) { const l = D.LAND[i]; if (S.land[i] || S.money < l.c || S.rep < l.rep) return false; M.pay(S, -l.c, 'Földvétel'); S.land[i] = { g: [55, 60, 50, 10][M.seasonOf(S)], st: 0, dry: 0, q: 1, y: 0, c: 0, m: 0 }; S.st.land++; M.note(S, 'A tiéd lett: ' + l.n + ', ' + l.ha + ' hektár.', 'good'); M.emit('land', i); M.goals(S); return true; }
 // self: te magad ültél a traktoron; neat: mennyire lett szép munka (0–1)
 export function mow(S, i, self = false, neat = 1) {
   const l = S.land[i]; if (mowProblem(S, i)) return null; const fee = mowFee(S, i, self); if (S.money < fee) return null; if (fee) M.pay(S, -fee, 'Földek');
@@ -93,17 +93,12 @@ export const hayOwn = S => Math.min(S.hay, S.hown ?? S.hay); // ennyi a saját t
 export const hayPay = (S, n) => { const a = Math.min(n, hayOwn(S)), w = hayWorth(S); return a * w + (n - a) * Math.min(w, Math.round(S.hayPrice * .09) * 10); };
 export function sellHay(S, n) { n = Math.min(n, S.hay); if (n <= 0) return false; M.pay(S, hayPay(S, n), 'Szénaeladás'); S.hown = Math.max(0, hayOwn(S) - n); S.hay -= n; return true; }
 // a rendelés gombjai: kis tárolónál 10, 30, 100 adag, nagynál nagyobb lépések, a végén az, ami még befér
-export function haySteps(S) { const c = M.hayCap(S), f = c - S.hay, L = c > 5000 ? [100, 1000, f] : c > 900 ? [50, 300, f] : [10, 30, 100].filter((x, i) => !i || c > x); return f > 0 ? [...new Set(L.map(x => Math.min(x, f)))].sort((a, b) => a - b) : []; }
+export function haySteps(S) { const c = M.hayCap(S), f = M.hayFree(S), L = c > 5000 ? [100, 1000, f] : c > 900 ? [50, 300, f] : [10, 30, 100].filter((x, i) => !i || c > x); return f > 0 ? [...new Set(L.map(x => Math.min(x, f)))].sort((a, b) => a - b) : []; }
 export const hayWorth = S => Math.round(S.hayPrice0 * haySell(S) * (.6 + .4 * (S.hq ?? .6)) / 10) * 10;
-function bring(S, i, notes) {
-  const l = S.land[i], free = Math.max(0, M.hayCap(S) - S.hay), put = Math.min(l.y, free), rest = l.y - put; S.hq = ((S.hq ?? .6) * S.hay + l.q * put) / Math.max(1, S.hay + put); S.hown = hayOwn(S) + put; S.hay += put; S.st.ownhay += l.y; let x = D.LAND[i].n + ': ' + l.y + ' adag ' + hayTag(l.q) + ' széna.';
-  if (rest) { const m = Math.round(rest * S.hayPrice0 * haySell(S) * (.6 + .4 * l.q) / 500) * 500; M.pay(S, m, 'Szénaeladás'); x += put ? ' ' + rest + ' adag nem fért be, azt eladtuk: ' + M.ft(m) + '.' : ' Tele a tároló, ezért eladtuk: ' + M.ft(m) + '.'; }
-  notes.push(['good', x]); l.st = 0; l.g = 0; l.y = 0; l.dry = 0; l.bal = S.day + 1;
-}
 function fieldNight(S, s, notes) {
   const w = S.wx, d = dung(S); S.land.forEach((l, i) => {
-    if (!l) return; if (!l.st) { if (s === 3) { if (l.g > 45) notes.push(['bad', D.LAND[i].n + ': a lábon maradt füvet elvitte a tél.']); l.g = Math.min(l.g, 20); } else l.g = Math.min(140, l.g + D.GROW[s] * (w === 'rain' ? 1.4 : w === 'heat' ? .55 : 1) * (1 + d * .6)); return; }
-    if (w === 'rain' || w === 'snow') { l.q = Math.max(.3, l.q - .16); l.wet = 1; } else l.dry += w === 'cloud' ? .6 : 1; if (l.dry >= dryNeed(S) - .01) bring(S, i, notes);
+    if (!l) return; if (!l.st) { if (s === 3) { if (l.g > 45) notes.push(['bad', D.LAND[i].n + ': a lábon maradt füvet elvitte a tél.']); l.g = Math.min(l.g, 20); } else l.g = Math.min(140, l.g + D.GROW[s] * (w === 'rain' ? 1.4 : w === 'heat' ? l.c ? .85 : .55 : 1) * (1 + d * .6) * M.growMul(S, l)); return; }
+    if (l.m && !l.c) { M.bring(S, i, notes); return; } if (w === 'rain' || w === 'snow') { l.q = Math.max(.3, l.q - .16); l.wet = 1; } else l.dry += w === 'cloud' ? .6 : 1; if (l.dry >= dryNeed(S) - .01) M.bring(S, i, notes);
   });
 }
 
@@ -113,7 +108,7 @@ export const coopInc = S => S.coop ? S.coop.m * coopD(S).inc : 0;
 export const coopNext = S => D.COOP[S.coop ? S.coop.lv : 0] || null;
 export function growCoop(S, name) { const c = coopNext(S); if (!c || S.money < c.c || S.rep < c.rep) return false; M.pay(S, -c.c, 'Alapítás'); if (S.coop) S.coop.lv++; else S.coop = { lv: 1, n: String(name || S.name + ' Szövetkezet').slice(0, 30), m: 1, auto: 0 }; M.note(S, S.coop.lv > 1 ? S.coop.n + ': ' + S.coop.lv + '. szint.' : 'Megalakult: ' + S.coop.n + '.', 'good'); M.emit('coop', S.coop.lv); M.goals(S); return true; }
 function coopNight(S) { if (!S.coop) return; const c = coopD(S); M.pay(S, coopInc(S), 'Szövetkezet'); if (S.coop.m < c.m && R() < .3 + S.coop.lv * .08) S.coop.m = Math.min(c.m, S.coop.m + 1 + (S.coop.lv > 3 ? 1 : 0)); }
-export function coopMorning(S) { if (!(S.coop?.lv > 1) || !S.coop.auto) return; S.land.forEach((l, i) => { if (l && !l.st && l.g >= 96 && S.wx !== 'rain' && S.fw[0] !== 'rain' && S.fw[0] !== 'snow') mow(S, i); }); }
+export function coopMorning(S) { if (!(S.coop?.lv > 1) || !S.coop.auto) return; S.land.forEach((l, i) => { if (l && !l.st && l.g >= 96 && (l.m && !l.c || S.wx !== 'rain' && S.fw[0] !== 'rain' && S.fw[0] !== 'snow')) mow(S, i); }); }
 
 /* ---------- lovas egyesület ---------- */
 export const assocD = S => S.assoc ? D.ASSOC[S.assoc.lv - 1] : null;
@@ -194,4 +189,4 @@ export function tracks(S) { for (const k in D.TRACKS) { let t; while ((t = track
 export function trackAll(S) { let m = 0, g = 0, n = 0; for (const k in D.TRACKS) { let t; while ((t = trackAt(S, k)).s && t.cur >= t.s[2]) { S.tr[k] = t.i + 1; m += t.s[3]; g += t.s[4]; n++; } } S.money += m; S.gem = (S.gem ?? 10) + g; return { m, g, n }; }
 
 /* ---------- mennyi tennivaló vár a Gazdaság lapon ---------- */
-export const farmTodo = S => mowable(S) + S.horses.filter(h => h.owner && h.sick && !h.told).length + (S.assoc && S.assoc.off.length && S.assoc.ten.length < tenMax(S) ? 1 : 0);
+export const farmTodo = S => mowable(S) + M.szerTodo(S) + S.horses.filter(h => h.owner && h.sick && !h.told).length + (S.assoc && S.assoc.off.length && S.assoc.ten.length < tenMax(S) ? 1 : 0);

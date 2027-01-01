@@ -38,7 +38,7 @@ BLD.tackh = l => {
   G.add(k.mesh()); const s = label('Nyergesház', 3.4, .62, '#47214f', '#ffd76a'); if (l > 2) s.position.set(0, by + 5.02, zf + .22); else s.position.set(0, by + 2.12, zf + 2.36); G.add(s); return G;
 };
 
-/* ================= bálatelep ================= */
+/* ================= a szénatároló bővítése: bálasorok és csarnokok ================= */
 // letakart bálasor a z tengely mentén: hat hosszú hengernyi bála gúlában, rajta ponyva, kötelek és nehezéknek gumiabroncsok
 const TARP = [[-2, .45], [-1.97, .95], [-1.8, 1.32], [-1.2, 2.34], [-.6, 3.36], [-.32, 3.6], [0, 3.68], [.32, 3.6], [.6, 3.36], [1.2, 2.34], [1.8, 1.32], [1.97, .95], [2, .45]];
 function balasor(k, x, z, len, col, ry = 0) {
@@ -65,7 +65,7 @@ BLD.bala = l => {
   if (l > 4) csarnok(k, -10.6, z, 10, 8.4, H, roof); if (l > 6 && l < 10) csarnok(k, 0, z, 10, 8.4, H, roof); if (l > 7) csarnok(k, 10.6, z, 10, 8.4, H, roof); if (l > 9) csarnok(k, 0, z + .3, 11, 9, H + .6, roof, true);
   // kint maradt bálák, lámpák, traktor, tábla
   const g = cylZ(.62, 1.25, 18), F = l > 7 ? [[-4.6, 4.3, .5], [4.5, 4.6, -.4]] : l > 4 ? [[-14.4, 4.6, .4], [-13, 5.1, .9], [-6.4, 5, -.5]] : [[-9, 1.6, .4], [-10.4, 2.4, 1.1], [-8.6, 3.4, -.3]]; for (const [x, b, a] of F) { k.add(g, 0xd2a640, x, .62, b, a, 0, 0, false, 6); for (const e of [-1, 1]) for (const q of [.28, .46]) k.add(new T.TorusGeometry(q, .02, 4, 16), 0xb98a2e, x + sin(a) * e * .63, .62, b + cos(a) * e * .63, a, 0, 0, false, 6); } if (l > 4) for (const e of top ? [-5.2, 5.2] : [-15.6, -5.2]) lampp(k, e, top ? 2.9 : 3.3, 3.6);
-  const w = l > 9 ? 4.2 : l > 4 ? 3.6 : 1.8, s = label('Bálatelep', w, w * (l > 9 ? .19 : .233), l > 4 ? '#47214f' : '#f6efe0', l > 4 ? '#ffd76a' : '#47214f'); if (l > 9) s.position.set(0, H + .98, z + 4.98); else if (l > 4) s.position.set(l > 7 ? 0 : -10.6, H - .3, z + 5.12); else { k.box(1.9, 1.3, .1, WALL, -12.4, .8, 5.6, .12); for (const e of [-.8, .8]) k.box(.12, 1.1, .12, WOOD, -12.4 + e, 0, 5.5); s.position.set(-12.39, 1.48, 5.67); s.rotation.y = .12; }
+  const w = l > 9 ? 4.2 : l > 4 ? 3.6 : 1.8, s = label('Szénatároló', w, w * (l > 9 ? .19 : .233), l > 4 ? '#47214f' : '#f6efe0', l > 4 ? '#ffd76a' : '#47214f'); if (l > 9) s.position.set(0, H + .98, z + 4.98); else if (l > 4) s.position.set(l > 7 ? 0 : -10.6, H - .3, z + 5.12); else { k.box(1.9, 1.3, .1, WALL, -12.4, .8, 5.6, .12); for (const e of [-.8, .8]) k.box(.12, 1.1, .12, WOOD, -12.4 + e, 0, 5.5); s.position.set(-12.39, 1.48, 5.67); s.rotation.y = .12; }
   G.add(k.mesh(), s); if (l > 5) { const t = tractor({ col: l > 9 ? 0x2d6fb7 : 0xc23a2c }); t.position.set(l > 7 ? 1.6 : -10.4, .02, 4.9); t.rotation.y = l > 7 ? .5 : 2.3; G.add(t); } return G;
 };
 
