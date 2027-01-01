@@ -6,6 +6,12 @@ const R = Math.random, pick = a => a[Math.floor(R() * a.length)], rnd = (a, b) =
 
 /* ---------- új mezők alapértéke, régi mentések átvezetése ---------- */
 const START = { land: () => D.LAND.map(() => null), coop: () => null, assoc: () => null, sad: () => ({ uni: 1, poni: 0, ugro: 0, dij: 0, terep: 0, western: 0 }), sadq: () => ({ uni: 0, poni: 0, ugro: 0, dij: 0, terep: 0, western: 0 }), pads: () => ({}), lease: () => [], rent: () => 0, rents: () => 0, jobs: () => [], hq: () => .6, fw: () => [], tr: () => ({}) };
+// a bálatelep telke és a hozzá vezető út a régi területre esik: ide nem kerülhet dísz, a régiek ára visszajár
+export const onNew11 = (x, z, r) => { const [a, b, w, d] = D.SITES11.bala; return Math.abs(x - a) < w / 2 + r && Math.abs(z - b) < d / 2 + r || Math.abs(x - 32) < 1.5 + r && z < -44 && z > -49; };
+export function upgradeBala(S) {
+  S.hown ??= S.hay; let back = 0, n = 0; S.deco = S.deco.filter(o => { const e = D.DECO[o.k], hit = onNew11(o.x, o.z, e.r); if (hit) { n++; if (e.g) S.free[o.k] = (S.free[o.k] || 0) + 1; else back += e.c; } return !hit; });
+  if (back) { S.money += back; S.log.unshift({ d: S.day, x: 'Kimérték a bálatelep telkét, ezért néhány díszed árát visszakaptad: ' + M.ft(back) + '.', k: '' }); } if (n) M.calcBeauty(S);
+}
 export function upgrade5(S) {
   const old = (S.rev || 2) < 5; for (const k in START) S[k] ??= START[k](); for (const k of ['inside', 'muck', 'land', 'mows', 'selfmow', 'ownhay', 'grants', 'grantsum', 'tenders', 'hosts', 'told', 'jobs', 'kids', 'winter', 'wild']) S.st[k] ??= 0;
   for (const h of S.horses) h.bed ??= 70; if (!old) return;
@@ -82,10 +88,15 @@ export function mow(S, i, self = false, neat = 1) {
   const l = S.land[i]; if (mowProblem(S, i)) return null; const fee = mowFee(S, i, self); if (S.money < fee) return null; if (fee) M.pay(S, -fee, 'Földek');
   l.q = l.g > 112 ? Math.max(.5, 1 - (l.g - 112) * .014) : l.g < 70 ? .94 : 1; l.y = cutYield(S, i, self ? .92 + neat * .18 : 1); l.st = 1; l.dry = 0; l.wet = 0; l.g = 0; S.st.mows++; if (self) S.st.selfmow++; M.emit('mow', i); M.goals(S); return l;
 }
-export function sellHay(S, n) { n = Math.min(n, S.hay); if (n <= 0) return false; M.pay(S, n * hayWorth(S), 'Szénaeladás'); S.hay -= n; return true; }
+export const hayOwn = S => Math.min(S.hay, S.hown ?? S.hay); // ennyi a saját termés a tárolóban; a lovak előbb a vettet eszik
+// a saját szénáért a szövetkezet ára jár, a boltban vettért kevesebb, mint amennyibe aznap kerül: venni és rögtön eladni nem éri meg
+export const hayPay = (S, n) => { const a = Math.min(n, hayOwn(S)), w = hayWorth(S); return a * w + (n - a) * Math.min(w, Math.round(S.hayPrice * .09) * 10); };
+export function sellHay(S, n) { n = Math.min(n, S.hay); if (n <= 0) return false; M.pay(S, hayPay(S, n), 'Szénaeladás'); S.hown = Math.max(0, hayOwn(S) - n); S.hay -= n; return true; }
+// a rendelés gombjai: kis tárolónál 10, 30, 100 adag, nagynál nagyobb lépések, a végén az, ami még befér
+export function haySteps(S) { const c = M.hayCap(S), f = c - S.hay, L = c > 5000 ? [100, 1000, f] : c > 900 ? [50, 300, f] : [10, 30, 100].filter((x, i) => !i || c > x); return f > 0 ? [...new Set(L.map(x => Math.min(x, f)))].sort((a, b) => a - b) : []; }
 export const hayWorth = S => Math.round(S.hayPrice0 * haySell(S) * (.6 + .4 * (S.hq ?? .6)) / 10) * 10;
 function bring(S, i, notes) {
-  const l = S.land[i], free = Math.max(0, M.hayCap(S) - S.hay), put = Math.min(l.y, free), rest = l.y - put; S.hq = ((S.hq ?? .6) * S.hay + l.q * put) / Math.max(1, S.hay + put); S.hay += put; S.st.ownhay += l.y; let x = D.LAND[i].n + ': ' + l.y + ' adag ' + hayTag(l.q) + ' széna.';
+  const l = S.land[i], free = Math.max(0, M.hayCap(S) - S.hay), put = Math.min(l.y, free), rest = l.y - put; S.hq = ((S.hq ?? .6) * S.hay + l.q * put) / Math.max(1, S.hay + put); S.hown = hayOwn(S) + put; S.hay += put; S.st.ownhay += l.y; let x = D.LAND[i].n + ': ' + l.y + ' adag ' + hayTag(l.q) + ' széna.';
   if (rest) { const m = Math.round(rest * S.hayPrice0 * haySell(S) * (.6 + .4 * l.q) / 500) * 500; M.pay(S, m, 'Szénaeladás'); x += put ? ' ' + rest + ' adag nem fért be, azt eladtuk: ' + M.ft(m) + '.' : ' Tele a tároló, ezért eladtuk: ' + M.ft(m) + '.'; }
   notes.push(['good', x]); l.st = 0; l.g = 0; l.y = 0; l.dry = 0; l.bal = S.day + 1;
 }
