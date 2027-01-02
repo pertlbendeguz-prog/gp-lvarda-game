@@ -118,10 +118,10 @@ export class Bizalom extends Jelenet {
     else if (f === 'vezet') { const a = this.wa - .12, D = por ? 4.5 : 4.3; p = [sin(a) * (8 + D), 2, cos(a) * (8 + D)]; l = [sin(a) * 8, .9, cos(a) * 8]; fov = por ? 58 : 48; }
     else if (f === 'tempo' && this.mode === 'futo') { const a = atan2(q.x, q.z) + .22, D = por ? 4.4 : 3.9; p = [-sin(a) * D, 2.5, -cos(a) * D]; l = [q.x * .66, .9, q.z * .66]; fov = por ? 54 : 46; }
     else if (f === 'tempo' || f === 'end' && this.mode === 'kor') { p = L(2, 2.4, por ? -5.2 : -4.6); l = L(0, 1.35, 1.6); fov = por ? 54 : 46; }
-    else if (this.mode === 'lovas' || this.mode === 'nyereg') { p = L(por ? 4.2 : 3.5, 1.85, por ? 2.5 : 1.8); l = L(.1, 1.12, por ? .5 : .35); fov = por ? 58 : 47; }
-    else if (f === 'var' || this.mode === 'mentett') { p = L(por ? 3.5 : 3, 1.55, 2.6 * s + .5); l = L(0, 1.02, 1.35 * s); fov = por ? 52 : 44; }
+    else if (this.mode === 'lovas' || this.mode === 'nyereg') { p = L(por ? 4.2 : 3.5, 1.85, por ? 2.5 : 1.8); l = L(.1, por ? 1.12 : 1.42, por ? .5 : .35); fov = por ? 58 : 54; }
+    else if (f === 'var' || this.mode === 'mentett') { p = L(por ? 3.5 : 3, 1.55, 2.6 * s + .5); l = L(0, por ? 1.02 : 1.2, 1.35 * s); fov = por ? 52 : 50; }
     else if (this.mode === 'vezet') { const a = this.wa - .12; p = [sin(a) * 12.5, 1.9, cos(a) * 12.5]; l = [sin(a) * 8, 1, cos(a) * 8]; }
-    else { p = L(1.25 * s + .35, .55 + 1.15 * s, 3.1 * s + (por ? .9 : .4)); l = L(.3 * s, .22 + .95 * s, .6 * s); fov = por ? 44 : 38; }
+    else if (por) { p = L(1.25 * s + .35, .55 + 1.15 * s, 3.1 * s + .9); l = L(.3 * s, .28 + .95 * s, .6 * s); fov = 51; } else { p = L(1.25 * s + .5, .9 + .7 * s, 3.1 * s + 1.5); l = L(.3 * s, 1.06, .6 * s); fov = 46; }
     this.look(p, l, fov, k, cut || c);
   }
 }

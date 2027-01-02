@@ -33,10 +33,10 @@ const V = new View(); let cur = null, top = 1, arm = false; const wait = [];
 // o: a tárgy, f(nézet): ez válogatja meg, mi kell belőle. A jelenet első rajzolásakor kerül a jeleneté mellé, így vele együtt tűnik el
 export const watch = (o, f, k) => { wait.push({ o, f, k, n: 0 }); return o; };
 const root = o => { while (o.parent) o = o.parent; return o; }, seen = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-// k: a kép felső része, ami látszik (1: az egész)
-export const showTop = k => { top = k; };
+// k: a kép felső része, ami látszik (1: az egész), r: a fő rajzoló. A lapok kis képeit (arcképek, tárgyak) külön rajzoló készíti, azokra a sáv nem vonatkozik
+let fo = null; export const showTop = (k, r) => { top = k; fo = r; };
 T.Scene.prototype.onBeforeRender = function (r, s, c, to) {
-  cur = null; for (let i = wait.length; i--;) { const q = wait[i]; if (root(q.o) === s) { wait.splice(i, 1); (s.userData.lat ||= []).push(q); } else if (++q.n > 5000) wait.splice(i, 1); } const k0 = to || !c.isPerspectiveCamera ? 1 : top; arm = false; // textúrába mindig a teljes kép készül
+  cur = null; for (let i = wait.length; i--;) { const q = wait[i]; if (root(q.o) === s) { wait.splice(i, 1); (s.userData.lat ||= []).push(q); } else if (++q.n > 5000) wait.splice(i, 1); } const k0 = to || r !== fo || !c.isPerspectiveCamera ? 1 : top; arm = false; // textúrába mindig a teljes kép készül
   const W = s.userData.lat; if (!W) { arm = k0 < 1; return; } for (let i = W.length; i--;) if (root(W[i].o) !== s) W.splice(i, 1); const q = k => W.find(e => e.k === k), sun = q('nap')?.o; if (sun) sun.shadow.autoUpdate = sun.intensity > 0; // napnyugta után nincs mit árnyékolni
   V.m = r.shadowMap.autoUpdate ? .6 : 8; V.cam(c, k0).sun(sun, q('fold')?.f); cur = s; for (const e of W) if (!e.k && seen(e.o)) e.f(V); arm = k0 < 1; // a sáv csak a kamerára vonatkozik, a napra nem
 };

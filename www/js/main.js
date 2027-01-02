@@ -349,7 +349,7 @@ let top = 1, cN = null, cW = 0, cZ = 0, cK = 0, ck = 1; function cover(t) {
 // szünetben, ha semmi sem mozdul, a kép is marad; fél másodpercenként és minden érintéskor azért újra elkészül
 let calm = 0, beat = 0; for (const k of ['pointerdown', 'pointermove', 'pointerup', 'click', 'wheel', 'keydown', 'input', 'resize', 'visibilitychange']) addEventListener(k, () => calm = -60, { capture: true, passive: true });
 function draw(o, t) {
-  const k = cover(t), h = Math.round(innerHeight * k); if (k !== top) { top = k; showTop(k < 1 ? Math.min(1, k + 2 / innerHeight) : 1); gl.shadowMap.needsUpdate = true; gl.setScissorTest(k < 1); calm = Math.min(calm, 0); } if (k < 1) gl.setScissor(0, innerHeight - h, innerWidth, h);
+  const k = cover(t), h = Math.round(innerHeight * k); if (k !== top) { top = k; showTop(k < 1 ? Math.min(1, k + 2 / innerHeight) : 1, gl); gl.shadowMap.needsUpdate = true; gl.setScissorTest(k < 1); calm = Math.min(calm, 0); } if (k < 1) gl.setScissor(0, innerHeight - h, innerWidth, h);
   if (o === world && G.paused && !title && !film) { if (!still(world.scene, world.cam, [TM.value, WET.value, SNOW.value, world.splat.v, k, innerWidth, innerHeight, pr, lv])) calm = Math.min(calm, 0); if (++calm > 5 && t - beat < 500) return; } else calm = 0; beat = t; o.render();
 }
 
