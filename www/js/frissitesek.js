@@ -1,6 +1,12 @@
 // Frissítések: mi változott az egyes verziókban. A Beállítások aljáról nyílik, a legújabb van elöl.
 // Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. Ha a sor végén 1 áll, csak ott látszik, ahol fogadni is lehet. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
 export const UPD = [
+  ['3.13.0', '2027-01-02', 'Online mentés és heti ranglista', 'Online save and weekly leaderboard', [
+    ['Online mentés: a tanyád a szerverre is elmentődik, és új telefonon egy belépőkóddal ott folytatod, ahol abbahagytad. A Beállításokban kapcsolhatod be.', 'Online save: your farm is saved on the server too, and on a new phone a login code takes you back to where you left off. Turn it on in Settings.'],
+    ['Heti ranglista: a heti kihívás lapján látod, ki a legjobb a héten, és te hányadik vagy.', 'Weekly leaderboard: the weekly challenge page shows the best riders of the week and your own place.'],
+    ['Barátok: cseréljetek barátkódot, és egymás mellett látjátok az eredményeiteket.', 'Friends: swap friend codes and see your results side by side.'],
+    ['Nem kell név és e-mail-cím, a becenevedet a játék adja. Ha két eszközön játszottál, te döntöd el, melyik mentés maradjon.', 'No name or e-mail address needed: the game gives you a nickname. If you played on two devices, you decide which save to keep.'],
+  ]],
   ['3.12.0', '2027-01-02', 'Ugyanaz a kép, sokkal kevesebb munkával', 'The same picture for far less work', [
     ['A játék jóval kevesebb számítással rajzolja ki ugyanazt a képet, ezért simábban fut, és kevésbé meríti az akkumulátort. A grafikából semmit sem vettünk el.', 'The game draws the same picture with far less computing, so it runs more smoothly and is easier on the battery. Nothing was taken away from the graphics.'],
     ['Ami nincs a képen, és az árnyéka sem ér be, azt a telefon nem számolja: a fű, a fák, az épületek és a lovak közül csak az kap munkát, ami látszik.', 'Anything off the screen whose shadow does not reach in is no longer worked on: only the grass, trees, buildings and horses you can see cost anything.'],
