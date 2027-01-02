@@ -24,7 +24,8 @@ const FX = {
   thunder: t => { noise(t, 1.9, .5, 120, .5); noise(t + .12, 1.3, .42, 260, .6); noise(t + .5, 2.2, .3, 80, .5); tone(58, t, 1.5, .24, 'sine', 32); }, csengo: t => { for (let i = 0; i < 3; i++) { const f = 2300 + (i * 7 % 5) * 210; tone(f, t + i * .035, .22, .035); tone(f * 1.51, t + i * .035, .12, .016); } },
   ij: t => { tone(210, t, .16, .2, 'triangle', 90); noise(t + .01, .2, .16, 2600, .8); }, talal: t => { noise(t, .07, .5, 700, 1.4); tone(170, t, .12, .26, 'triangle', 95); }, uto: t => { noise(t, .05, .4, 1700, 1.6); tone(420, t, .07, .22, 'triangle', 240); }, sip: t => { tone(2350, t, .3, .06, 'square', 2280); tone(2420, t, .3, .05, 'sine'); },
   vau: t => { for (const d of [0, .24]) { tone(430, t + d, .12, .17, 'sawtooth', 210); noise(t + d, .1, .18, 900, 1.2); } }, miau: t => { tone(620, t, .42, .07, 'sawtooth', 430); tone(760, t, .2, .05, 'triangle', 900); }, kot: t => { for (const d of [0, .15, .29, .5]) tone(540 + d * 260, t + d, .09, .08, 'square', 420); },
-  // taps és a tűzijáték durranása
+  // szívdobbanás, kortyolás, taps és a tűzijáték durranása
+  szv: t => { tone(62, t, .1, .3, 'sine', 44); tone(54, t + .13, .1, .2, 'sine', 40); }, sip2: t => { noise(t, .16, .12, 700, 1.4); tone(240, t + .05, .1, .06, 'sine', 380); },
   taps: t => { for (let i = 0; i < 26; i++) noise(t + i * .045 + Math.random() * .04, .035, .2 * (1 - i / 34), 1300 + Math.random() * 1500, 1.1); }, durr: t => { noise(t, .5, .34, 190, .6); tone(84, t, .34, .2, 'sine', 40); for (let i = 0; i < 9; i++) noise(t + .35 + Math.random() * .8, .04, .07, 3200 + Math.random() * 2400, 1.4); },
   bird: t => { const f = 2400 + Math.random() * 1500; for (let i = 0; i < 2 + Math.random() * 3; i++) tone(f * (1 + Math.random() * .1), t + i * .13, .09, .022, 'sine', f * 1.25); },
 };

@@ -7,17 +7,18 @@ import { ladaLine } from './kartyaui.js';
 import { Ugyes } from './ugyespalya.js';
 import { Ijasz } from './ijaszpalya.js';
 import { Polo } from './polopalya.js';
+import { Tav } from './tavlov.js';
 const d1 = v => v.toFixed(1).replace('.', ',');
 
 export function SPORTACT(c) {
   const { H, no, save, back, table, sec } = c, show$ = () => $('#show');
   // egy eredmény kiírva; hosszabb alakja a táblázatba kerül
-  const val = (k, q) => q.out ? 'feladta' : k === 'ugyes' ? d1(M.ugyT(q)) + ' mp' : k === 'ijasz' ? q.p + ' pont' : k === 'tav' ? sec(q.t) : `${q.f} hiba`, more = (k, q) => q.out ? '' : k === 'ugyes' ? q.f ? q.f + ' hiba' : 'hibátlan' : k === 'tav' ? 'a ló állapota ' + q.c + '%' : k === 'ejjel' ? q.f2 != null ? 'összevetés: ' + (q.f2 > 90 ? 'feladta' : q.f2 + ' hiba, ' + d1(q.t2) + ' mp') : d1(q.t) + ' mp' : '';
+  const val = (k, q) => q.out ? q.x ? 'kizárták' : 'feladta' : k === 'ugyes' ? d1(M.ugyT(q)) + ' mp' : k === 'ijasz' ? q.p + ' pont' : k === 'tav' ? sec(q.t) : `${q.f} hiba`, more = (k, q) => q.out ? '' : k === 'ugyes' ? q.f ? q.f + ' hiba' : 'hibátlan' : k === 'tav' ? 'a ló állapota ' + q.c + '%' : k === 'ejjel' ? q.f2 != null ? 'összevetés: ' + (q.f2 > 90 ? 'feladta' : q.f2 + ' hiba, ' + d1(q.t2) + ' mp') : d1(q.t) + ' mp' : '';
   const best = (S, k, q) => { const v = k === 'ugyes' ? M.ugyT(q) : k === 'tav' ? q.t : k === 'ijasz' ? -q.p : q.f * 100 + q.t, B = S.sp[k]; if (q.out || B.bv != null && v >= B.bv) return false; B.bv = v; B.best = val(k, q) + (k === 'ejjel' ? ', ' + d1(q.t) + ' mp' : ''); return true; };
   // verseny vége: helyezés, díj, láda, táblázat
   const over = (k, hs, r, field, q, sim) => {
     const S = G.S, n = M.spN(S, k), me = { me: 1, h: hs[0].n, r: r ? r.n : 'Te', ...q }, rec = best(S, k, q), { all, pl } = M.spRank(k, field, me), R = M.spFinish(S, k, hs, r, q.out ? Math.max(pl, 5) : pl, q.out ? '' : val(k, q)); sfx(R.pl < 4 ? 'win' : 'ok'); save(true);
-    modal(`<h2>${q.out ? 'Feladtad' : R.pl === 1 ? 'Győzelem!' : R.pl + '. hely'}</h2><p>${n}${q.out ? '' : `, <b>${val(k, q)}</b>`}</p>${rec ? '<p class="sml good"><b>Új tanyacsúcs!</b></p>' : ''}${R.prize ? `<p class="good"><b>+${M.ft(R.prize)}</b></p>` : ''}${R.up ? `<div class="note" style="margin-top:10px;background:var(--sun)"><b>Feljutottál!</b> Innentől: ${R.up}.</div>` : ''}${ladaLine(R.chest)}${table(all.map(x => [x.h, x.r, val(k, x) + (more(k, x) ? `<br><span class="sml">${more(k, x)}</span>` : ''), x.me]))}${R.gain > .05 ? `<p class="sml mut" style="margin-top:8px">${D.SPORT[k].n}: a tudása ${d1(R.gain)} ponttal nőtt.</p>` : ''}${sim ? `<div class="btns">${btn('newbig|sport', 'Rendben', 'big')}</div>` : back()}`);
+    modal(`<h2>${q.out ? q.x || 'Feladtad' : R.pl === 1 ? 'Győzelem!' : R.pl + '. hely'}</h2><p>${n}${q.out ? '' : `, <b>${val(k, q)}</b>`}</p>${rec ? '<p class="sml good"><b>Új tanyacsúcs!</b></p>' : ''}${R.prize ? `<p class="good"><b>+${M.ft(R.prize)}</b></p>` : ''}${R.up ? `<div class="note" style="margin-top:10px;background:var(--sun)"><b>Feljutottál!</b> Innentől: ${R.up}.</div>` : ''}${ladaLine(R.chest)}${table(all.map(x => [x.h, x.r, val(k, x) + (more(k, x) ? `<br><span class="sml">${more(k, x)}</span>` : ''), x.me]))}${R.gain > .05 ? `<p class="sml mut" style="margin-top:8px">${D.SPORT[k].n}: a tudása ${d1(R.gain)} ponttal nőtt.</p>` : ''}${sim ? `<div class="btns">${btn('newbig|sport', 'Rendben', 'big')}</div>` : back()}`);
   };
   // gyakorlás vége
   const prac = (k, h, q, good) => { const S = G.S, rec = best(S, k, q), g = M.spPracDone(S, h, k, q.out ? .2 : good); sfx('ok'); save(true); modal(`<h2>${q.out ? 'Majd legközelebb' : rec ? 'Új tanyacsúcs!' : 'Jó munka volt'}</h2>${q.out ? '' : `<p class="bigt">${val(k, q)}</p>${more(k, q) ? `<p class="sml mut">${more(k, q)}</p>` : ''}`}<p><b>${esc(h.n)}</b> tudása <b class="good">+${d1(g)}</b>, most ${Math.floor(M.spV(h, k))}.</p>${g < .15 ? '<p class="sml mut">Ebben már elérte a plafonját.</p>' : ''}${back()}`); };
@@ -25,6 +26,7 @@ export function SPORTACT(c) {
     ugyes: { field: S => M.ugyField(S, M.SPPAR.ugyes), good: q => M.clamp(1.5 - M.ugyT(q) / M.SPPAR.ugyes, 0, 1), cls: Ugyes },
     ijasz: { field: S => M.ijaszField(S), good: q => q.p / 75, cls: Ijasz },
     ejjel: { field: S => M.ejjField(S) },
+    tav: { field: S => M.tavField(S, M.SPPAR.tav), good: q => M.clamp(1.15 - M.tavT(q) / 360 + q.c / 320, 0, 1), cls: Tav, kell: 1 },
   };
   // éjszakai díjugratás: a megszokott ugrópálya kivilágítva; hibátlan körök után összevetés
   const ejjel = (h, r, train) => {
@@ -35,7 +37,7 @@ export function SPORTACT(c) {
     } });
   };
   const go = (k, h, r, train) => { if (k === 'ejjel') return ejjel(h, r, train);
-    const S = G.S, W = P[k], field = train ? null : W.field(S); return c.run(gl => new W.cls(gl, { S, h, r, train, field, cim: train ? '' : M.spN(S, k), box: show$(), done: q => { if (!q) { if (!train) M.spBack(S, k); return c.leave(); } if (q.out) q = { out: 1, t: 999, f: 0, p: 0, c: 0 }; train ? prac(k, h, q, W.good(q)) : over(k, [h], r, field, q); } }));
+    const S = G.S, W = P[k], field = train ? null : W.field(S); return c.run((gl, world) => new W.cls(W.kell ? world : gl, { S, h, r, train, field, sk: M.spV(h, k), cim: train ? '' : M.spN(S, k), box: show$(), done: q => { if (!q) { if (!train) M.spBack(S, k); return c.leave(); } if (q.out) q = { out: 1, x: q.x, t: 999, f: 0, p: 0, c: 0 }; train ? prac(k, h, q, W.good(q)) : over(k, [h], r, field, q); } }));
   };
   // póló: négy ló egyszerre, a lovasok közül a három legügyesebb ül fel
   const pcs = S => [...S.riders].sort((a, b) => b.v[2] + b.v[0] - a.v[2] - a.v[0]).slice(0, 3);
