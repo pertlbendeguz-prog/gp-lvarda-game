@@ -114,7 +114,16 @@ export function vonalBont(S, w, i) { const o = S.ter[w][i]; if (!o) return false
 export const terSzep = S => S.ter ? min(30, [...S.ter.u, ...S.ter.f].reduce((a, o) => a + vonalH(o.p) * terT(o.k).c / 9e4, 0)) : 0;
 
 /* ================= erdei kunyhó ================= */
-export const kunyProblem = (S, h) => !S.b.kunyho ? 'Előbb kell egy erdei kunyhó' : S.phase !== 'day' ? 'Mára vége' : '';
+export const kunyProblem = (S, h) => !S.b.kunyho ? 'Előbb kell egy erdei kunyhó' : S.phase !== 'day' ? 'Mára vége' : S.horses.some(q => q.kint === S.day) ? 'Ma már aludtál kint' : '';
+// egy esti tevékenység hatása; visszaadja, mit írjunk ki róla
+export const kunyAlma = S => S.kert.al > 0;
+export function kunyTesz(S, h, r, k) {
+  if (k === 'alma') { const a = kunyAlma(S); if (a) S.kert.al--; h.mood = clamp(h.mood + (a ? 10 : 6)); M.kotod(S, h, a ? 5 : 3); return [a ? 'Megette az almát' : 'Friss füvet kapott', a ? 5 : 3]; }
+  if (k === 'csut') { h.clean = clamp(h.clean + 35); h.mood = clamp(h.mood + 4); M.kotod(S, h, 3); return ['Le van csutakolva', 3]; }
+  if (k === 'mese') { h.ten = 0; M.kotod(S, h, 6); return ['Megnyugodott melletted', 6]; }
+  if (k === 'szal') { for (const q of S.riders) q.mood = clamp(q.mood + 2); S.kunys = S.day; return ['Jóllaktál, holnap jobb kedvvel kezditek', 0]; }
+  if (k === 'csill') { if (S.kunyc !== S.day) { S.kunyc = S.day; M.addGems(S, 1); } M.kotod(S, h, 2); return ['Hullócsillagot láttatok: +1 arany patkó', 2]; }
+}
 // ott alvás: a nap többi része lemegy, a ló reggelre kipihent; l: a kunyhó szintje
 export function kunyAlszik(S, h, r) { if (kunyProblem(S, h)) return null; h.kint = S.day; S.st.kunyho++; const i = (S.kunyl++) % D.KUNYX.length, x = D.KUNYX[i]; kunyBook(S, h, x); if (r) h.bond[r.id] = clamp((h.bond[r.id] || 0) + 6); return { x, i }; }
 function kunyBook(S, h, x) { h.ek ||= M.isKedv(S, h) ? [] : undefined; if (!h.ek) delete h.ek; M.em(S, h, 'hold', 'Együtt aludtunk az erdei kunyhónál. ' + x); M.kotod(S, h, 14); }

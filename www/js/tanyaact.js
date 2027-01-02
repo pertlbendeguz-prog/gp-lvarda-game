@@ -6,6 +6,7 @@ import { ic } from './icons.js';
 import { sfx, buzz } from './audio.js';
 import { G, open, close, modal, unmodal, toast, pop, esc, btn, $, hud } from './ui.js';
 import { Bizalom } from './bizalom.js';
+import { Kuny } from './kunyho.js';
 const word = q => q > .85 ? 'Gyönyörű munka' : q > .6 ? 'Szépen haladtok' : q > .35 ? 'Van még mit tanulni' : 'Nehéz nap volt';
 const STEP = ['Már odajön a kezedhez.', 'Nyugodtan viseli a kötőféket.', 'Laza száron sétál melletted.'];
 
@@ -53,6 +54,15 @@ export function TANYAACT(c) {
     // a következő ló, aki még kint van
     viharn: () => { const S = S_(), L = S.vih?.L || [], o = L.map(id => W().act.get(id)?.o).filter(o => o?.visible); if (!o.length) return; const i = c.vi = ((c.vi ?? -1) + 1) % o.length; sfx('tap'); W().see(o[i].position.x, o[i].position.z, 34, 4); },
     javit: i => { const S = S_(), k = S.kar[+i], p = k && M.karC(S, k.k); if (!k) return; if (S.money < p) return no('Nincs rá elég pénz'); const [x, z] = k.p; if (M.javit(S, +i)) { sfx(k.k === 'ag' ? 'brush' : 'build'); buzz(); W().sync(); if (!G.sheet) pop(x, z, k.k === 'ag' ? 'Elvitted az útból' : 'Újra áll', 1.8); if (!S.kar.length) { sfx('win'); toast('A tanya újra rendben van. +1 arany patkó', 'good'); } if (G.sheet) re(); hud(); save(false); } },
+    /* ---------- erdei kunyhó ---------- */
+    kungo: id => {
+      const S = S_(), h = H(id), p = !h ? 'Nincs ilyen ló' : M.kunyProblem(S, h) || M.rideProblem(S, h); if (p) return no(p); if (S.t > 1080) return no('Ma már késő elindulni'); const r = S.riders.find(x => x.id === h.plan?.r) || null, k0 = M.kotodes(h);
+      return c.run((gl, world) => new Kuny(world, { S, h, r, box: $('#show'), done: q => {
+        if (!q) return c.leave(); const x = M.kunyAlszik(S, h, r); save(true); sfx('win'); const L = q.hat.map(([t]) => `<div class="row">${ic('ok')}<span class="g">${t}</span></div>`).join('');
+        modal(`<h2>Jó reggelt!</h2><p>${x?.x || ''}</p>${L ? `<div class="list" style="text-align:left;margin:10px 0">${L}</div>` : ''}<div class="attr"><span>Kötődés</span><span class="bar"><i style="width:${M.clamp(M.kotodes(h))}%"></i></span><b class="good">+${Math.max(0, Math.round(M.kotodes(h) - k0))}</b></div><p class="sml mut">${esc(h.n)} kipihenten ér haza. Amíg távol voltál, a tanyán is letelt a nap.</p><div class="btns">${btn('kunhaza', 'Hazalovagolok', 'big')}</div>`);
+      } }));
+    },
+    kunhaza: () => { unmodal(); c.leave(); c.night(); },
     /* ---------- tereprendezés ---------- */
     vonal: k => { if (M.terN(S_()) >= D.TERMAX) return; close(); W().planOn = false; G.place = { v: 1, k, p: [] }; W().focus(W().t.x, W().t.z, Math.min(Math.max(W().dist, 34), 60)); line(); }, vujra: () => { G.place.p = []; sfx('tap'); line(); },
     vok: () => { const p = G.place; if (!p?.v || !p.ok) return; if (M.vonal(S_(), p.k, p.L)) { sfx('build'); buzz(); p.p = []; W().sync(); save(false); if (M.terN(S_()) >= D.TERMAX) return c.endPlace(); line(); } },

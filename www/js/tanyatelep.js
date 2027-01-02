@@ -94,7 +94,7 @@ BLD.kunyho = l => {
   const [px, pz] = KPOST; for (const e of [-1, 1]) k.cyl(.09, .1, 1.25, WOOD, px + e * 1.3, -.1, pz, 9); k.beam([px - 1.45, 1.1, pz], [px + 1.45, 1.1, pz], .07, WOODL, 8); k.box(1.5, .45, .55, WOOD, px, 0, pz + .6, 0, 0, 0, 8); k.box(1.36, .04, .42, 0x3d8fb8, px, .4, pz + .6);
   if (l > 1) { for (const a of [-1, 1]) for (const b of [0, 1]) k.box(.16, b ? 2.3 : 2.7, .16, WOODL, px + a * 1.7, -.1, pz - .6 - 2.4 * 0 + (b ? 2 : -.4)); k.add(new T.BoxGeometry(4, .1, 3.2), 0x6b5a4a, px, 2.42, pz + .2, 0, .15, 0, false, 8); }
   if (l > 2) { const Q = i => [lerp(x - w / 2, px + 1.6, i / 8), 2.62 - sin(i / 8 * PI) * .35, z + d / 2 + 1.6 + i * .12]; for (let i = 0; i < 8; i++) k.beam(Q(i), Q(i + 1), .01, 0x24222a, 4); for (let i = 0; i < 9; i++) { k.add(new T.SphereGeometry(.07, 8, 6), 0, lerp(x - w / 2, px + 1.6, i / 8), 2.55 - sin(i / 8 * PI) * .35, z + d / 2 + 1.6 + i * .12, 0, 0, 0, true); } k.box(1.5, .07, .8, WOODL, fx + .3, .72, fz - 2.9, .1, 0, 0, 8); for (const a of [-.6, .6]) k.box(.08, .72, .6, WOOD, fx + .3 + a, 0, fz - 2.9, .1); }
-  const r = seed(7); for (let i = 0; i < 9; i++) { const a = 1.9 + i * .62, q = 6 + r() * 1.5; k.ball(.4 + r() * .3, 0x3a7a38, cos(a) * q * 1.1 + .4, .25, sin(a) * q * .72 - 1, 1, .8); } const m = k.mesh(); G.add(m); G.userData.fire = KFIRE; return G;
+  const r = seed(7); for (let i = 0; i < 9; i++) { const a = 1.9 + i * .62, q = 6 + r() * 1.5, s = .4 + r() * .3, X = cos(a) * q * 1.1 + .4, Z = sin(a) * q * .72 - 1; if (Z < 2 || X > 1 && X < 2.2) k.ball(s, 0x3a7a38, X, .25, Z, 1, .8); } const m = k.mesh(); G.add(m); G.userData.fire = KFIRE; if (l > 2) G.userData.lampK = .28; return G;
 };
 
 /* ---------- állatok ---------- */

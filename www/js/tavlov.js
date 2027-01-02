@@ -15,7 +15,7 @@ const PUL = [48, 72, 112, 147, 184], OK = 64, ORANGE = 0xff7a1a, RIV = [0x2d6fb7
 export class Tav extends Ride {
   // o: { S, h, r, sk: a ló távlovagló tudása 0–100, field, train, cim, box, done({ t, c, out } | null) }
   constructor(world, o) {
-    super(world, o); for (const f of this.f) { this.G.remove(f.G); dispose(f.G); } this.f = []; for (const s of this.sh) s.G.visible = false; this.sh = []; if (this.mk) { this.G.remove(this.mk.G); this.mk = null; } for (const b of this.by) this.G.remove(b.g); this.by = [];
+    super(world, { ...o, nokut: 1 }); for (const f of this.f) { this.G.remove(f.G); dispose(f.G); } this.f = []; for (const s of this.sh) s.G.visible = false; this.sh = []; if (this.mk) { this.G.remove(this.mk.G); this.mk = null; } for (const b of this.by) this.G.remove(b.g); this.by = [];
     this.k = clamp(o.sk / 100, .1, 1); this.pu = 46; this.er = 100; this.viz = 100; this.tm = 0; this.gi = 0; this.ri = 0; this.pen = 0; this.hot = [1, 9, 2, -4][M.seasonOf(o.S)];
     this.kap = GATES.map(p => this.flat(...p)); this.cel = CEL; this.route(); this.build(); this.rivals(); const [x, z] = this.R[0], q = this.R[3]; this.x = x; this.z = z; this.a = atan2(q[0] - x, q[1] - z); this.ca = this.a + PI; this.cp = null; this.pose(0); this.cam(1);
   }

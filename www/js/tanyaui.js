@@ -44,7 +44,7 @@ export function setRow(h) { const S = U.G.S; if (!h.own || !(M.retired(h) || h.a
 const setBtns = (h, has) => `<div class="row" style="gap:8px;margin-top:8px">${has ? '' : U.btn(`seta|${h.id}|tabla`, `Emléktábla<span class="sml">${ftk(D.TABLAC)}</span>`, 'sm sec g', U.G.S.money < D.TABLAC)}${U.btn(`seta|${h.id}|szobor`, `Szobor<span class="sml">${ftk(D.SZOBORC)}</span>`, 'sm g', U.G.S.money < D.SZOBORC)}</div>`;
 
 /* ---------- rajzok ---------- */
-const dogPic = f => U.shot('kutya' + f, () => U.dog(f), [.6, .28, .8], .82), catPic = f => U.shot('macska' + f, () => U.cat(f), [.6, .3, .8], .82), henPic = () => U.shot('tyuk', () => U.hen(0), [.7, .3, .8], .9);
+const dogPic = f => U.shot('kutya' + f, () => U.dog(f), [.6, .28, .8], .82), catPic = f => U.shot('macska' + f, () => U.cat(f), [.6, .3, .8], 1.08), henPic = () => U.shot('tyuk', () => U.hen(0), [.7, .3, .8], .9);
 
 // az Építés lap harmadik füle: utak, kerítések
 export function utakTab() {

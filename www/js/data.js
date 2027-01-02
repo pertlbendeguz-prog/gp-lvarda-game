@@ -899,6 +899,8 @@ export const SETH = [0, 3, 6, 10], TABLAC = 150e3, SZOBORC = 1.2e6;
 export const TERU = { fold: { n: 'Földút', c: 3e3, w: 2.4, d: 'Kitaposott ösvény.' }, kavics: { n: 'Kavicsos út', c: 8e3, w: 2.6, d: 'Világos, rendezett út.' }, ko: { n: 'Köves út', c: 18e3, w: 3, d: 'Tartós, kövezett út.' } };
 export const TERK = { karam: { n: 'Karámkerítés', c: 6e3, d: 'Barna fa, két korláttal.' }, feher: { n: 'Fehér kerítés', c: 11e3, d: 'Festett deszka, mint a ménesekben.' }, rozsa: { n: 'Élősövény', c: 14e3, d: 'Nyírt sövény, tavasszal virágzik.' } };
 export const TERMAX = 40; // ennyi vonal lehet egyszerre
+// az esti teendők a kunyhónál
+export const KUNYT = { alma: { n: 'Alma', i: 'apple' }, csut: { n: 'Csutakolás', i: 'brush' }, mese: { n: 'Halk mese', i: 'konyv' }, szal: { n: 'Szalonnasütés', i: 'fire' }, csill: { n: 'Csillagnézés', i: 'star' } };
 export const KUNYX = [
   'Hullócsillagok jöttek egymás után. Mindketten felfelé néztetek.',
   'Hajnalban három őz állt meg a tisztáson, egészen közel.',
