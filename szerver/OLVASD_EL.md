@@ -1,6 +1,6 @@
 # A játék szervere
 
-Online mentés, heti ranglista és barátok. Cloudflare Worker (`src/index.js`) és D1-adatbázis (`migrations`). Nem kér valódi nevet és e-mail-címet, a belépőkódnak csak a lenyomatát tárolja.
+Online mentés, biztonsági mentések, heti ranglista, pénz szerinti rangsor és barátok. Cloudflare Worker (`src/index.js`) és D1-adatbázis (`migrations`). Nem kér valódi nevet és e-mail-címet, a belépőkódnak csak a lenyomatát tárolja.
 
 ## Próba helyben
 
@@ -21,6 +21,8 @@ Az API-kulcsot soha ne tedd fájlba.
 ## Amit tudni érdemes
 
 - A mentés sorszámot (`rev`) kap. Ha közben másik eszköz mentett, a szerver 409-et ad, és a játékos választ.
+- Rangsor: `GET rang?tol=0`, pénz szerint csökkenő sorrendben, lapokra osztva. Csak a becenevet, a pénzt és a helyezést adja vissza, kódot soha. A pénz a mentéssel együtt érkezik (`ment.penz`), ezért minden mentéskor frissül.
+- Biztonsági mentések: a `bizt` tábla (0003-as migráció). Mentéskor készül egy, ha az előző egy óránál régebbi, és minden belépéskor. Az utolsó nyolc marad meg, és az utolsó hét játszott nap utolsó másolata. `GET bizt` a lista, `GET bizt?rev=…` egy másolat.
 - A heti kihívás szabályait a `src/het.js` ismétli. Ha a játékban változik a hét feladata, a táv vagy a mérce, itt is át kell írni; a `teszt.mjs` szól, ha eltérnek.
 - A szerver csak a lehetetlen eredményt szűri ki. Aki ért hozzá, hamis, de hihető időt be tud küldeni.
 - A becenév két szavának sorrendje az `online.js`-ben van, azt nem szabad átrendezni.

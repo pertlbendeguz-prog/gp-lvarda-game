@@ -168,7 +168,7 @@ export function setPad(S, h, k) { if (!k) { h.pad = null; return true; } if (h.p
 export const padE = h => h.pad ? D.PADS[h.pad]?.e : undefined;
 
 /* ---------- kiképzési megbízások: más gazda lova, a te edzésed ---------- */
-export const trainable = (S, h) => M.adult(h) && (h.own || !!h.job) && !h.sick && !(h.preg && h.preg.due - S.day < 5) && !M.retired(h);
+export const trainable = (S, h) => M.adult(h) && !h.bel && !h.mh && (h.own || !!h.job) && !h.sick && !(h.preg && h.preg.due - S.day < 5) && !M.retired(h);
 export function makeJob(S) {
   const can = [0, 1, 2].filter(a => M.canTrain(S, a)); if (!can.length) return null; const a = pick(can), lv = clamp(S.rep / 1000, 0, 1), h = M.makeHorse(S, { q: rnd(0, 6 + lv * 14), age: irnd(4, 9) }); h.own = false; h.owner = M.person(); h.v[a] = Math.round(h.p[a] * rnd(.3, .45 + lv * .22)); const d = irnd(8, 14), to = Math.min(h.p[a] - 5, h.v[a] + d), days = Math.round((to - h.v[a]) * 1.05 + irnd(3, 5)); if (to - h.v[a] < 5) return null;
   return { h, a, to, days, pay: r5(17e3 * (to - h.v[a]) * (1 + to / 45) ** 2 * (.8 + lv * 1.2), 1e4) };

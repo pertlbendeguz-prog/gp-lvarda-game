@@ -15,7 +15,7 @@ const SHIRT = [0xd8433b, 0x2d6fb7, 0xf0b52e, 0xf4f1ea, 0x2f8f6b, 0x7c4bb0, 0xe26
 const dec = (v, n = 2) => v.toFixed(n).replace('.', ',');
 
 // homokpor a paták alatt: puha, szétterülő foltok
-class Dust {
+export class Dust {
   constructor(scene, col, n = 90) {
     this.n = n; this.i = 0; this.p = new Float32Array(n * 3).fill(-99); this.q = new Float32Array(n * 2); this.v = new Float32Array(n * 3); this.l = new Float32Array(n); const g = this.g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('q', new T.BufferAttribute(this.q, 2));
     this.m = new T.ShaderMaterial({ uniforms: { c: { value: C(col) }, h: { value: 800 } }, vertexShader: 'attribute vec2 q;uniform float h;varying float a;void main(){a=q.y;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=q.x*h*projectionMatrix[1][1]/max(1.,-p.z);}', fragmentShader: 'uniform vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;float k=(1.-smoothstep(.1,1.,r))*a;if(k<.004)discard;gl_FragColor=vec4(c,k);\n#include <colorspace_fragment>\n}', transparent: true, depthWrite: false }); this.o = new T.Points(g, this.m); this.o.frustumCulled = false; this.o.renderOrder = 3; scene.add(this.o);
