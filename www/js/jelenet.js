@@ -4,6 +4,7 @@ import * as A from './art.js';
 import * as M from './sim.js';
 import { makeLand, makeSky, makeSun, bakeEnv, Splat, Grass, TM, QL, Weather, WET, SNOW, dispose } from './world.js';
 import { Dust } from './rodeo.js';
+import { chunk } from './latoter.js';
 import { ic } from './icons.js';
 import { sfx, buzz } from './audio.js';
 const { T, C, Kit, seed } = A, { sin, cos, atan2, hypot, PI, abs, max, min, floor, round, random } = Math, P2 = PI * 2;
@@ -21,11 +22,13 @@ export class Jelenet {
     Object.assign(this, o); this.gl = gl; this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(fov, 1, .25, 1100); this.t = 0; this.state = 'intro'; this.season = M.seasonOf(this.S); this.rng = seed(this.S.day * 17 + 5); this.keys = {}; this.P = new Map(); this.L = []; this.Ps = []; this.tkT = 0; this.glow0 = A.M.glow.emissiveIntensity;
   }
   // R: eddig sík a talaj; paint(p): utak, homok a talajon; nap: 'day' | 'eve' | 'night'
-  sky({ R = 60, paint, nap = 'day', grass = .6, size = 260, sh = 24 } = {}) {
+  // terep: saját domborzat (Taj); ilyenkor annak a térképe adja a talajt, a füvet és a festést
+  sky({ R = 60, paint, nap = 'day', grass = .6, size = 260, sh = 24, terep = null } = {}) {
     const S = this.scene, s = this.season, wx = this.S.wx, wet = nap !== 'night' && ['rain', 'snow', 'cloud'].includes(wx), eve = nap === 'eve', nt = nap === 'night', sky = this.sky0 = makeSky(), u = sky.material.uniforms; u.cv.value = wet ? .95 : nt ? .25 : .4; u.dk.value = wet ? .8 : 0;
     if (nt) { u.a.value.set(0x0c1a3c); u.b.value.set(0x24365f); u.c.value.set(0x2a3a66); u.nt.value = 1; } else if (wet) { u.a.value.set(0x8fa3b4); u.b.value.set(0xd5dee4); u.c.value.set(0x555555); } else if (eve) { u.a.value.set(0x40589e); u.b.value.set(0xffbf90); u.c.value.set(0xffa35c); } S.add(sky);
     S.fog = new T.Fog(nt ? 0x22315a : wet ? 0xd5dee4 : eve ? 0xf0bfa0 : 0xdfe9ec, 110, 430); this.hemi = new T.HemisphereLight(nt ? 0x8fa4e0 : eve ? 0xd8d0f0 : 0xeaf2ff, nt ? 0x2c3448 : 0x9a8f58, nt ? .95 : wet ? 1.7 : 1.05); S.add(this.hemi); const sun = this.sun = makeSun(QL.sh, sh); sun.color.set(nt ? 0xaebfff : eve ? 0xffcf9c : 0xfff0d2); sun.intensity = nt ? .8 : wet ? 1.1 : 3.3; S.add(sun, sun.target); this.sd = V(-.55, eve ? .5 : .85, .5).normalize(); u.s.value.copy(this.sd); bakeEnv(this.gl, sky, S, s === 3 ? 0xc4ccd4 : 0x6f7f45, nt ? .3 : .5);
     SNOW.value = s === 3 ? 1 : 0; WET.value = wx === 'rain' && !nt ? 1 : 0; A.setSeason(s); if (!nt && (wx === 'rain' || wx === 'snow')) { this.wf = new Weather(); S.add(this.wf.o); this.wxk = wx; }
+    if (terep) { const g = terep.glsl(), p = this.splat = new Splat(terep.W, terep.W > 300 ? 1536 : 1024), L = new T.Group(); this.H = (x, z) => terep.H(x, z); terep.fest(p); paint?.(p); p.bake(); L.add(makeLand(s, { H: this.H, splat: p, size: terep.W, seg: terep.seg })); S.add(L); chunk(L, 70, 1000); this.land = L; this.grass = new Grass(s, p, g.src, { R: 34, n: QL.grass * grass | 0 }); Object.assign(this.grass.U, g.U); S.add(this.grass.mesh); return; }
     const H = this.H = (x, z) => ss(hypot(x, z), R, R + 130) * (13 + 8 * sin(x * .026 + 1) * cos(z * .022)), HG = `float H(vec2 p){return smoothstep(${R.toFixed(1)},${(R + 130).toFixed(1)},length(p))*(13.+8.*sin(p.x*.026+1.)*cos(p.y*.022));}`, p = this.splat = new Splat(size, 1024); paint?.(p); p.bake(); S.add(makeLand(s, { H, splat: p, size: 640, seg: 120 })); this.grass = new Grass(s, p, HG, { R: 34, n: QL.grass * grass | 0 }); S.add(this.grass.mesh);
   }
   // free(x, z): ide nőhet fa

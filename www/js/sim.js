@@ -16,6 +16,7 @@ import * as UG from './ugeto.js';
 import * as NE from './nevelo.js';
 import * as UD from './udvar.js';
 import * as SP from './sport.js';
+import * as TU from './tura.js';
 import { rollGenes, rollMarks, marks, foalGenes, foalMarks, fitGenes, has, coatOf, upgradeSzin } from './szin.js';
 export * from './gazda.js';
 export * from './birtok.js';
@@ -33,6 +34,7 @@ export * from './szin.js';
 export * from './nevelo.js';
 export * from './udvar.js';
 export * from './sport.js';
+export * from './tura.js';
 export * as P from './palya.js';
 export * as K from './csalad.js';
 export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -105,7 +107,7 @@ export function upgrade(S) {
   F.upgradeBala(S);
   // 3.8: háromféle bála, aszály, szerződések; a mesterségek közé két új lépcső került
   SZ.upgradeSzena(S); if (S.rev < 13) { S.rev = 13; if (S.day > 1 && !o36) S.n37 = 1; if (rv > 4 && S.tr.gazda > 4) S.tr.gazda += S.tr.gazda > 7 ? 2 : 1; } else if (S.rev < 14 && S.day > 1 && !S.n37) S.n38 = 1; S.rev = 14; // 3.8.1: a bálatelep megint külön sor
-  const u15 = !S.sp; NE.upgradeNev(S); UD.upgradeUdvar(S); SP.upgradeSport(S); if (u15 && S.day > 1) S.n315 = 1;
+  const u15 = !S.sp; NE.upgradeNev(S); UD.upgradeUdvar(S); SP.upgradeSport(S); TU.upgradeTura(S); if (u15 && S.day > 1) S.n315 = 1;
   if (r9 && (S.news === 89 || S.news === 9)) S.news8 = F.trackAll(S); mendNight(S); return S;
 }
 
@@ -339,7 +341,7 @@ function nightFoal(S, h, notes) {
 function nightEnd(S, notes, grant) {
   F.nightAfter(S, notes); N.nightNote(S, notes);
   if (S.money < 0) { S.debt = (S.debt || 0) + 1; if (S.debt >= 5) { S.debt = 0; const c = 300e3; S.money += c; addRep(S, -40); notes.push(['bad', 'A falu összefogott, és ' + ft(c) + ' gyorssegélyt adott. A hírneved megsínylette.']); } else notes.push(['bad', 'Mínuszban vagy. Adj el egy lovat, vagy bocsáss el valakit.']); } else S.debt = 0;
-  S.st.closed++; const dbl = S.day - 1 <= S.dbl ? .5 : 1, inc = S.led.reduce((a, e) => a + (e[0] === 'Vendégek' ? e[1] * dbl : ['Bértartás', 'Tagdíj', 'Büfé', 'Vendégház', 'Szövetkezet', 'Szálló', 'Kocsikázás', 'Nyeregkölcsönző', 'Lóterápia', 'Malom', 'Iskola', 'Ménesi sétány', 'Tojás', 'Falusi piac'].includes(e[0]) ? e[1] : 0), 0); S.ema = S.ema * .82 + inc * .18;
+  S.st.closed++; const dbl = S.day - 1 <= S.dbl ? .5 : 1, inc = S.led.reduce((a, e) => a + (e[0] === 'Vendégek' ? e[1] * dbl : ['Bértartás', 'Tagdíj', 'Büfé', 'Vendégház', 'Szövetkezet', 'Szálló', 'Kocsikázás', 'Lovastúra', 'Nyeregkölcsönző', 'Lóterápia', 'Malom', 'Iskola', 'Ménesi sétány', 'Tojás', 'Falusi piac'].includes(e[0]) ? e[1] : 0), 0); S.ema = S.ema * .82 + inc * .18;
   const net = S.led.reduce((a, e) => a + (['Építkezés', 'Lóvásár', 'Díszek', 'Képzés', 'Távollét', 'Ajándék', 'Pénzváltás', 'Csomag', 'Földvétel', 'Alapítás', 'Felszerelés', 'Támogatás', 'Rendezvény', 'Falufejlesztés', 'Pista bácsi', 'Ládák', 'Fogadás'].includes(e[0]) ? 0 : e[1]), 0); S.hist.push(Math.round(net)); if (S.hist.length > 24) S.hist.shift();
   S.sum = { grant, day: S.day - 1, led: S.led.map(e => [...e]), notes, g: S.guests.map(g => ({ n: g.n, k: g.k, st: g.stars, s: g.s })), gains: S.horses.filter(h => S.gains?.[h.id] > .3).map(h => [h.n, +S.gains[h.id].toFixed(1)]) };
   for (const x of notes) S.log.unshift({ d: S.day - 1, x: x[1], k: x[0] }); fix(S); refresh(S); goals(S); emit('eve', S.sum);

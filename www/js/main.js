@@ -24,6 +24,7 @@ import { Homecoming } from './hazater.js';
 import { storyBox } from './ujui.js';
 import { TANYAACT } from './tanyaact.js';
 import { SPORTACT } from './sportact.js';
+import { TURAACT } from './turaact.js';
 import { klimBox, klimWin, sowBox } from './szenaui.js';
 import { Film, Guide, introOn } from './bevezeto.js';
 import { lang, EN, tr } from './nyelv.js';
@@ -204,7 +205,7 @@ function compete(h, watch) {
 // ami az új műveleteknek innen kell
 const CX = { get world() { return world; }, get show() { return show; }, get skipping() { return skipping; }, sync: () => { sync = true; }, H, re, no, back: () => back(), save, table: L => table(L), sec: t => sec(t), scene: () => scene(), leave: () => { leaveShow(); nextBox(); }, launch: o => launch(o), tie: f => { tie = f; }, endPlace: () => endPlace(), night: () => toEve(), shut() { if (show) { show.close(); show = null; world.fresh(); } },
   // jelenet indítása: igaz, ha elindult
-  run(f) { outside(); if (show) return false; scene(); show = f(gl, world); show.resize(innerWidth, innerHeight); return true; } }, TA = TANYAACT(CX), SA = SPORTACT(CX); Object.assign(ACT, TA.A, SA);
+  run(f) { outside(); if (show) return false; scene(); show = f(gl, world); show.resize(innerWidth, innerHeight); return true; } }, TA = TANYAACT(CX), SA = SPORTACT(CX); Object.assign(ACT, TA.A, SA, TURAACT(CX));
 // kaszálás a saját kezeddel
 function mowing(i) { const S = G.S; outside(); if (show || M.mowProblem(S, i) || S.money < M.mowFee(S, i, true)) return no('Most nem kaszálható'); guide.free(); $('#toast').innerHTML = $('#pops').innerHTML = ''; close(); world.sel = null; world.planOn = false; world.plan = 0; $('#hud').hidden = true; $('#needs').hidden = true;
   show = new Mow(world, { S, i, box: $('#show'), done: q => { if (q == null) { leaveShow(); return; } const l = M.mow(S, i, true, q); sfx('ok'); save(true); modal(`<h2>${q > .9 ? 'Mesteri munka' : q > .7 ? 'Szép tiszta rét' : 'Kész a kaszálás'}</h2><p>${D.LAND[i].n}: a rét <b>${Math.round((.6 + q * .4) * 100)} százalékát</b> vágtad le, <b>${l?.y || 0} adag</b> ${l?.c ? 'lucerna' : 'széna'} fekszik a renden.</p><p class="sml">${l && M.kindOf(l) === 'n' ? 'Szenázs lesz belőle: estére becsomagolják és beviszik.' : `Két száraz nap kell, hogy megszáradjon, aztán magától bekerül a tárolóba.${S.coop?.lv > 1 ? ' A rendkezelővel egy is elég.' : ''}`}</p><div class="btns">${btn('home', 'Vissza a tanyára', 'big')}</div>`); } }); show.resize(innerWidth, innerHeight); }

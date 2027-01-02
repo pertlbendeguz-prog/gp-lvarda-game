@@ -918,6 +918,16 @@ export const SPORT = {
   polo: { n: 'Lovaspóló', i: 'polo', b: 'club', lv: 2, day: [7, 12], w: [.24, .24, .4], c: .06, en: 34, team: 4, d: 'Négy ló, négy lovas, két gyors félidő. Passzolj, és üss gólt.' },
   ejjel: { n: 'Éjszakai díjugratás', i: 'moon', b: 'jump', lv: 2, day: [6, 10], w: [.72, .08, .12], c: .04, en: 36, team: 1, d: 'Reflektorok, zene és telt ház. Este indul, a nézők minden ugrást megtapsolnak.' },
 };
+// Lovastúrák: hossz méterben, az előrevihető csillag, erőigény, mekkora csapat kell legalább, és egy vendég díja
+export const TURA = {
+  erdo: { n: 'Erdei kör', m: 500, rep: 0, en: 15, lo: 2, pay: 7e3, d: 'Kényelmes kör az erdőben, tóval és gázlóval. Az egyik egyenesen vágta jön az ágak között.' },
+  volgy: { n: 'Patakvölgy', m: 700, rep: 90, en: 21, lo: 2, pay: 11e3, d: 'Fel a völgyben a vízesésig, két gázlón át. Az öreg malomnál meg lehet állni.' },
+  hegy: { n: 'Hegyi szerpentin', m: 1000, rep: 220, en: 28, lo: 2, pay: 17e3, d: 'Hajtűkanyarok a hegyoldalban, köves út és messzire látó kilátó.' },
+  gerinc: { n: 'Nagy gerinctúra', m: 1290, rep: 400, en: 36, lo: 3, pay: 26e3, d: 'A leghosszabb út: várrom, gerinc, csúcs, két gázló és két vágta. Kipihent lovak kellenek hozzá.' },
+};
+// a túrafüzet pecsétjei: amit le lehet fényképezni útközben
+export const TURAF = { to: 'Erdei tó', oz: 'Őzek', vizeses: 'Vízesés', malom: 'Vízimalom', forras: 'Hegyi forrás', kilato: 'Kilátó', var: 'Várrom', csucs: 'A csúcs' };
+export const TURAN = [['Anna', 11], ['Gábor', 24], ['Sára', 37], ['Peti', 5], ['Dóri', 48], ['Levente', 16], ['Mira', 59], ['Ákos', 62], ['Nelli', 71], ['Tamás', 33], ['Kinga', 85], ['Misi', 90]];
 export const SPT = [
   { n: 'Falusi kupa', purse: 220e3, fee: 12e3, str: 24, rep: 0 },
   { n: 'Megyei kupa', purse: 800e3, fee: 50e3, str: 38, rep: 140 },

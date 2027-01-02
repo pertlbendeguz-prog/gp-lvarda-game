@@ -28,6 +28,7 @@ export function FARM(u) {
       ${(e => tile('naptar', 'cal', 'Események', e ? `${e.n} ${nap(e.d - S.day)}` : '', M.evTodo(S)))(evNext(S)[0])}
       ${tile('falu' + (M.kerReady(S) ? '|ker' : ''), 'house', 'A falu', S.falu.w ? `${D.FALU[S.falu.w.k].n}: még ${M.faluLeft(S)} nap` : S.falu.k.length ? `${S.falu.k.length} kérés vár` : `${M.faluSum(S)}/${M.faluMax()} felújítás kész`, M.faluTodo(S))}
       ${tile('sport', 'cup', 'Versenyszámok', (k => k ? `${D.SPORT[k].n}, ${nap(M.nextSp(S, k) - S.day)}` : 'Ügyességi, póló, íjászat')(M.SPK.filter(k => M.spOpen(S, k)).sort((x, y) => M.nextSp(S, x) - M.nextSp(S, y))[0]), M.spToday(S).length)}
+      ${tile('tura', 'hegy', 'Lovastúrák', M.turaN(S) ? `Túrafüzet: ${M.turaN(S)}/8 pecsét` : 'Erdőn, patakon, hegyen át')}
       ${tile('bizalom', 'hands', 'Nevelés', nev ? `${nev} ló tanul vagy gyógyul` : 'Csikók, belovaglás', M.nevTodo(S))}
       ${tile('kedvenc', 'heart', 'A kedvencem', kd ? esc(kd.n) : 'Válassz egy lovat')}
       ${tile('tanitv', 'gyerek', 'Tanítványok', M.tanAkt(S).length ? `${M.tanAkt(S).length} gyerek jár hozzád` : 'Gyerekek, akik visszajárnak')}
