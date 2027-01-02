@@ -1,6 +1,10 @@
 // Frissítések: mi változott az egyes verziókban. A Beállítások aljáról nyílik, a legújabb van elöl.
 // Új verziónál ide is kerüljön egy sor, legfelülre: [verzió, nap, cím, cím angolul, [[magyar, angol], ...]]. Ha a sor végén 1 áll, csak ott látszik, ahol fogadni is lehet. A szöveg itt két nyelven van, az en.js-be nem kell felvenni.
 export const UPD = [
+  ['3.14.0', '2027-01-02', 'Saját becenév a ranglistán', 'Your own nickname on the leaderboard', [
+    ['Magad írhatod be a becenevedet: Beállítások, Online, Átírom. Ha nem jut eszedbe semmi, a játék ad egyet.', 'You can type in your own nickname: Settings, Online, Change it. If nothing comes to mind, the game gives you one.'],
+    ['Minden név csak egy játékosé lehet, a csúnya szavakat pedig a szerver nem engedi.', 'Each name belongs to one player only, and the server does not allow rude words.'],
+  ]],
   ['3.13.0', '2027-01-02', 'Online mentés és heti ranglista', 'Online save and weekly leaderboard', [
     ['Online mentés: a tanyád a szerverre is elmentődik, és új telefonon egy belépőkóddal ott folytatod, ahol abbahagytad. A Beállításokban kapcsolhatod be.', 'Online save: your farm is saved on the server too, and on a new phone a login code takes you back to where you left off. Turn it on in Settings.'],
     ['Heti ranglista: a heti kihívás lapján látod, ki a legjobb a héten, és te hányadik vagy.', 'Weekly leaderboard: the weekly challenge page shows the best riders of the week and your own place.'],
