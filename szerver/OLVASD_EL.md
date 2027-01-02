@@ -12,7 +12,7 @@ node teszt.mjs http://localhost:8787
 
 ## Élesítés
 
-1. Egyszer: `npx wrangler d1 create lovarda --jurisdiction eu`, és a kapott azonosító a `wrangler.jsonc` `database_id` sorába kerül.
+1. Az adatbázis már megvan (EU), az azonosítója a `wrangler.jsonc`-ben van. Új fiókban: `npx wrangler d1 create lovarda --jurisdiction eu`, és a kapott azonosító kerül a `database_id` sorba.
 2. `npx wrangler d1 migrations apply lovarda --remote`
 3. `npx wrangler deploy`. A kiírt cím kerül a `www/js/data.js` `SZERVER` sorába.
 
