@@ -1,6 +1,7 @@
 // A Gazdaság lapjai: kaszálók, szövetkezet, lovas egyesület, felszerelés, ridegtartás. A segédfüggvényeket a ui.js adja át.
 import * as D from './data.js';
 import * as M from './sim.js';
+import * as O from './online.js';
 import { ic } from './icons.js';
 import { evNext } from './esemenyui.js';
 const { ft, ftk } = M; let U; // { G, btn, bar, pips, pic, gem, tag, sky3, chips, gearPic, esc, csill, num1, status }
@@ -31,6 +32,7 @@ export function FARM(u) {
       ${tile('mozg', 'gallop', 'Mozgatás', tn ? `${tn} ló feszült` : S.b.walker ? `Jártatógép, napi ${D.WALKER[S.b.walker]} ló` : 'Futószár, jártatógép, szolárium', tn)}
       ${tile('gear', 'saddle', 'Felszerelés', `${M.sadN(S)} nyereg, ${Object.values(S.pads).reduce((q, n) => q + n, 0)} alátét`)}
       ${tile('stud', 'crown', 'Törzskönyv', `${S.lines.length ? S.lines.length + ' vérvonal, ' : ''}${M.K.coatN(S)}/${M.K.COATS.length} szín`)}
+      ${tile('rang', 'crown', 'Rangsor', O.st.rang?.hely ? `${O.st.rang.hely}. hely a játékosok között` : 'Minden játékos, pénz szerint')}
       ${tile('titok', 'mail', 'A tanya titka', S.titok.c > 7 ? 'Napsugár hazatért' : S.titok.st === 1 ? 'Pista bácsi vár' : S.titok.st === 2 ? M.titokText(S, M.titokCh(S), 'fel') : S.titok.c ? 'Holnap folytatódik' : 'Még semmi különös', M.titokTodo(S) ? '!' : 0)}</div>
       <p class="sml mut" style="margin-top:14px">Az épületeidet a tanyán éred el: koppints rájuk. Az Építés lapon is ott van mind.</p>`;
     } },
