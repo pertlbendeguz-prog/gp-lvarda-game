@@ -202,7 +202,7 @@ function compete(h, watch) {
   } });
 }
 // ami az új műveleteknek innen kell
-const CX = { get world() { return world; }, get show() { return show; }, get skipping() { return skipping; }, sync: () => { sync = true; }, H, re, no, back: () => back(), save, table: L => table(L), sec: t => sec(t), scene: () => scene(), leave: () => { leaveShow(); nextBox(); }, launch: o => launch(o), endPlace: () => endPlace(), night: () => toEve(), shut() { if (show) { show.close(); show = null; world.fresh(); } },
+const CX = { get world() { return world; }, get show() { return show; }, get skipping() { return skipping; }, sync: () => { sync = true; }, H, re, no, back: () => back(), save, table: L => table(L), sec: t => sec(t), scene: () => scene(), leave: () => { leaveShow(); nextBox(); }, launch: o => launch(o), tie: f => { tie = f; }, endPlace: () => endPlace(), night: () => toEve(), shut() { if (show) { show.close(); show = null; world.fresh(); } },
   // jelenet indítása: igaz, ha elindult
   run(f) { outside(); if (show) return false; scene(); show = f(gl, world); show.resize(innerWidth, innerHeight); return true; } }, TA = TANYAACT(CX), SA = SPORTACT(CX); Object.assign(ACT, TA.A, SA);
 // kaszálás a saját kezeddel

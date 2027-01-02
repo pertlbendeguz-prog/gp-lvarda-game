@@ -418,7 +418,7 @@ export function simRound(disc, eff, str, fences, base) {
 export const dressPct = (eff, acc) => 24 + eff * .36 + acc * 28;
 export function makeField(S, disc, base, n) { const T = D.TIERS[S.league.tier], fn = n ? n - (disc === 2 ? 5 : 0) : T.fences, str = tierStr(S), off = (S.day * 5) % D.RIVALS.length; return [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const [r, h] = D.RIVALS[(i + off) % D.RIVALS.length], e = str + 6 - i * 2 + gauss() * 5; return { r, h, ...simRound(disc, e, str, fn, base) }; }); }
 // összevetés: a hibátlan ellenfelek rövidebb pályán, időre
-export function jumpOff(S, field, base) { const s = tierStr(S); for (const f of field) if (f.f === 0) { const q = simRound(0, s + 3, s, 6, base); f.f2 = q.f; f.t2 = q.t; } return field; }
+export function jumpOff(S, field, base, s = tierStr(S)) { for (const f of field) if (f.f === 0) { const q = simRound(0, s + 3, s, 6, base); f.f2 = q.f; f.t2 = q.t; } return field; }
 export const better = disc => disc === 1 ? (a, b) => b.pct - a.pct : (a, b) => a.f - b.f || (a.f2 ?? 99) - (b.f2 ?? 99) || (a.t2 ?? a.t) - (b.t2 ?? b.t);
 export function finishShow(S, disc, h, r, res, field) {
   const T = D.TIERS[S.league.tier], tier = S.league.tier, fin = showOn(S, S.day).fin, me = { me: 1, r: r ? r.n : 'Te', h: h.n, ...res }, all = [...field, me].sort(better(disc)), pl = all.indexOf(me) + 1;

@@ -24,8 +24,17 @@ export function SPORTACT(c) {
   const P = {
     ugyes: { field: S => M.ugyField(S, M.SPPAR.ugyes), good: q => M.clamp(1.5 - M.ugyT(q) / M.SPPAR.ugyes, 0, 1), cls: Ugyes },
     ijasz: { field: S => M.ijaszField(S), good: q => q.p / 75, cls: Ijasz },
+    ejjel: { field: S => M.ejjField(S) },
   };
-  const go = (k, h, r, train) => {
+  // éjszakai díjugratás: a megszokott ugrópálya kivilágítva; hibátlan körök után összevetés
+  const ejjel = (h, r, train) => {
+    const S = G.S, cim = train ? 'Villanyfényes edzés' : M.spN(S, 'ejjel'), o = { h, r, disc: 0, tier: 5, nite: 1, cim }; c.launch({ ...o, train, done: q => {
+      if (!q) { if (!train) M.spBack(S, 'ejjel'); return c.leave(); } if (train) return prac('ejjel', h, q, q.q);
+      const field = M.ejjField(S, c.show.L / c.show.pace * .985, c.show.f.length), riv = field.filter(x => x.f === 0).length; if (q.f || !riv) return over('ejjel', [h], r, field, q);
+      c.tie(() => { c.show.close(); c.launch({ ...o, jo: 1, done: j => { M.jumpOff(S, field, c.show.L / c.show.pace * .97, M.spStr(S, 'ejjel')); over('ejjel', [h], r, field, { ...q, f2: j ? j.f : 98, t2: j ? j.t : 999 }); } }); }); sfx('win'); modal(`<h2>Hibátlan pálya!</h2><p>Rajtad kívül még ${riv} páros ért be hiba nélkül. Összevetés dönt: hat akadály, kicsit magasabban, és az idő is számít.</p><div class="btns">${btn('jump', 'Jöhet az összevetés', 'big')}</div>`);
+    } });
+  };
+  const go = (k, h, r, train) => { if (k === 'ejjel') return ejjel(h, r, train);
     const S = G.S, W = P[k], field = train ? null : W.field(S); return c.run(gl => new W.cls(gl, { S, h, r, train, field, cim: train ? '' : M.spN(S, k), box: show$(), done: q => { if (!q) { if (!train) M.spBack(S, k); return c.leave(); } if (q.out) q = { out: 1, t: 999, f: 0, p: 0, c: 0 }; train ? prac(k, h, q, W.good(q)) : over(k, [h], r, field, q); } }));
   };
   // póló: négy ló egyszerre, a lovasok közül a három legügyesebb ül fel
