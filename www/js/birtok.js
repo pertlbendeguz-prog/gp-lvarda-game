@@ -24,7 +24,7 @@ export const fogV = h => Math.min(fogP(h), Math.max(h.fog || 0, fogP(h) * (.26 +
 const grow = (h, k, P, V, lv, m, S) => { const g = M.kaX(S, 'edzes') * (1 + lv * .42) * Math.sqrt(Math.max(0, 1 - V / P)) * (.6 + h.mood / 250) * (h.age > 16 ? .5 : 1) * m; h[k] = Math.min(P, V + g); return h[k] - V; };
 export const galGain = (S, h, m = 1) => grow(h, 'gal', galP(h), galV(h), S.b.galopp, m, S);
 export const fogGain = (S, h, m = 1) => grow(h, 'fog', fogP(h), fogV(h), Math.max(.5, S.b.fogat), m, S);
-const fit = h => M.adult(h) && h.own && !M.retired(h) && !h.sick;
+const fit = h => M.adult(h) && h.own && !h.bel && !h.mh && !M.retired(h) && !h.sick;
 // t: 'g' vágtaedzés, 'h' hámos edzés, 'w' western edzés, 'u' ügetőedzés
 const FL = { g: 'gt', h: 'ht', w: 'wt', u: 'ut' }, CAP = { g: S => D.GTRAIN[S.b.galopp || 0], u: S => D.UTRAIN[S.b.galopp || 0], h: S => D.HTRAIN[S.b.fogat || 0], w: S => D.WTRAIN[S.b.western || 0] }, AT = { g: 'galopp', h: 'fogat', w: 'western', u: 'galopp' }, GAIN = { g: (S, h, m) => galGain(S, h, m), u: (S, h, m) => M.ugGain(S, h, m), h: (S, h, m) => fogGain(S, h, m), w: (S, h, m) => M.wesGain(S, h, m) };
 export const trainCap = (S, t) => CAP[t](S), inTrain = (S, t) => S.horses.filter(h => h[FL[t]]);
@@ -43,7 +43,7 @@ export const entLeft = (S, k) => dayD(S, k).ent - (S[k + 'ent']?.d === S.day ? S
 export const enterBig = (S, k, fee) => { M.pay(S, -fee, 'Nevezés'); const q = k + 'ent'; S[q] = { d: S.day, n: (S[q]?.d === S.day ? S[q].n : 0) + 1 }; };
 export const galStr = S => galD(S).str + Math.min(18, S.gtop * 1.1), hajStr = S => hajD(S).str + Math.min(18, S.htop * 1.1);
 export const freeH = (S, h) => S.guests.forEach(g => { if (g.h === h.id && g.s === 'wait') g.h = null; });
-const base = (S, h) => !h.own ? 'Bérló' : !M.adult(h) ? 'Csikó' : M.retired(h) ? 'Nyugdíjas' : h.sick ? 'Beteg' : h.preg && h.preg.due - S.day < 5 ? 'Hamarosan ellik' : h.shown ? 'Ma már versenyzett' : h.busy && !h.busy.out ? 'Épp dolgozik' : '';
+const base = (S, h) => !h.own ? 'Bérló' : !M.adult(h) ? 'Csikó' : h.mh ? 'Még erősödik' : h.bel ? 'Még nincs belovagolva' : M.retired(h) ? 'Nyugdíjas' : h.sick ? 'Beteg' : h.preg && h.preg.due - S.day < 5 ? 'Hamarosan ellik' : h.shown ? 'Ma már versenyzett' : h.busy && !h.busy.out ? 'Épp dolgozik' : '';
 export const galProblem = (S, h) => base(S, h) || (h.en < 45 ? 'Fáradt' : '');
 export const galPow = (S, h, r, dist) => galV(h) * .72 + h.v[2] * .1 + (r ? (r.v[0] + r.v[2]) * .08 : 5) + (h.bond[r?.id] || 0) * .04 + ((h.en + h.mood + h.hp) / 3 - 75) * .12 + S.b.smith * .7 + (dist?.k || 0) * (h.p[2] - h.p[0]) * .07 + M.kaV(S, 'pont');
 export const jockeys = (S, h) => [...S.riders].sort((a, b) => galPow(S, h, b) - galPow(S, h, a));
