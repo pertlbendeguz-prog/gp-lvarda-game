@@ -913,7 +913,7 @@ export const SPORT = {
   ugyes: { n: 'Ügyességi verseny', i: 'hid', b: 'ugyes', lv: 1, day: [2, 8], w: [.06, .34, .12], c: .42, en: 22, team: 1, d: 'Híd, kapu, hordó és szűk fordulók. Kezdő ló is nevezhet.' },
   tav: { n: 'Távlovaglás', i: 'map', b: 'trail', lv: 1, day: [3, 9], w: [.04, .06, .7], c: .14, en: 40, team: 1, d: 'Hosszú út a határban. A beosztás, az itatás és az állatorvosi kapu dönt.' },
   ijasz: { n: 'Lovasíjászat', i: 'ij', b: 'sand', lv: 1, day: [5, 11], w: [.14, .26, .26], c: .28, en: 26, team: 1, d: 'Kilencven méter vágta, három céltábla. Ott kell eltalálnod, ahol elszáguldasz mellette.' },
-  polo: { n: 'Lovaspóló', i: 'polo', b: 'club', lv: 2, day: [7, 12], w: [.24, .24, .4], c: .06, en: 34, team: 4, d: 'Négy ló, négy lovas, két gyors harmad. Passzolj, és rúgj gólt.' },
+  polo: { n: 'Lovaspóló', i: 'polo', b: 'club', lv: 2, day: [7, 12], w: [.24, .24, .4], c: .06, en: 34, team: 4, d: 'Négy ló, négy lovas, két gyors harmad. Passzolj, és üss gólt.' },
   ejjel: { n: 'Éjszakai díjugratás', i: 'moon', b: 'jump', lv: 2, day: [6, 10], w: [.72, .08, .12], c: .04, en: 36, team: 1, d: 'Reflektorok, zene és telt ház. Este indul, a nézők minden ugrást megtapsolnak.' },
 };
 export const SPT = [
