@@ -49,7 +49,7 @@ export const ejjField = (S, base) => { const s = spStr(S, 'ejjel'), fn = ejjF(S)
 export function spRank(k, field, me) { const v = { ugyes: (a, b) => ugyT(a) - ugyT(b), tav: (a, b) => tavT(a) - tavT(b), ijasz: (a, b) => b.p - a.p, ejjel: M.better(0) }[k], all = [...field, me].sort(v); return { all, pl: all.indexOf(me) + 1 }; }
 // a saját lovasa viszi, a játékos csak nézi a végeredményt
 export function spSim(S, k, h, r, par) { const e = spPow(S, h, r, k) + 1, s = spStr(S, k), d = e - s; if (k === 'ugyes') { let f = 0; const p = clamp(.3 - d / 90, .06, .6); for (let i = 0; i < 4; i++) if (R() < p * .6) f++; return { f, t: round(par * (1.16 - s / 420 - d / 260 + gauss() * .035) * 10) / 10 }; } if (k === 'ijasz') return { p: clamp(round(20 + s * .55 + d * 1.1 + gauss() * 4), 6, 88) }; if (k === 'tav') return { out: R() < clamp(.1 - d / 300, .02, .3) ? 1 : 0, c: round(clamp(70 + d * 1.2 + gauss() * 9, 30, 98)), t: round(par * (1.14 - s / 520 - d / 300 + gauss() * .035)) }; if (k === 'ejjel') return M.simRound(0, e, s, ejjF(S)); const a = max(0, round(2.6 + d / 11 + gauss() * 1.5)), b = max(0, round(2.6 - d / 16 + gauss() * 1.5)); return { a, b }; }
-export const SPPAR = { ugyes: 74, tav: 210 }; // alapidők, ha a pályát nem járja végig senki
+export const SPPAR = { ugyes: 62, tav: 210 }; // alapidők, ha a pályát nem járja végig senki
 const PRZ = [1, .5, .28, .14], REPP = [16, 10, 7, 4, 2, 1, 1, 0, 0, 0];
 // k: versenyszám, hs: a résztvevő lovak, r: lovas vagy semmi, pl: helyezés, x: az eredmény kiírva
 export function spFinish(S, k, hs, r, pl, x = '') {
