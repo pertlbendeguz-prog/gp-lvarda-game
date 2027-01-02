@@ -20,7 +20,7 @@ export const MOON = V(-.52, .62, .58).normalize();
 export function sunDir(q, out) { const n = q < 322 || q > 1186; if (n) { out.copy(MOON); return clamp(min(abs(q - 322), abs(q - 1186)) / 20); } const a = clamp((q - RISE) / (SET - RISE), .012, .988) * PI; out.set(cos(a) * .92, max(.23, sin(a)), .62).normalize(); return clamp(min(abs(q - 322), abs(q - 1186)) / 20); }
 
 const soft = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), im = x.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, v = (j + .5) / n * 2 - 1, k = (j * n + i) * 4, a = f(u, v); im.data[k] = im.data[k + 1] = im.data[k + 2] = 255; im.data[k + 3] = 255 * clamp(a); } x.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
-let TX = null; const tex = () => TX ||= { pool: soft(64, (u, v) => { const r = hypot(u, v); return (1 - ss(r, 0, 1)) ** 1.6; }), halo: soft(64, (u, v) => { const r = hypot(u, v); return .55 * exp(-r * r * 9) + .35 * (1 - ss(r, 0, 1)) ** 2.2; }) };
+let TX = null; export const fenyTex = () => tex(); const tex = () => TX ||= { pool: soft(64, (u, v) => { const r = hypot(u, v); return (1 - ss(r, 0, 1)) ** 1.6; }), halo: soft(64, (u, v) => { const r = hypot(u, v); return .55 * exp(-r * r * 9) + .35 * (1 - ss(r, 0, 1)) ** 2.2; }) };
 
 /* ---------- fényfoltok a lámpák és az ablakok alatt ---------- */
 export class Lights {

@@ -2,12 +2,13 @@
 import * as D from './data.js';
 import * as M from './sim.js';
 import { sfx } from './audio.js';
-import { G, modal, esc, btn, $ } from './ui.js';
+import { G, modal, esc, btn, $, st5 } from './ui.js';
 import { ladaLine } from './kartyaui.js';
 import { Ugyes } from './ugyespalya.js';
 import { Ijasz } from './ijaszpalya.js';
 import { Polo } from './polopalya.js';
 import { Tav } from './tavlov.js';
+import { Szan } from './szanut.js';
 const d1 = v => v.toFixed(1).replace('.', ',');
 
 export function SPORTACT(c) {
@@ -49,7 +50,15 @@ export function SPORTACT(c) {
       modal(`<h2>${q.out ? 'Feladtátok' : q.a > q.b ? 'Győzelem!' : q.a === q.b ? 'Döntetlen' : 'Most ők nyertek'}</h2>${q.out ? '' : `<p class="bigt">${q.a} : ${q.b}</p>`}<p>${n}, az ellenfél: ${ell}.</p>${R.prize ? `<p class="good"><b>+${M.ft(R.prize)}</b></p>` : ''}${R.up ? `<div class="note" style="margin-top:10px;background:var(--sun)"><b>Feljutottatok!</b> Innentől: ${R.up}.</div>` : ''}${ladaLine(R.chest)}<p class="sml mut" style="margin-top:8px">A lovak póló tudása átlagosan ${d1(R.gain)} ponttal nőtt.</p>${sim ? `<div class="btns">${btn('newbig|sport', 'Rendben', 'big')}</div>` : back()}`);
     }; if (sim) return fin(M.spSim(S, 'polo', hs[0], rs[0] || null), 1); const e = M.poloPow(S, hs), s = train ? M.clamp(e - 4, 20, 80) : M.spStr(S, 'polo'); if (c.run(gl => new Polo(gl, { S, hs, rs, e, s, ell: train ? '' : ell, train, cim: n, box: show$(), done: q => { if (!q) { if (!train) M.spBack(S, 'polo'); return c.leave(); } fin(q.out ? { out: 1, a: 0, b: 1 } : q); } })) === false && !train) M.spBack(S, 'polo');
   };
+  // téli szánút a szálló vendégeivel
+  const szango = () => {
+    const S = G.S, p = M.szanProblem(S), L = M.szanL(S); if (p) return no(p); return c.run((gl, world) => new Szan(world, { S, L, box: show$(), done: r => {
+      if (!r) return c.leave(); const f = M.szanDone(S, L, r.q, r.seen); sfx(f.st > 3 ? 'win' : 'ok'); save(true);
+      modal(`<h2>${f.st > 4 ? 'Mesébe illő este!' : f.st > 3 ? 'Kipirult, boldog arcok' : f.st > 2 ? 'Jó volt, de hideg' : 'Ez most nem sikerült'}</h2><div style="margin:6px 0 10px">${st5(f.st)}</div><p class="good"><b>+${M.ft(f.m)}</b></p><p>${r.seen === r.all ? 'Mind a három megállónál jártatok.' : r.seen ? `${r.seen} megállónál jártatok a háromból.` : 'Egyik megállóig sem jutottatok el.'} ${r.m < 40 ? 'Sokat fáztak: legközelebb válaszd a teát vagy a pokrócot.' : r.com < 60 ? 'Sokat rázkódtak. Kanyarban és mély hóban lassíts.' : r.fel ? 'A vendégek szívesen maradtak volna még.' : 'A vendégek egész úton énekeltek, a lovak is élvezték a havat.'}</p>${back()}`);
+    } }));
+  };
   return {
+    szango,
     spgo: (k, id, sim) => { if (k === 'polo') return polo(0, sim === '1'); const S = G.S, h = H(id), r = S.riders.find(x => x.id === G.er) || null; if (!P[k] || !h || M.spProblem(S, h, k)) return no('Most nem indulhat'); if (!M.spEnter(S, k, [h])) return no('Most nem nevezhetsz'); if (sim === '1') { const par = M.SPPAR[k]; return over(k, [h], r, P[k].field(S), M.spSim(S, k, h, r, par), 1); } if (go(k, h, r) === false) M.spBack(S, k); },
     spprac: (k, id) => { if (k === 'polo') return polo(1); const S = G.S, h = H(id), p = h && M.spPrac(S, h, k); if (!h || p) return no(p || 'Most nem gyakorolhat'); go(k, h, null, true); },
   };
