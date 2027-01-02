@@ -78,7 +78,7 @@ BLD.ugyes = l => {
 };
 
 /* ---------- erdei kunyhó a patak partján ---------- */
-export const KFIRE = [-3.6, 1.6], KPOST = [3.9, 2.2];
+export const KFIRE = [-3.6, 1.6], KPOST = [3.9, 2.2], KTOR = [-6.9, -3, 4.5]; // tűz, kikötő, a kilátó helye és magassága
 BLD.kunyho = l => {
   const G = new T.Group(), k = new Kit(), w = l > 1 ? 5.2 : 4.2, d = 4, x = 1.2, z = -2.6, H = 2.3, by = .45;
   for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(.5, 1.4, .5, STONE, x + a * (w / 2 - .2), -.9, z + b * (d / 2 - .1)); k.box(w + .3, .16, d + 2.2, WOODL, x, by - .16, z + 1, 0, 0, 0, 8);
@@ -93,8 +93,16 @@ BLD.kunyho = l => {
   // lóállás: kikötő, vályú, tetővel a harmadik szinten
   const [px, pz] = KPOST; for (const e of [-1, 1]) k.cyl(.09, .1, 1.25, WOOD, px + e * 1.3, -.1, pz, 9); k.beam([px - 1.45, 1.1, pz], [px + 1.45, 1.1, pz], .07, WOODL, 8); k.box(1.5, .45, .55, WOOD, px, 0, pz + .6, 0, 0, 0, 8); k.box(1.36, .04, .42, 0x3d8fb8, px, .4, pz + .6);
   if (l > 1) { for (const a of [-1, 1]) for (const b of [0, 1]) k.box(.16, b ? 2.3 : 2.7, .16, WOODL, px + a * 1.7, -.1, pz - .6 - 2.4 * 0 + (b ? 2 : -.4)); k.add(new T.BoxGeometry(4, .1, 3.2), 0x6b5a4a, px, 2.42, pz + .2, 0, .15, 0, false, 8); }
+  // kilátótorony a második szinttől: befelé dőlő oszlopok, átlós merevítés, létra, korlátos terasz paddal és lámpással
+  if (l > 1) {
+    const [tx, tz, ty] = KTOR, S = 1.72, U = 1.2, at = (a, b, y) => { const q = lerp(S, U, clamp(y / ty, 0, 1)); return [tx + a * q, y, tz + b * q]; }, N = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; for (const [a, b] of N) { k.box(.44, 1.2, .44, STONE, tx + a * S, -1, tz + b * S); k.beam(at(a, b, .1), at(a, b, ty + 1.02), .1, WOOD, 9, .085, 12); }
+    for (let i = 0; i < 4; i++) { const [a, b] = N[i], [c, d] = N[(i + 1) % 4]; for (const y of [1.55, 3.05]) k.beam(at(a, b, y), at(c, d, y), .055, WOODL, 7, .055, 12); if (i !== 2) for (const [y, Y] of [[.35, 2.75], [2.1, 4.25]]) { k.beam(at(a, b, y), at(c, d, Y), .042, 0x8a5c38, 6, .042, 0); k.beam(at(c, d, y), at(a, b, Y), .042, 0x8a5c38, 6, .042, 0); } }
+    for (const e of [-1, 1]) k.box(.16, .2, 3.1, WOOD, tx + e * 1.05, ty - .28, tz, 0, 0, 0, 8); for (let i = 0; i < 11; i++) k.box(3.1, .07, .26, i % 2 ? 0xa8733f : 0x9a6838, tx, ty - .08, tz - 1.4 + i * .28, 0, 0, 0, 8); for (let i = 0; i < 4; i++) { if (i === 2) continue; const [a, b] = N[i], [c, d] = N[(i + 1) % 4], q = 1.44; for (const y of [.5, 1]) k.beam([tx + a * q, ty + y, tz + b * q], [tx + c * q, ty + y, tz + d * q], y === 1 ? .055 : .035, WOODL, 7, y === 1 ? .055 : .035, 12); } for (const [a, b] of N) k.box(.13, 1.08, .13, WOOD, tx + a * 1.44, ty - .04, tz + b * 1.44, 0, 0, 0, 8); for (const e of [-1, 1]) k.beam([tx + e * .42, ty + 1, tz + 1.44], [tx + e * 1.44, ty + 1, tz + 1.44], .05, WOODL, 7, .05, 12), k.box(.1, 1.02, .1, WOOD, tx + e * .42, ty, tz + 1.44);
+    for (const e of [-1, 1]) k.beam([tx + e * .3, 0, tz + 2.5], [tx + e * .3, ty + .9, tz + 1.5], .045, WOODL, 7, .045, 12); for (let i = 1; i < 15; i++) { const y = i * .31, z1 = lerp(2.5, 1.5, y / (ty + .9)); k.beam([tx - .3, y, tz + z1], [tx + .3, y, tz + z1], .026, 0xc08a50, 6, .026, 0); }
+    k.box(1.7, .07, .36, WOODL, tx, ty + .36, tz - .5, 0, 0, 0, 8); for (const e of [-.65, .65]) k.box(.1, .36, .3, WOOD, tx + e, ty, tz - .5); k.cyl(.025, .025, .34, 0x2a2a30, tx - 1.44, ty + 1.02, tz - 1.44, 6); k.add(new T.CylinderGeometry(.065, .08, .18, 8), 0, tx - 1.44, ty + 1.42, tz - 1.44, 0, 0, 0, true); k.add(new T.ConeGeometry(.12, .1, 10), 0x2a2a30, tx - 1.44, ty + 1.56, tz - 1.44);
+  }
   if (l > 2) { const Q = i => [lerp(x - w / 2, px + 1.6, i / 8), 2.62 - sin(i / 8 * PI) * .35, z + d / 2 + 1.6 + i * .12]; for (let i = 0; i < 8; i++) k.beam(Q(i), Q(i + 1), .01, 0x24222a, 4); for (let i = 0; i < 9; i++) { k.add(new T.SphereGeometry(.07, 8, 6), 0, lerp(x - w / 2, px + 1.6, i / 8), 2.55 - sin(i / 8 * PI) * .35, z + d / 2 + 1.6 + i * .12, 0, 0, 0, true); } k.box(1.5, .07, .8, WOODL, fx + .3, .72, fz - 2.9, .1, 0, 0, 8); for (const a of [-.6, .6]) k.box(.08, .72, .6, WOOD, fx + .3 + a, 0, fz - 2.9, .1); }
-  const r = seed(7); for (let i = 0; i < 9; i++) { const a = 1.9 + i * .62, q = 6 + r() * 1.5, s = .4 + r() * .3, X = cos(a) * q * 1.1 + .4, Z = sin(a) * q * .72 - 1; if (Z < 2 || X > 1 && X < 2.2) k.ball(s, 0x3a7a38, X, .25, Z, 1, .8); } const m = k.mesh(); G.add(m); G.userData.fire = KFIRE; if (l > 2) G.userData.lampK = .28; return G;
+  const r = seed(7); for (let i = 0; i < 9; i++) { const a = 1.9 + i * .62, q = 6 + r() * 1.5, s = .4 + r() * .3, X = cos(a) * q * 1.1 + .4, Z = sin(a) * q * .72 - 1; if ((Z < 2 || X > 1 && X < 2.2) && !(l > 1 && X < -4 && Z > -5.8)) k.ball(s, 0x3a7a38, X, .25, Z, 1, .8); } const m = k.mesh(); G.add(m); G.userData.fire = KFIRE; if (l > 2) G.userData.lampK = .28; return G;
 };
 
 /* ---------- állatok ---------- */
