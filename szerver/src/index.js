@@ -1,7 +1,7 @@
-// A Lovarda Tycoon szervere: online mentés, heti ranglista, barátok. Nem kér valódi nevet és e-mail-címet, IP-címet nem tárol.
+// A Lovarda Tycoon szervere: online mentés és biztonsági mentések, rangsor pénz szerint, heti ranglista, barátok. Nem kér valódi nevet és e-mail-címet, IP-címet nem tárol.
 import { hetOk } from './het.js';
 import { nevKulcs, nevNez } from './nev.js';
-const A32 = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', NAP = 864e5, MAX = 900e3, BARAT = 50, SZO = 32;
+const A32 = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', NAP = 864e5, ORA = 36e5, MAX = 900e3, BARAT = 50, SZO = 32, LAP = 50;
 const FEJ = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, PUT, DELETE', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' };
 const ki = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...FEJ, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 class Hiba extends Error { constructor(s, h, o) { super(h); this.s = s; this.o = o; } }
@@ -21,6 +21,12 @@ async function ki_az(q, db) {
 const META = 'rev, at, nap, penz, nev', nev = x => ({ a: x.a, b: x.b, n: x.n, ...(x.s ? { s: x.s } : {}) });
 // saját név: szabályos, nem csúnya, és másé sem; vissza: [név, kulcs], üresen a véletlen név marad
 const sajat = async (o, db, id) => { if (o.s == null) return [null, null]; const [s, h] = nevNez(o.s); if (h) throw new Hiba(400, h); const k = nevKulcs(s); if (await db.prepare('SELECT 1 FROM jatekos WHERE sk = ? AND id != ?').bind(k, id).first()) throw new Hiba(400, 'nevfoglalt'); return [s, k]; };
+// régi böngésző nem tud kicsomagolni, annak ?sima=1 esetén mi tesszük meg
+const sima = async (m, u) => { if (u.searchParams.has('sima') && m.adat[0] === 'g') m.adat = 'j' + await new Response(new Blob([Uint8Array.from(atob(m.adat.slice(1)), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); return m; };
+// biztonsági mentés a mostani online mentésből, ha az utolsó régebbi ennyinél. Marad az utolsó 8, és az utolsó 7 játszott nap utolsó mentése.
+const bizt = (db, id, t, koz) => db.batch([
+  db.prepare('INSERT INTO bizt (id, rev, at, nap, penz, nev, adat) SELECT id, rev, at, nap, penz, nev, adat FROM ment WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM bizt WHERE id = ?1 AND at > ?2) ON CONFLICT DO NOTHING').bind(id, t - koz),
+  db.prepare('DELETE FROM bizt WHERE id = ?1 AND at NOT IN (SELECT at FROM bizt WHERE id = ?1 ORDER BY at DESC LIMIT 8) AND at NOT IN (SELECT MAX(at) FROM bizt WHERE id = ?1 GROUP BY at / 86400000 ORDER BY 1 DESC LIMIT 7)').bind(id)]);
 const UT = {
   async 'POST uj'(q, db) { // új játékos: a belépőkód csak most, egyszer megy ki
     const o = await test(q); if (!nevOk(o)) throw new Hiba(400, 'nev'); const t = Date.now(), [s, sk] = await sajat(o, db, 0);
@@ -29,16 +35,31 @@ const UT = {
   },
   async 'GET en'(q, db, j) { return { kod: j.kod, nev: nev(j), ment: await db.prepare(`SELECT ${META} FROM ment WHERE id = ?`).bind(j.id).first() }; },
   async 'PUT nev'(q, db, j) { const o = await test(q); if (!nevOk(o)) throw new Hiba(400, 'nev'); const [s, sk] = await sajat(o, db, j.id); await db.prepare('UPDATE OR IGNORE jatekos SET a = ?, b = ?, n = ?, s = ?, sk = ? WHERE id = ?').bind(o.a, o.b, o.n, s, sk, j.id).run().then(r => { if (!r.meta.changes) throw new Hiba(400, 'nevfoglalt'); }); return { nev: nev({ ...o, s }) }; },
-  async 'DELETE en'(q, db, j) { await db.batch(['ment WHERE id = ?1', 'het WHERE id = ?1', 'barat WHERE x = ?1 OR y = ?1', 'jatekos WHERE id = ?1'].map(s => db.prepare('DELETE FROM ' + s).bind(j.id))); return { ok: 1 }; },
+  async 'DELETE en'(q, db, j) { await db.batch(['ment WHERE id = ?1', 'bizt WHERE id = ?1', 'het WHERE id = ?1', 'barat WHERE x = ?1 OR y = ?1', 'jatekos WHERE id = ?1'].map(s => db.prepare('DELETE FROM ' + s).bind(j.id))); return { ok: 1 }; },
   async 'GET ment'(q, db, j, u) {
-    const m = await db.prepare(`SELECT ${META}, adat FROM ment WHERE id = ?`).bind(j.id).first(); if (!m) throw new Hiba(404, 'nincs');
-    if (u.searchParams.has('sima') && m.adat[0] === 'g') m.adat = 'j' + await new Response(new Blob([Uint8Array.from(atob(m.adat.slice(1)), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); return m; // régi böngésző nem tud kicsomagolni
+    const m = await db.prepare(`SELECT ${META}, adat FROM ment WHERE id = ?`).bind(j.id).first(); if (!m) throw new Hiba(404, 'nincs'); return sima(m, u);
   },
   // rev: melyik állapotra épül a mentés. Ha közben másik eszköz mentett, nem írjuk felül, hanem visszaszólunk.
   async 'PUT ment'(q, db, j) {
     const o = await test(q, MAX), t = Date.now(); if (!egesz(o.rev, 0, 1e12) || !egesz(o.nap, 1, 1e6) || !Number.isSafeInteger(o.penz) || typeof o.nev !== 'string' || typeof o.adat !== 'string' || !/^(g[A-Za-z0-9+/]+={0,2}|j\{[\s\S]*\})$/.test(o.adat)) throw new Hiba(400, 'keres');
     const r = await db.prepare('INSERT INTO ment (id, rev, at, nap, penz, nev, adat) SELECT ?1, ?2 + 1, ?3, ?4, ?5, ?6, ?7 WHERE ?2 = 0 OR EXISTS (SELECT 1 FROM ment WHERE id = ?1) ON CONFLICT (id) DO UPDATE SET rev = excluded.rev, at = excluded.at, nap = excluded.nap, penz = excluded.penz, nev = excluded.nev, adat = excluded.adat WHERE ment.rev = ?2').bind(j.id, o.rev, t, o.nap, o.penz, o.nev.slice(0, 40), o.adat).run();
-    if (!r.meta.changes) throw new Hiba(409, 'masik', { ment: await db.prepare(`SELECT ${META} FROM ment WHERE id = ?`).bind(j.id).first() }); return { rev: o.rev + 1, at: t };
+    if (!r.meta.changes) throw new Hiba(409, 'masik', { ment: await db.prepare(`SELECT ${META} FROM ment WHERE id = ?`).bind(j.id).first() });
+    await bizt(db, j.id, t, ORA).catch(e => console.error('bizt', e?.message)); return { rev: o.rev + 1, at: t }; // a mentés akkor is kész, ha a másolat nem sikerül
+  },
+  // biztonsági mentések: óránként a mentéssel együtt, és minden belépéskor (POST) készülnek
+  async 'POST bizt'(q, db, j) { await bizt(db, j.id, Date.now(), -1); return { ok: 1 }; },
+  async 'GET bizt'(q, db, j, u) {
+    if (!u.searchParams.has('rev')) return { lista: (await db.prepare(`SELECT ${META} FROM bizt WHERE id = ? ORDER BY at DESC`).bind(j.id).all()).results };
+    const m = await db.prepare(`SELECT ${META}, adat FROM bizt WHERE id = ? AND rev = ?`).bind(j.id, +u.searchParams.get('rev') || 0).first(); if (!m) throw new Hiba(404, 'nincs'); return sima(m, u);
+  },
+  // minden játékos pénz szerint, 50-es lapokban. Csak a becenév és a pénz megy ki, kód és azonosító soha.
+  async 'GET rang'(q, db, j, u) {
+    const tol = +(u.searchParams.get('tol') || 0); if (!egesz(tol, 0, 1e6)) throw new Hiba(400, 'keres');
+    const [L, en, db_] = await db.batch([
+      db.prepare('SELECT j.a, j.b, j.n, j.s, m.penz, j.id = ?1 AS en FROM ment m JOIN jatekos j ON j.id = m.id ORDER BY m.penz DESC, m.id LIMIT ?2 OFFSET ?3').bind(j.id, LAP, tol),
+      db.prepare('SELECT penz, (SELECT COUNT(*) FROM ment g WHERE g.penz > m.penz OR g.penz = m.penz AND g.id < m.id) + 1 AS hely FROM ment m WHERE id = ?').bind(j.id),
+      db.prepare('SELECT COUNT(*) AS n FROM ment')]);
+    return { lista: L.results.map(x => ({ ...nev(x), penz: x.penz, en: x.en })), tol, hely: en.results[0]?.hely ?? null, penz: en.results[0]?.penz ?? null, ossz: db_.results[0].n };
   },
   async 'POST het'(q, db, j) { // v: századokban, a kisebb a jobb
     const o = await test(q), t = Date.now(); if (!Number.isInteger(o.v) || !hetOk(o.het, o.v, t)) throw new Hiba(400, 'eredmeny');
@@ -72,6 +93,6 @@ export default {
   // éjszakánként: a régi heti eredmények és az egy éve nem járt játékosok törlése
   async scheduled(c, env) {
     const t = Date.now(), db = env.DB; await db.prepare('DELETE FROM het WHERE at < ?').bind(t - 60 * NAP).run(); const R = 'SELECT id FROM jatekos WHERE lat < ?1';
-    await db.batch([`ment WHERE id IN (${R})`, `het WHERE id IN (${R})`, `barat WHERE x IN (${R}) OR y IN (${R})`, 'jatekos WHERE lat < ?1'].map(s => db.prepare('DELETE FROM ' + s).bind(t - 365 * NAP)));
+    await db.batch([`ment WHERE id IN (${R})`, `bizt WHERE id IN (${R})`, `het WHERE id IN (${R})`, `barat WHERE x IN (${R}) OR y IN (${R})`, 'jatekos WHERE lat < ?1'].map(s => db.prepare('DELETE FROM ' + s).bind(t - 365 * NAP)));
   },
 };

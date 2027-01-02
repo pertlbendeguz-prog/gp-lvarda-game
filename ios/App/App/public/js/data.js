@@ -1,5 +1,5 @@
 // Lovarda Tycoon – adatok. Itt lehet a legkönnyebben hangolni a játékot.
-export const VER = '3.14.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
+export const VER = '3.15.0'; // a Beállítások alján látszik; ugyanez a szám kell a www/sw.js elejére és a package.json-ba, a változások pedig a frissitesek.js elejére
 export const DAY_START = 360, DAY_END = 1200, SEASON_DAYS = 12;
 export const SZERVER = 'https://lovarda.lovardasimulator.workers.dev'; // a játék szerverének címe (szerver mappa); amíg üres, az online részek nem látszanak
 export const SEASONS = ['Tavasz', 'Nyár', 'Ősz', 'Tél'];
@@ -86,6 +86,10 @@ export const BUILD = {
   tackh:  { n: 'Nagy nyergesház', cost: [2.4e6, 9e6, 28e6, 70e6], rep: [260, 460, 660, 840], d: ['+24 nyereg, hámkamra', '+56 nyereg, kölcsönző', '+96 nyereg, mesterműhely', '+150 nyereg, nyeregmúzeum'], up: 'Külön épület a nyergeknek és a hámoknak. Ha minden dolgozó lovadnak jut saját nyereg, elégedettebbek a vendégek, és jobb az edzés. A fölös nyergeket a 2. szinttől más lovardák bérlik.' },
   hotel:  { n: 'Lovas szálló', cost: [12e6, 38e6, 110e6, 260e6], rep: [380, 560, 740, 880], d: ['Panzió, 8 szoba', 'Lovas szálló, 18 szoba', 'Négycsillagos szálló medencével, 34 szoba', 'Kastélyszálló, 60 szoba'], up: 'Éjszakánként szobabevétel. A vendégek reggelente lovas kocsira ülnének: elviheted őket te magad, vagy kocsist fogadsz. Az első kocsi a szállóval jár.' },
   fogat:  { n: 'Hajtópálya', cost: [40e6, 110e6, 260e6], rep: [540, 740, 880], d: ['Füves pálya bójakapukkal', 'Maratonakadályok, vízzel és híddal', 'Fogathajtó stadion, négyesfogat'], up: 'Fogatlovakat képezhetsz, és minden évszak 3., 7. és 11. napján akadályhajtó versenyt rendezel. Drága a fenntartása is.' },
+  kert:   { n: 'Kert és gyümölcsös', cost: [180e3, 900e3, 3.4e6], rep: [30, 180, 420], d: ['4 ágyás, 2 almafa', '6 ágyás, 4 almafa', '8 ágyás, 6 almafa és öntözőcsap'], up: 'Saját répa és alma a kovácsműhely mellett. Jutalomfalat lesz belőle a lovaknak, vagy eladod a falusi piacon.' },
+  setany: { n: 'Ménesi sétány', cost: [1.2e6, 5e6, 18e6], rep: [200, 460, 700], d: ['3 hely a bajnokoknak', '6 hely, hársfasor és padok', '10 hely, szökőkút és díszkapu'], up: 'Kavicsos sétány a nagyistálló mögött. A visszavonult bajnokaid táblát vagy szobrot kapnak, és a vendégek megállnak előttük.' },
+  ugyes:  { n: 'Ügyességi pálya', cost: [240e3, 1.6e6, 7e6], rep: [20, 220, 500], d: ['Híd, kapu és szlalom', 'Hordóállvány és korlátfolyosó', 'Nézőtér és villanyfény'], up: 'Híd, kapu, hordó és szűk fordulók. Kezdő lovakkal is indulhatsz rajta: itt a figyelem és a nyugalom számít, nem a magas ugrás.' },
+  kunyho: { n: 'Erdei kunyhó', cost: [320e3, 2e6, 8e6], rep: [50, 260, 540], d: ['Kunyhó tűzrakóhellyel', 'Kilátótorony és fedett lóállás', 'Cseréptető, asztal és fényfüzér'], up: 'Kilovagláskor idáig is eljuthatsz, a patak partján. Ha ott alszotok, a ló reggelre kipihent, és közelebb kerültök egymáshoz.' },
   galopp: { n: 'Galopp-pálya', cost: [60e6, 170e6, 400e6], rep: [600, 800, 920], d: ['Homokkör, lelátó, startgép', 'Gyeppálya, fedett tribün', 'Nemzetközi pálya, villanyfénnyel'], up: 'Reggelente vágta- és ügetőedzés. Minden évszak 2., 6. és 10. napján galoppfutam, 1., 5. és 9. napján ügetőverseny a saját pályádon, nézőkkel és nagy díjakkal. A tanya legdrágább építkezése, a fenntartása is sokba kerül.' },
 };
 // Építési idő valódi időben, az árból számolva: base másodperc az első, cost Ft-os épület, és az árral nő, legfeljebb max másodperc.
@@ -94,7 +98,7 @@ export const EPIT = { base: 4, cost: 160e3, pow: 1.1, max: 4 * 3600, gem: 1.2, m
 // a nagy telepek napi fenntartása szintenként; a többi épületé szint × szint × 900 Ft
 export const UPK = { bala: [0, 1e3, 2e3, 3e3, 5e3, 7e3, 10e3, 13e3, 17e3, 22e3, 28e3], hay: [0, 900, 3600, 8100, 14400, 22500, 32400, 36e3, 40e3, 44e3, 48e3], western: [0, 7e3, 30e3, 90e3], camp: [0, 4e3, 12e3, 30e3], walker: [0, 3e3, 9e3, 24e3], solar: [0, 4e3, 13e3, 34e3], therapy: [0, 3e3, 10e3, 26e3], galopp: [0, 60e3, 160e3, 380e3], fogat: [0, 40e3, 110e3, 250e3], hotel: [0, 18e3, 60e3, 160e3, 380e3] };
 // eddig a szintig változik az épület alakja, fölötte zászlókkal és díszekkel gazdagodik
-export const ARTMAX = { bala: 10, western: 3, camp: 3, walker: 3, solar: 3, therapy: 3, stable: 5, hay: 10, round: 2, paddock: 4, sand: 3, club: 3, jump: 3, trail: 2, tack: 2, foal: 2, vet: 2, truck: 4, hall: 2, smith: 3, academy: 3, inn: 4, barn: 4, big: 1, rideg: 5, tackh: 4, hotel: 4, fogat: 3, galopp: 3 };
+export const ARTMAX = { bala: 10, western: 3, camp: 3, walker: 3, solar: 3, therapy: 3, stable: 5, hay: 10, round: 2, paddock: 4, sand: 3, club: 3, jump: 3, trail: 2, tack: 2, foal: 2, vet: 2, truck: 4, hall: 2, smith: 3, academy: 3, inn: 4, barn: 4, big: 1, rideg: 5, tackh: 4, hotel: 4, fogat: 3, galopp: 3, kert: 3, setany: 3, ugyes: 3, kunyho: 3 };
 export const BOXES = [3, 6, 10, 14, 20, 24, 28], BARN = [0, 12, 28, 48, 72], BIG = 52, RIDEG = [0, 4, 8, 14, 24, 40], HAYCAP = [30, 90, 220, 500, 900, 1500, 2200, 3100, 4200, 5500], BALA = [0, 600, 1400, 2400, 3700, 5200, 7000, 9200, 11800, 14900, 18500]; // BALA: ennyivel több fér el a bálateleppel
 
 export const DECO = {
@@ -310,7 +314,7 @@ export const EVENTS = [
 
 /* ---------- csikónevelés, tenyésztői rang ---------- */
 export const EDU = {
-  kez:   { n: 'Kézhez szoktatás', d: 'Nyugodtabb ló lesz, kezdők alá is.', j: 'Kezes', a: -1 },
+  kez:   { n: 'Higgadtság', d: 'Nyugodtabb ló lesz, kezdők alá is.', j: 'Kezes', a: -1 },
   ugri:  { n: 'Cavaletti', d: 'Magasabb ugróplafon.', j: 'Ruganyos', a: 0 },
   jart:  { n: 'Jármódok', d: 'Magasabb díjlovas plafon.', j: 'Elegáns', a: 1 },
   terep: { n: 'Terepjárás', d: 'Magasabb állóképesség-plafon.', j: 'Edzett', a: 2 },
@@ -372,6 +376,8 @@ export const SITES9 = { camp: [-77, -26, 13.6, 30] };
 export const SITES10 = { western: [107, -16, 33, 40] };
 // 3.7: a bálatelep a szénatároló és a két nagy istálló között
 export const SITES11 = { bala: [32.5, -37.8, 32, 15] };
+// 3.15: kert a kovácsműhely és a szénatároló mögött, sétány és ügyességi pálya a nagyistálló mögött, kunyhó a patak partján
+export const SITES12 = { kert: [-2, -42, 30, 8.6], setany: [-10, -88.5, 32, 13], ugyes: [23, -88.5, 25, 13], kunyho: [70, -192, 17, 12] };
 export const STARN = [['Napsugár Királynő', 'Ezüst Hattyú', 'Tiszavirág', 'Aranyfürt', 'Holdvarázs', 'Déli Szél', 'Hajnalpír', 'Selyemfény'], ['Kincsem Öröksége', 'Vihar Herceg', 'Aranysas', 'Fekete Gyémánt', 'Csillagvető', 'Tündöklő', 'Szélkirály', 'Pusztafi']];
 // a szomszéd lovardák az árverésen. t: mi tetszik neki; w: milyen gyorsan licitál
 export const BIDR = [
@@ -834,3 +840,100 @@ export const AKAD = [
   { n: 'Meredek', lv: 0, d: 1 }, { n: 'Keresztrúd', lv: 0, d: .4 }, { n: 'Oxer', lv: 0, d: 1.3 }, { n: 'Palánk', lv: 1, d: 1.1 }, { n: 'Sövény', lv: 1, d: .8 }, { n: 'Téglafal', lv: 2, d: 1.3 }, { n: 'Vizes', lv: 2, d: 1.5 }, { n: 'Hármas', lv: 3, d: 1.7 },
 ];
 export const AKADN = [6, 8, 10, 12], AKADH = [.65, .9, 1.15]; // ennyi akadály fér egy pályára az ugrópálya szintje szerint; magasságok méterben
+
+/* ================= 3.15: csikónevelés, belovaglás, kedvenc ló, mentett lovak, visszatérő tanítványok ================= */
+// a kézben nevelés három lépése; a végén ebből lesz a felnőtt ló természete
+export const NEV = [
+  { k: 'k', n: 'Kézhez szoktatás', d: 'Megvárod, hogy odamerjen jönni, és megsimogatod.', i: 'hands' },
+  { k: 'f', n: 'Kötőfék', d: 'Megmutatod neki, aztán óvatosan ráadod.', i: 'halter' },
+  { k: 'v', n: 'Vezetés', d: 'Laza szárral sétáltok, hogy melletted maradjon.', i: 'lead' },
+];
+// természet. s: óráknál kezdők alatt, g: edzés szorzója, p: versenyerő, c: nyugalom a harmadik születésnapon
+export const TERM = {
+  ragaszkodo: { n: 'Ragaszkodó', d: 'Keresi az embert. Kezdők és gyerekek alatt is megbízható.', s: 9, g: 1.03, p: 0, c: 10, t: 'g' },
+  figyelmes: { n: 'Figyelmes', d: 'Minden apró jelre figyel, ezért gyorsabban tanul.', s: 4, g: 1.15, p: 1, c: 5, t: 'g' },
+  bator: { n: 'Bátor', d: 'Nem ijed meg semmitől, terepen és versenyen ez sokat ér.', s: 2, g: 1.05, p: 3, c: 2, t: 'g' },
+  kiegy: { n: 'Kiegyensúlyozott', d: 'Nyugodt, jó munkatárs.', s: 3, g: 1.04, p: 0, c: 6, t: '' },
+  felenk: { n: 'Félénk', d: 'Kevés időt töltött emberrel, ezért óvatos. Türelemmel kinövi.', s: -9, g: .94, p: -2, c: -10, t: 'y' },
+  onfeju: { n: 'Önfejű', d: 'Megszokta, hogy ő dönt. Ha megkedvel, jobb lesz.', s: -5, g: .9, p: -1, c: -5, t: 'y' },
+};
+// a belovaglás négy szakasza
+export const BEL = [
+  { n: 'Futószár', d: 'Körben dolgozik körülötted, és megtanulja a hangodat.', i: 'lead' },
+  { n: 'Nyereg és kantár', d: 'Megszokja a hátán a nyerget és a hevedert.', i: 'saddle' },
+  { n: 'Valaki a hátamon', d: 'Először csak ráhasalsz, aztán felülsz.', i: 'hands' },
+  { n: 'Az első körök', d: 'Lépés, ügetés, megállás a homokon.', i: 'horse' },
+];
+// mentett lovak: honnan jöttek
+export const MENT = [
+  'Egy elhagyott tanya udvarán találták, hetek óta senki sem etette.',
+  'A régi gazdája beteg lett, és nem maradt, aki gondját viselje.',
+  'Rossz helyre került a vásárról. Hónapokig állt egy sötét fészerben.',
+  'Az országút mellett kóborolt, a patái egészen elnőttek.',
+  'Egy bezárt vurstliból hozták el, évekig körbe-körbe járt.',
+];
+// gazdajelöltek. f: melyik ló illik hozzájuk
+export const GAZD = [
+  { k: 'csalad', n: 'Kertész család', x: 'Két kisgyerek és nagy kert. Nyugodt, türelmes lovat szeretnének.', f: h => h.calm - 55 },
+  { k: 'verseny', n: 'Bíró Anna, versenylovas', x: 'Fiatal lovas, aki sokat edz. Tehetséges társat keres.', f: h => (Math.max(...h.p) - 70) * 1.6 },
+  { k: 'tanito', n: 'Nagy Ernő, nyugdíjas tanító', x: 'Csendes, idősebb lovat szeretne, akivel délutánonként sétálhat.', f: h => (h.age - 10) * 6 },
+  { k: 'erdesz', n: 'Fekete Gábor, erdész', x: 'Naponta húsz kilométert jár a hegyen. Kitartó ló kell neki.', f: h => (h.p[2] - 66) * 1.6 },
+  { k: 'terapia', n: 'Napsugár Ház', x: 'Mozgássérült gyerekekkel dolgoznak. Alacsonyabb, higgadt lovat várnak.', f: h => h.calm - 60 + ((BREEDS[h.b]?.s || 1) < .97 ? 18 : -14) },
+];
+// visszatérő tanítványok: szintek és emlékezetes pillanatok
+export const TANL = ['Kezdő', 'Ügetni tanul', 'Vágtázik', 'Ugrik', 'Versenyre készül', 'Versenylovas'];
+export const TANX = ['', 'először ügetett egyedül, és végig nevetett.', 'ma vágtázott először. Azt mondta, olyan volt, mint a repülés.', 'átugrotta az első keresztrudat!', 'leesett, leporolta magát, és azonnal visszaült.', 'megnyerte a házi versenyt, és a kokárdát a ló bokszára akasztotta.'];
+export const TANN = ['Panni', 'Bence', 'Lili', 'Marci', 'Zsófi', 'Dani', 'Jázmin', 'Áron', 'Nóri', 'Máté', 'Kata', 'Soma', 'Boglárka', 'Zalán', 'Emma', 'Misi'];
+export const TANW = ['Egész héten a lovakról beszél.', 'Az ablakból nézi a lovaidat, amikor iskolába megy.', 'A nagypapája huszár volt, ő is lovagolni szeretne.', 'Kicsit fél a lovaktól, de mindennél jobban szeretne felülni.', 'Összegyűjtötte a zsebpénzét az első órára.'];
+
+/* ================= 3.15: téli bunda, állatok, kert, sétány, vihar, tereprendezés, kunyhó ================= */
+export const NYIRC = 9e3, TAKC = 14e3;
+export const KUTYA = [
+  { n: 'Puli', d: 'Fürge terelő. Viharban magától behoz két lovat.', c: 60e3 },
+  { n: 'Magyar vizsla', d: 'Kitűnő szimat: kilovagláskor megmutatja az elveszett patkókat.', c: 60e3 },
+  { n: 'Kuvasz', d: 'Éjjel őrzi a tanyát, nyugodtabban alszanak mellette a lovak.', c: 60e3 },
+];
+export const MACSKA = ['Vörös cirmos', 'Fekete-fehér', 'Szürke cirmos'], MACSKAC = 20e3, OLC = 90e3, TYUKC = 4e3, TYUKMAX = 12;
+export const AGYAS = [0, 4, 6, 8], FAK = [0, 2, 4, 6], REPA = 12, ALMAMAX = 24, VETC = 2e3; // ágyások, almafák, egy ágyás termése, egy fa legfeljebb ennyi almát tart, vetőmag
+export const SETH = [0, 3, 6, 10], TABLAC = 150e3, SZOBORC = 1.2e6;
+export const TERU = { fold: { n: 'Földút', c: 3e3, w: 2.4, d: 'Kitaposott ösvény.' }, kavics: { n: 'Kavicsos út', c: 8e3, w: 2.6, d: 'Világos, rendezett út.' }, ko: { n: 'Köves út', c: 18e3, w: 3, d: 'Tartós, kövezett út.' } };
+export const TERK = { karam: { n: 'Karámkerítés', c: 6e3, d: 'Barna fa, két korláttal.' }, feher: { n: 'Fehér kerítés', c: 11e3, d: 'Festett deszka, mint a ménesekben.' }, rozsa: { n: 'Élősövény', c: 14e3, d: 'Nyírt sövény, tavasszal virágzik.' } };
+export const TERMAX = 40; // ennyi vonal lehet egyszerre
+// az esti teendők a kunyhónál
+export const KUNYT = { alma: { n: 'Alma', i: 'apple' }, csut: { n: 'Csutakolás', i: 'brush' }, mese: { n: 'Halk mese', i: 'konyv' }, szal: { n: 'Szalonnasütés', i: 'fire' }, csill: { n: 'Csillagnézés', i: 'star' } };
+export const KUNYX = [
+  'Hullócsillagok jöttek egymás után. Mindketten felfelé néztetek.',
+  'Hajnalban három őz állt meg a tisztáson, egészen közel.',
+  'Eső kopogott a tetőn, a tűz halkan pattogott mellettetek.',
+  'Egy bagoly huhogott a tölgyön, a ló végig hegyezte a fülét.',
+  'A patakból pára szállt fel, és reggelre minden csillogott.',
+];
+
+/* ================= 3.15: új versenyszámok ================= */
+// b: milyen épület kell hozzá és hányas szinten; day: az évszak melyik napjain; w: a három képesség és a nyugalom súlya; en: mennyit fáraszt
+export const SPORT = {
+  ugyes: { n: 'Ügyességi verseny', i: 'hid', b: 'ugyes', lv: 1, day: [2, 8], w: [.06, .34, .12], c: .42, en: 22, team: 1, d: 'Híd, kapu, hordó és szűk fordulók. Kezdő ló is nevezhet.' },
+  tav: { n: 'Távlovaglás', i: 'map', b: 'trail', lv: 1, day: [3, 9], w: [.04, .06, .7], c: .14, en: 40, team: 1, d: 'Hosszú út a határban. A beosztás, az itatás és az állatorvosi kapu dönt.' },
+  ijasz: { n: 'Lovasíjászat', i: 'ij', b: 'sand', lv: 1, day: [5, 11], w: [.14, .26, .26], c: .28, en: 26, team: 1, d: 'Kilencven méter vágta, három céltábla. Ott kell eltalálnod, ahol elszáguldasz mellette.' },
+  polo: { n: 'Lovaspóló', i: 'polo', b: 'club', lv: 2, day: [7, 12], w: [.24, .24, .4], c: .06, en: 34, team: 4, d: 'Négy ló, négy lovas, két gyors félidő. Passzolj, és üss gólt.' },
+  ejjel: { n: 'Éjszakai díjugratás', i: 'moon', b: 'jump', lv: 2, day: [6, 10], w: [.72, .08, .12], c: .04, en: 36, team: 1, d: 'Reflektorok, zene és telt ház. Este indul, a nézők minden ugrást megtapsolnak.' },
+};
+// Lovastúrák: hossz méterben, az előrevihető csillag, erőigény, mekkora csapat kell legalább, és egy vendég díja
+export const TURA = {
+  erdo: { n: 'Erdei kör', m: 500, rep: 0, en: 15, lo: 2, pay: 7e3, d: 'Kényelmes kör az erdőben, tóval és gázlóval. Az egyik egyenesen vágta jön az ágak között.' },
+  volgy: { n: 'Patakvölgy', m: 700, rep: 90, en: 21, lo: 2, pay: 11e3, d: 'Fel a völgyben a vízesésig, két gázlón át. Az öreg malomnál meg lehet állni.' },
+  hegy: { n: 'Hegyi szerpentin', m: 1000, rep: 220, en: 28, lo: 2, pay: 17e3, d: 'Hajtűkanyarok a hegyoldalban, köves út és messzire látó kilátó.' },
+  gerinc: { n: 'Nagy gerinctúra', m: 1290, rep: 400, en: 36, lo: 3, pay: 26e3, d: 'A leghosszabb út: várrom, gerinc, csúcs, két gázló és két vágta. Kipihent lovak kellenek hozzá.' },
+};
+// a túrafüzet pecsétjei: amit le lehet fényképezni útközben
+export const TURAF = { to: 'Erdei tó', oz: 'Őzek', vizeses: 'Vízesés', malom: 'Vízimalom', forras: 'Hegyi forrás', kilato: 'Kilátó', var: 'Várrom', csucs: 'A csúcs' };
+export const TURAN = [['Anna', 11], ['Gábor', 24], ['Sára', 37], ['Peti', 5], ['Dóri', 48], ['Levente', 16], ['Mira', 59], ['Ákos', 62], ['Nelli', 71], ['Tamás', 33], ['Kinga', 85], ['Misi', 90]];
+export const SPT = [
+  { n: 'Falusi kupa', purse: 220e3, fee: 12e3, str: 24, rep: 0 },
+  { n: 'Megyei kupa', purse: 800e3, fee: 50e3, str: 38, rep: 140 },
+  { n: 'Országos kupa', purse: 2.6e6, fee: 180e3, str: 52, rep: 340 },
+  { n: 'Nemzetközi kupa', purse: 7e6, fee: 520e3, str: 66, rep: 560 },
+  { n: 'Nagydíj', purse: 16e6, fee: 1.2e6, str: 79, rep: 760 },
+];
+export const SPF = { ugyes: 7, tav: 7, ijasz: 7, polo: 1, ejjel: 9 }; // ellenfelek száma
+export const POLOC = ['Tiszamenti Póló', 'Kékfestő Lovasklub', 'Hortobágyi Csapat', 'Dunakanyar Póló', 'Bakonyi Betyárok', 'Alföldi Vágták'];

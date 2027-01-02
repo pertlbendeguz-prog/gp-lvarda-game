@@ -1,0 +1,73 @@
+// Lovasíjászat: vágta a pálya mentén, balra három céltábla. Az ujjaddal célzol, lenyomva feszül az íj, elengedve repül a nyíl.
+import { Jelenet, A, M, T, Kit, V, P2, sfx, buzz, clamp, lerp, ss, wrap } from './jelenet.js';
+import { bale } from './westerntelep.js';
+const { sin, cos, atan2, hypot, PI, abs, max, min, floor, random, round, ceil } = Math;
+const TAB = [10, 37, 64], TX = 8.6, TY = 1.75, TR = .78, Z0 = -24, Z1 = 84, MEN = 3; // táblák helye, mérete, a futópálya két vége
+
+// íj: két hajlított kar, markolat; az ideg külön mozog
+function bow() {
+  const g = new T.Group(), k = new Kit(), N = 7; for (const e of [-1, 1]) { let p = [0, e * .06, 0]; for (let i = 1; i <= N; i++) { const u = i / N, q = [0, e * (.06 + u * .5), -.2 * u * u + (u > .8 ? (u - .8) * .5 : 0)]; k.beam(p, q, .017 - u * .006, 0x7a4526, 7, .016 - u * .006); p = q; } } k.cyl(.02, .02, .14, 0x3a2416, 0, -.07, 0, 9); g.add(k.mesh());
+  const sm = new T.MeshBasicMaterial({ color: 0xf4efe2 }); g.userData.s = [0, 1].map(() => { const m = new T.Mesh(new T.CylinderGeometry(.004, .004, 1, 5), sm); g.add(m); return m; }); return g;
+}
+function arrow() { const k = new Kit(); k.beam([0, 0, 0], [0, 0, .74], .0085, 0xd9b27a, 6); k.add(new T.ConeGeometry(.016, .06, 7).rotateX(PI / 2), 0x8a9098, 0, 0, .77); for (let i = 0; i < 3; i++) k.add(new T.PlaneGeometry(.06, .15).translate(.03, 0, 0).rotateX(PI / 2), i ? 0xf4f1ea : 0xd8433b, 0, 0, .09, 0, 0, i * P2 / 3); const g = k.mesh(); g.castShadow = false; return g; }
+
+export class Ijasz extends Jelenet {
+  // o: { S, h, r, train, field, cim, box, done({ p } | { out } | null) }
+  constructor(gl, o) { super(gl, o, 46); this.k = clamp(M.spV(this.h, 'ijasz') / 100, .1, 1); this.men = 0; this.pt = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; this.sum = 0; this.ya = .9; this.pi1 = 0; this.dr = 0; this.load = 0; this.ar = []; this.best = this.field?.length ? [...this.field].sort((a, b) => b.p - a.p)[0] : null; this.stage(); this.hud(); this.resize(innerWidth, innerHeight); this.pose(.016); this.kam(.016, 1); }
+  stage() {
+    const S = this.scene, r = this.rng, l = clamp(this.S.b.sand || 1, 1, 4); this.sky({ R: 100, nap: this.S.t > 1020 ? 'eve' : 'day', grass: 1, size: 280, paint: p => { p.rect(0, (Z0 + Z1) / 2, 4, Z1 - Z0 + 30, 1, .95); p.curve([[-5, Z0 - 8], [-5.6, 20], [-5, Z1 + 8]], 3.4, 0, .6); } });
+    const k = new Kit(), stand = [], seats = []; for (const x of [-2.6, 2.6]) for (let z = Z0 - 8; z <= Z1 + 8; z += 6) { if (x > 0 && TAB.some(t => abs(t - z) < 1)) continue; k.cyl(.035, .045, 1, 0x8f6a45, x, 0, z, 7); k.beam([x, .88, z], [x, .88, min(Z1 + 8, z + 6)], .016, 0xd8c9a0, 5); }
+    TAB.forEach((z, i) => { const P = [0xf4f1ea, 0x26242c, 0x2d6fb7, 0xd8433b, 0xffc52e], ry = -PI / 2 - .16; const G = new T.Group(), q = new Kit(); q.cyl(TR + .07, TR + .07, .24, 0xd9b860, 0, 0, 0, 30); P.forEach((c, j) => q.cyl(TR * (1 - j * .2), TR * (1 - j * .2), .006, c, 0, .24 + j * .004, 0, 34)); const m = q.mesh(); m.rotation.x = PI / 2; G.add(m); const f = new Kit(); for (const e of [-1, 1]) f.beam([e * .62, -TY, -.2], [e * .12, .95, -.05], .045, 0x8f6a45, 7); f.beam([0, -TY, -1], [0, .8, -.06], .045, 0x8f6a45, 7); G.add(f.mesh()); G.position.set(TX, TY, z); G.rotation.y = ry; S.add(G); (this.tg ||= []).push({ G, z, n: V(sin(ry), 0, cos(ry)), c: V(TX, TY, z).addScaledVector(V(sin(ry), 0, cos(ry)), .26) }); bale(k, TX - .9, 0, z + 1.9, .3, 1.1); bale(k, TX + .2, 0, z - 2, -.2, 1.1); k.box(.5, .5, .06, 0x47214f, 3.2, .2, z, -PI / 2, 0, 0, 14); });
+    // hátul földsánc, sátrak, zászlók; jobbra a nézők
+    for (let i = 0; i < 16; i++) k.ball(5.4, 0x7f9a4c, TX + 13 + r() * 2, -2.6, -18 + i * 7.2, 1, .8, 3); for (const [x, z, c] of [[-13, -6, 0xd8433b], [-14, 12, 0xf0e4c8], [-13.5, 40, 0x2d6fb7], [-14, 66, 0xf0e4c8], [19, 86, 0xd8433b]]) { k.cyl(2.6, 2.7, 1.9, 0xf4ecd8, x, 0, z, 18); k.add(new T.ConeGeometry(3.1, 1.7, 18), c, x, 2.75, z); k.cyl(.05, .05, 1, 0x8f6a45, x, 3.5, z, 6); k.box(1, 1.5, .1, 0x7a4526, x + (x < 0 ? 2.62 : -2.62), 0, z, PI / 2); } for (let i = 0; i < 14; i++) A.flagpole(k, -7.6, Z0 - 2 + i * 7.8, i, 5); S.add(k.mesh());
+    for (let i = 0; i < (this.train ? 8 : 44 + l * 12); i++) stand.push([-8.4 - r() * 2.6, 0, -18 + r() * 92, PI / 2]); this.crowd(seats, stand); this.trees((x, z) => abs(x) > 24 && x < 60 || x < -18 && x > -70 ? hypot(x, z - 30) > 30 || abs(x) > 24 : abs(x) > 24 || z > Z1 + 24 || z < Z0 - 24, 260, 320);
+    this.dust(); this.q = this.horse(this.h, { rider: { look: this.r ? this.r.look : 7, helmet: this.h.age > 0, top: M.colHex(this.S), gloves: true }, x: 0, z: Z0, a: 0 }); this.bow = bow(); S.add(this.bow); this.nk = arrow(); S.add(this.nk); { const g = new T.Group(), q = new Kit(); q.cyl(.07, .055, .42, 0x7a4526, 0, 0, 0, 12); for (let i = 0; i < 5; i++) q.cyl(.006, .006, .2, 0xd9b27a, sin(i * 1.3) * .035, .36, cos(i * 1.3) * .035, 5); g.add(q.mesh()); g.position.set(.19, -.05, -.16); g.rotation.set(-.3, 0, -.35); this.q.p.userData.b.hips.add(g); } this.hold = [0, 1].map(() => { const o = new T.Object3D(); this.q.G.add(o); return o; });
+  }
+  hud() {
+    this.frame({ nums: `<div class="sh-num"><b class="a">0</b><span>pont</span></div><div class="sh-num"><b class="b">1/${MEN}</b><span>menet</span></div>`, top: `<div class="ij-t">${[0, 1, 2].map(() => '<i></i>').join('')}</div>`, ctl: '<div class="ij-c"><i></i><b></b></div>', intro: `<h2>${this.train ? 'Lovasíjászat' : this.cim}</h2><p>${this.best ? `${this.field.length + 1} íjász indul. Élen: ${this.best.r}, <b>${this.best.p} pont</b>.` : 'Gyakorlás, három menet.'}</p><p>A ló magától vágtázik. Tedd le az ujjad, <b>húzással célozz</b>, és amikor a kör sárga, <b>engedd el</b>. Minden táblánál a legjobb lövésed számít, legfeljebb 10 pont.</p>` }, 'ij');
+    this.who(this.h.n, this.r ? this.r.n : this.train ? 'Gyakorlás' : 'Te lovagolod'); this.nA = this.$('.a'); this.nB = this.$('.b'); this.tb = [...this.el.querySelectorAll('.ij-t i')]; this.ch = this.$('.ij-c'); this.cr = this.$('.ij-c i');
+  }
+  begin() { this.start(); }
+  start() { const q = this.q; q.x = 0; q.z = Z0; q.a = 0; q.v = 4; this.ti = 0; this.state = 'run'; this.lk = 0; this.sh = 0; this.newT(); this.nB.textContent = this.men + 1 + '/' + MEN; this.tb.forEach(e => { e.className = ''; e.textContent = ''; }); this.tb[0].className = 'on'; sfx('bell'); if (!this.men) this.talk('Nyomd le, célozz, engedd el', 4); }
+  // új tábla: a célzás kicsit melléje kerül, ezt kell kiigazítani
+  newT() { this.off = [(random() < .5 ? -1 : 1) * (.05 + random() * .04) * (1.3 - this.k * .5), (random() - .5) * .07]; this.sw0 = random() * 9; }
+  eye() { const q = this.q; return V(q.x, 2.42 * (.5 + .5 * q.G.scale.y), q.z + .1); }
+  dirTo(p) { const e = this.cp0 || this.eye(), dx = p.x - e.x, dz = p.z - e.z; return [atan2(dx, dz), atan2(p.y - e.y, hypot(dx, dz))]; }
+  down() { if (this.state === 'run' && this.load <= 0) { this.dw = 1; sfx('ij'); } } key(k, d) { if (k === 'Space') d ? this.down() : this.lift(); }
+  drag(p) { const k = this.cam.fov * PI / 180 / innerHeight * 1.12; this.off[0] -= (p.x - (p.lx ?? p.x0)) * k; this.off[1] -= (p.y - (p.ly ?? p.y0)) * k; p.lx = p.x; p.ly = p.y; this.off[0] = clamp(this.off[0], -.5, .5); this.off[1] = clamp(this.off[1], -.3, .3); }
+  lift(k, p, no) { if (!this.dw) return; this.dw = 0; if (no || this.dr < .35 || this.state !== 'run') { this.dr = 0; return; } this.shoot(); }
+  shoot() {
+    const sp = (1 - this.dr) * .06, ya = this.ay + (random() - .5) * sp, pi = this.ap + (random() - .5) * sp - (1 - this.dr) * .03, d = V(sin(ya) * cos(pi), sin(pi), cos(ya) * cos(pi)), e = this.cam.position.clone(); let hit = null, l = 60; for (const [i, t] of this.tg.entries()) { const u = t.c.clone().sub(e).dot(t.n) / d.dot(t.n); if (u > 1 && u < l) { const P = e.clone().addScaledVector(d, u), r = P.distanceTo(t.c); if (r < TR + .06) { hit = { i, P, r }; l = u; } } }
+    const end = hit ? hit.P : e.clone().addScaledVector(d, d.y < -.02 ? min(l, e.y / -d.y) : l), m = arrow(), a = this.bow.position.clone(); this.scene.add(m); this.ar.push({ m, a, b: end, u: 0, T: a.distanceTo(end) / 46, hit }); this.dr = 0; this.load = .62 - this.k * .2; this.sh++; sfx('uto'); buzz();
+  }
+  land(w) {
+    const h = w.hit; if (!h) { if (this.state === 'run') this.say('Mellé', 'bad'); return; } const p = h.r > TR ? 0 : clamp(10 - floor(h.r / TR * 10), 1, 10), R = this.pt[this.men]; sfx('talal'); if (p > R[h.i]) { this.sum += p - R[h.i]; R[h.i] = p; this.nA.textContent = this.sum; this.tb[h.i].textContent = p; this.tb[h.i].classList.add('ok'); } this.say(p > 9 ? 'Telitalálat!' : p ? '+' + p : 'A szélét érte', p > 7 ? 'gold' : ''); if (p > 7) { sfx('cheer'); buzz(); this.up = this.t + 1.4; }
+  }
+  step(dt) {
+    const q = this.q; for (const w of this.ar) if (w.u < 1) { w.u = min(1, w.u + dt / w.T); const P = w.a.clone().lerp(w.b, w.u); P.y += sin(PI * w.u) * .25; w.m.position.copy(P); w.m.lookAt(w.b); if (w.u >= 1) { w.m.position.copy(w.b).addScaledVector(w.b.clone().sub(w.a).normalize(), -.62); this.land(w); } }
+    if (this.state === 'run') {
+      q.v += (7.5 - this.k * .5 - q.v) * min(1, dt * 1.6); q.z += q.v * dt; q.x = sin(q.z * .05) * .18; this.load -= dt; if (this.dw) { if (this.load > 0) this.dr = 0; else this.dr = min(1, this.dr + dt / .62); } const K = this.keys; if (K.ArrowLeft) this.off[0] += dt * .3; if (K.ArrowRight) this.off[0] -= dt * .3; if (K.ArrowUp) this.off[1] += dt * .2; if (K.ArrowDown) this.off[1] -= dt * .2;
+      const t = this.tg[this.ti]; if (t && q.z > t.z + 6.2) { const n = ++this.ti; this.tb[n - 1].classList.remove('on'); if (!this.pt[this.men][n - 1]) this.tb[n - 1].classList.add('x'); if (this.tg[n]) { this.tb[n].classList.add('on'); this.newT(); } } this.bot?.(this);
+      if (q.z > Z1 - 10) { this.dw = 0; this.dr = 0; if (this.men < MEN - 1) { this.state = 'turn'; this.ot = 0; this.talk(this.pt[this.men].reduce((a, b) => a + b, 0) + ' pont ebben a menetben', 2.2); } else this.vege(); }
+    } else if (this.state === 'turn') { this.ot += dt; q.v = max(2.5, q.v - dt * 3); q.z += q.v * dt; if (this.ot > 1.9) { this.men++; this.start(); this.cp = null; } } else if (this.state === 'out') { this.ot += dt; q.v = max(0, q.v - dt * 3.4); q.z += q.v * dt; if (this.ot > 3.4) return this.finish(); }
+    this.aim(dt); this.pose(dt); this.cheer(this.state === 'out' || this.up > this.t ? 1 : .15, dt); this.kam(dt);
+  }
+  vege() { this.state = 'out'; this.ot = 0; const w = this.best ? this.sum > this.best.p : this.sum > 55; this.win = w; this.say(this.sum + ' pont', w ? 'gold' : ''); sfx(w ? 'win' : 'ok'); sfx('cheer'); buzz('HEAVY'); this.ch.hidden = true; }
+  // a célzás iránya: a táblát segítve követi, a vágta ringatja, a húzásod igazítja
+  aim(dt) {
+    const t = this.tg[min(this.ti, 2)]; if (this.state === 'intro') { this.ay = .9; this.ap = -.03; return; } const far = this.ti > 2 || this.state !== 'run', [y, p] = far ? [.35, -.02] : this.dirTo(t.c), d = clamp((t.z - this.q.z) / 26, 0, 1); this.ty = this.ty == null ? y : this.ty + wrap(y - this.ty) * min(1, dt * (far ? 2.5 : 9 + this.k * 5)); this.tp = this.tp == null ? p : this.tp + (p - this.tp) * min(1, dt * 8); const s = .9 + .4 * (1 - this.k), w = this.dw ? 1 : .6, ph = this.q.ph * P2; this.ay = this.ty + this.off[0] * (far ? 0 : 1) + (sin(ph * .5 + this.sw0) * .007 + sin(this.t * 1.3 + this.sw0) * .009) * s * w; this.ap = clamp(this.tp + this.off[1] * (far ? 0 : 1) + sin(ph) * .006 * s * w, -.5, .4); void d;
+    this.cr.style.transform = `scale(${1.9 - this.dr * .9})`; const on = this.dr > .9; if (on !== this.on0) { this.on0 = on; this.ch.classList.toggle('hot', on); } this.ch.style.opacity = this.state === 'run' && !far ? 1 : .25;
+  }
+  pose(dt) {
+    const q = this.q, run = this.state !== 'intro' && this.state !== 'out', G = q.G, p = q.p; this.at = lerp(this.at || 0, run ? 1 : 0, min(1, dt * 5)); const la = wrap((this.ay ?? .9) - q.a), tw = clamp(la * .5, -.2, .95) * this.at, c = cos(la - tw), s = sin(la - tw); void c; void s;
+    const L = [sin(la) * .5 + .02, .12 + sin(this.ap || 0) * .4, cos(la) * .5], pull = this.dr, R = [sin(la) * (.4 - pull * .44) + .2, .12, cos(la) * (.4 - pull * .44)]; const o = this.at > .5 ? { arms: 'to', both: 1, to: L, to2: R, tw, turn: clamp(la - tw, -1.1, 1.1) } : this.state === 'out' && this.win && this.ot > .5 ? { arms: 'up' } : {}; this.gait(q, dt, { mode: q.v < .3 ? 'idle' : q.v < 2.1 ? 'walk' : q.v < 4.2 ? 'trot' : 'canter', sound: 1, riding: run ? 'half' : undefined, rider: o, reins: 0, horse: {} }); if (!this.hh) { this.hh = 1; G.updateMatrixWorld(true); p.userData.hands.forEach((x, i) => G.worldToLocal(x.getWorldPosition(this.hold[i].position))); } A.setReins(G, this.at > .5 ? this.hold : p.userData.hands);
+    G.updateMatrixWorld(true); const h = p.userData.hands.map(x => x.getWorldPosition(V(0, 0, 0))), B = this.bow, d = V(sin(this.ay ?? 1) * cos(this.ap || 0), sin(this.ap || 0), cos(this.ay ?? 1) * cos(this.ap || 0)); B.position.copy(h[0]); if (this.at > .4) B.lookAt(h[0].clone().add(d)); else { B.rotation.set(1.2, q.a + .4, 0); } const str = -.16 - pull * .42, tips = [V(0, .56, -.1), V(0, -.56, -.1)], n = V(0, 0, str); B.userData.s.forEach((m, i) => { const a = tips[i], v = n.clone().sub(a), l = v.length(); m.position.copy(a).addScaledVector(v, .5); m.scale.set(1, l, 1); m.quaternion.setFromUnitVectors(V(0, 1, 0), v.multiplyScalar(1 / l)); }); this.nk.visible = this.at > .5 && this.load <= .1; this.nk.position.copy(h[0]).addScaledVector(d, str); this.nk.quaternion.copy(B.quaternion);
+  }
+  kam(dt, cut) {
+    const q = this.q, por = this.por; if (this.state === 'intro') { const b = this.t * .1 - .8; this.look([q.x + sin(b) * 6.4, 2, q.z + cos(b) * 6.4], [q.x, por ? .7 : 1.4, q.z], por ? 56 : 44, 1, cut); this.focus(q.x, q.z); return; }
+    if (this.state === 'out') { const b = 2.6 - this.ot * .3; this.look([q.x + sin(b) * 6.8, 2.3, q.z + cos(b) * 6.8], [q.x, 1.4, q.z], por ? 56 : 46, min(1, dt * 4)); this.focus(q.x, q.z); return; }
+    // válltól nézve: a célzás iránya egyben a kamera iránya
+    const e = this.eye(), d = V(sin(this.ay) * cos(this.ap), sin(this.ap), cos(this.ay) * cos(this.ap)), D = por ? 2.9 : 2.7, r = V(-cos(this.ay), 0, sin(this.ay)), p = e.clone().addScaledVector(d, -D).addScaledVector(r, por ? .5 : .85); p.y += .5; this.cp0 = this.cp0 ? this.cp0.lerp(p, min(1, dt * 22)) : p; if (this.state === 'run' && q.z < Z0 + 1) this.cp0.copy(p); const c = this.cam; c.position.copy(this.cp0); const f = (por ? 50 : 42) - this.dr * 5; c.fov = lerp(c.fov, f, min(1, dt * 6)); c.updateProjectionMatrix(); c.lookAt(this.cp0.clone().add(d)); this.focus(q.x + d.x * 10, q.z + d.z * 10);
+  }
+  finish() { this.end({ p: this.sum }); }
+}

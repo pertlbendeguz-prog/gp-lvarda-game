@@ -24,7 +24,7 @@ export const fogV = h => Math.min(fogP(h), Math.max(h.fog || 0, fogP(h) * (.26 +
 const grow = (h, k, P, V, lv, m, S) => { const g = M.kaX(S, 'edzes') * (1 + lv * .42) * Math.sqrt(Math.max(0, 1 - V / P)) * (.6 + h.mood / 250) * (h.age > 16 ? .5 : 1) * m; h[k] = Math.min(P, V + g); return h[k] - V; };
 export const galGain = (S, h, m = 1) => grow(h, 'gal', galP(h), galV(h), S.b.galopp, m, S);
 export const fogGain = (S, h, m = 1) => grow(h, 'fog', fogP(h), fogV(h), Math.max(.5, S.b.fogat), m, S);
-const fit = h => M.adult(h) && h.own && !M.retired(h) && !h.sick;
+const fit = h => M.adult(h) && h.own && !h.bel && !h.mh && !M.retired(h) && !h.sick;
 // t: 'g' vágtaedzés, 'h' hámos edzés, 'w' western edzés, 'u' ügetőedzés
 const FL = { g: 'gt', h: 'ht', w: 'wt', u: 'ut' }, CAP = { g: S => D.GTRAIN[S.b.galopp || 0], u: S => D.UTRAIN[S.b.galopp || 0], h: S => D.HTRAIN[S.b.fogat || 0], w: S => D.WTRAIN[S.b.western || 0] }, AT = { g: 'galopp', h: 'fogat', w: 'western', u: 'galopp' }, GAIN = { g: (S, h, m) => galGain(S, h, m), u: (S, h, m) => M.ugGain(S, h, m), h: (S, h, m) => fogGain(S, h, m), w: (S, h, m) => M.wesGain(S, h, m) };
 export const trainCap = (S, t) => CAP[t](S), inTrain = (S, t) => S.horses.filter(h => h[FL[t]]);
@@ -43,7 +43,7 @@ export const entLeft = (S, k) => dayD(S, k).ent - (S[k + 'ent']?.d === S.day ? S
 export const enterBig = (S, k, fee) => { M.pay(S, -fee, 'Nevezés'); const q = k + 'ent'; S[q] = { d: S.day, n: (S[q]?.d === S.day ? S[q].n : 0) + 1 }; };
 export const galStr = S => galD(S).str + Math.min(18, S.gtop * 1.1), hajStr = S => hajD(S).str + Math.min(18, S.htop * 1.1);
 export const freeH = (S, h) => S.guests.forEach(g => { if (g.h === h.id && g.s === 'wait') g.h = null; });
-const base = (S, h) => !h.own ? 'Bérló' : !M.adult(h) ? 'Csikó' : M.retired(h) ? 'Nyugdíjas' : h.sick ? 'Beteg' : h.preg && h.preg.due - S.day < 5 ? 'Hamarosan ellik' : h.shown ? 'Ma már versenyzett' : h.busy && !h.busy.out ? 'Épp dolgozik' : '';
+const base = (S, h) => !h.own ? 'Bérló' : !M.adult(h) ? 'Csikó' : h.mh ? 'Még erősödik' : h.bel ? 'Még nincs belovagolva' : M.retired(h) ? 'Nyugdíjas' : h.sick ? 'Beteg' : h.preg && h.preg.due - S.day < 5 ? 'Hamarosan ellik' : h.shown ? 'Ma már versenyzett' : h.busy && !h.busy.out ? 'Épp dolgozik' : '';
 export const galProblem = (S, h) => base(S, h) || (h.en < 45 ? 'Fáradt' : '');
 export const galPow = (S, h, r, dist) => galV(h) * .72 + h.v[2] * .1 + (r ? (r.v[0] + r.v[2]) * .08 : 5) + (h.bond[r?.id] || 0) * .04 + ((h.en + h.mood + h.hp) / 3 - 75) * .12 + S.b.smith * .7 + (dist?.k || 0) * (h.p[2] - h.p[0]) * .07 + M.kaV(S, 'pont');
 export const jockeys = (S, h) => [...S.riders].sort((a, b) => galPow(S, h, b) - galPow(S, h, a));
@@ -54,7 +54,7 @@ const PRZ = [1, .5, .28, .14], REPP = [18, 12, 8, 4, 2, 1, 1, 0, 0];
 // k: 'g', 'h', 'w' vagy 'u'; pl: helyezés; hs: a résztvevő saját lovak
 export function bigReward(S, k, hs, r, pl, tm) {
   const g = k === 'g' || k === 'u', T = dayD(S, k), l = S.b[AT[k]], prize = Math.round((PRZ[pl - 1] || 0) * T.purse * tm * M.kaX(S, 'dij') / 1e4) * 1e4, w = k, di = { g: 3, h: 4, w: 5, u: 6 }[k]; if (prize) M.pay(S, prize, 'Versenydíj'); M.addRep(S, (REPP[pl - 1] || 0) * (.8 + l * .4)); S.st[w + 'runs']++;
-  let gain = 0; for (const h of hs) { h.shown = 1; h.en = clamp(h.en - (g ? 42 : 32)); h.clean = clamp(h.clean - 18); h.mood = clamp(h.mood + (pl < 4 ? 10 : -1)); gain += GAIN[k](S, h, 2.2); M.moved(S, h, 32); if (pl < 4) { h.ros++; M.K.podium(S, h, pl, D.DISC[di].n); } } if (r) { r.idle = 0; r.mood = clamp(r.mood + 5); if (pl < 4) r.ros++; }
+  let gain = 0; for (const h of hs) { h.shown = 1; h.en = clamp(h.en - (g ? 42 : 32)); h.clean = clamp(h.clean - 18); h.mood = clamp(h.mood + (pl < 4 ? 10 : -1)); gain += GAIN[k](S, h, 2.2); M.moved(S, h, 32); if (pl < 4) { h.ros++; M.K.podium(S, h, pl, D.DISC[di].n); M.em(S, h, 'cup', D.DISC[di].n + ', ' + pl + '. hely.'); } M.kotod(S, h, r ? 1 : 4); } if (r) { r.idle = 0; r.mood = clamp(r.mood + 5); if (pl < 4) r.ros++; }
   if (pl < 4) { S.st[w + 'pod']++; S.ros.unshift({ pl, d: S.day, tier: l, disc: di, h: hs.map(h => h.n).join(' és '), r: r ? r.n : '' }); } if (pl === 1) { S.st[w + 'wins']++; S[w + 'top']++; M.addGems(S, 2 + l); } const ap = M.assocPts(S, M.showPts(S, pl, false) * .5);
   M.note(S, hs.map(h => h.n).join(' és ') + ': ' + pl + '. hely, ' + T.n + '.', pl < 4 ? 'good' : ''); if (M.on(S, 'boss') && S.phase === 'day') M.autoAssign(S); const chest = M.podChest('', pl); if (chest) M.addChest(S, chest); M.goals(S); return { pl, prize, ap, gain: gain / hs.length, chest };
 }

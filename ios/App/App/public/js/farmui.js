@@ -1,6 +1,7 @@
 // A Gazdaság lapjai: kaszálók, szövetkezet, lovas egyesület, felszerelés, ridegtartás. A segédfüggvényeket a ui.js adja át.
 import * as D from './data.js';
 import * as M from './sim.js';
+import * as O from './online.js';
 import { ic } from './icons.js';
 import { evNext } from './esemenyui.js';
 const { ft, ftk } = M; let U; // { G, btn, bar, pips, pic, gem, tag, sky3, chips, gearPic, esc, csill, num1, status }
@@ -22,15 +23,23 @@ export function FARM(u) {
     // Csak az van itt, amihez nincs épület a tanyán. A többi a térképen és az Építés lapon nyílik; ami közülük ma vár, az felül külön sorban szól.
     farm: { t: 'Gazdaság', b() {
       const S = G.S, day = S.phase === 'day', own = S.land.filter(Boolean).length, sick = S.horses.filter(h => h.owner && h.sick && !h.told), a = S.assoc, tn = M.tense(S).length, tile = (act, i, t, x, n = 0) => `<button data-a="open|${act}"><span class="gi">${ic(i)}</span><b>${t}</b><small>${x}</small>${n ? `<em>${n}</em>` : ''}</button>`;
-      const ma = [day && S.b.hotel && M.waiting(S) && ['hotel|main', 'cart', `${M.waiting(S)} vendégcsapat kocsikázna.`], day && M.isGal(S) && M.entLeft(S, 'g') > 0 && ['galopp|fut', 'gallop', 'Ma galoppfutam van.'], day && M.isUg(S) && M.entLeft(S, 'u') > 0 && ['galopp|ug', 'szulky', 'Ma ügetőverseny van.'], day && M.isHaj(S) && M.entLeft(S, 'h') > 0 && ['fogat|cup', 'cart', 'Ma akadályhajtás van.'], day && M.isWes(S) && M.entLeft(S, 'w') > 0 && ['rodeo|fut', 'hordo', 'Ma hordókerülés van.'], a && a.off.length && a.ten.length < M.tenMax(S) && ['assoc|ten', 'flag', 'Pályázatot választhattok.']].filter(Boolean);
+      const ma = [day && S.b.hotel && M.waiting(S) && ['hotel|main', 'cart', `${M.waiting(S)} vendégcsapat kocsikázna.`], day && M.isGal(S) && M.entLeft(S, 'g') > 0 && ['galopp|fut', 'gallop', 'Ma galoppfutam van.'], day && M.isUg(S) && M.entLeft(S, 'u') > 0 && ['galopp|ug', 'szulky', 'Ma ügetőverseny van.'], day && M.isHaj(S) && M.entLeft(S, 'h') > 0 && ['fogat|cup', 'cart', 'Ma akadályhajtás van.'], day && M.isWes(S) && M.entLeft(S, 'w') > 0 && ['rodeo|fut', 'hordo', 'Ma hordókerülés van.'], ...M.spToday(S).map(k => ['sp|' + k, D.SPORT[k].i, `Ma: ${D.SPORT[k].n.toLowerCase()}.`]), day && !M.szanProblem(S) && ['szan', 'szan', 'Vendégek várnak szánútra.'], S.ment && ['bizalom', 'heart', 'Egy ló segítségre vár.'], S.tanj && ['tanitv', 'gyerek', 'Egy gyerek lovagolni szeretne.'], S.kar.length && ['kar', 'vihar', `${S.kar.length} helyen látszik a vihar nyoma.`], a && a.off.length && a.ten.length < M.tenMax(S) && ['assoc|ten', 'flag', 'Pályázatot választhattok.']].filter(Boolean), kd = M.kedvOf(S), nev = S.horses.filter(h => h.own && h.age < 3 || h.bel || h.mh).length, bu = M.buBaj(S);
       return `${sick.map(h => `<div class="note warn row" style="margin-bottom:10px"><div class="g"><b>${esc(h.n)} beteg.</b><div class="sml">${esc(h.owner)} lova, az orvost ő fizeti.</div></div>${btn('heal|' + h.id, ic('phone') + 'Szólok neki', 'sm')}</div>`).join('')}${ma.length ? `<div class="list mas">${ma.map(([q, i, x]) => `<button class="hr" data-a="open|${q}"><span class="gi">${ic(i)}</span><span style="flex:1"><b>${x}</b></span>${ic('fwd')}</button>`).join('')}</div>` : ''}<div class="hub">
       ${(e => tile('naptar', 'cal', 'Események', e ? `${e.n} ${nap(e.d - S.day)}` : '', M.evTodo(S)))(evNext(S)[0])}
       ${tile('falu' + (M.kerReady(S) ? '|ker' : ''), 'house', 'A falu', S.falu.w ? `${D.FALU[S.falu.w.k].n}: még ${M.faluLeft(S)} nap` : S.falu.k.length ? `${S.falu.k.length} kérés vár` : `${M.faluSum(S)}/${M.faluMax()} felújítás kész`, M.faluTodo(S))}
+      ${tile('sport', 'cup', 'Versenyszámok', (k => k ? `${D.SPORT[k].n}, ${nap(M.nextSp(S, k) - S.day)}` : 'Ügyességi, póló, íjászat')(M.SPK.filter(k => M.spOpen(S, k)).sort((x, y) => M.nextSp(S, x) - M.nextSp(S, y))[0]), M.spToday(S).length)}
+      ${tile('tura', 'hegy', 'Lovastúrák', M.turaN(S) ? `Túrafüzet: ${M.turaN(S)}/8 pecsét` : 'Erdőn, patakon, hegyen át')}
+      ${tile('bizalom', 'hands', 'Nevelés', nev ? `${nev} ló tanul vagy gyógyul` : 'Csikók, belovaglás', M.nevTodo(S))}
+      ${tile('kedvenc', 'heart', 'A kedvencem', kd ? esc(kd.n) : 'Válassz egy lovat')}
+      ${tile('tanitv', 'gyerek', 'Tanítványok', M.tanAkt(S).length ? `${M.tanAkt(S).length} gyerek jár hozzád` : 'Gyerekek, akik visszajárnak')}
+      ${tile('allat', 'kutya', 'Állatok', [S.all.k?.n, S.all.m?.n, S.all.t ? S.all.t + ' tyúk' : ''].filter(Boolean).map(esc).join(', ') || 'Kutya, macska, tyúkok', S.all.toj > 5 ? '!' : 0)}
+      ${M.teli(S) ? tile('bunda', 'ollo', 'Téli bunda', bu ? `${bu} lónak nem jó így` : 'Nyírás és takarók', bu) : ''}
       ${tile('land', 'hay', 'Széna', M.klim(S) ? `${M.KLIMN[M.klim(S)]}, ${ft(S.hayPrice)} adagja` : S.szer.a.length ? `${S.szer.a.length} szerződés, ${M.hayDays(S)} napra elég` : own ? `${own} rét, ${M.haOwn(S)} hektár` : 'Földek, készlet, szerződések', M.mowable(S) + M.szerTodo(S))}
       ${tile('etet', 'zab', 'Etetés', M.fedN(S) ? `${M.fedN(S)} jól táplált ló` : 'Zab, lucerna, répa', M.feedTodo(S) ? '!' : 0)}
       ${tile('mozg', 'gallop', 'Mozgatás', tn ? `${tn} ló feszült` : S.b.walker ? `Jártatógép, napi ${D.WALKER[S.b.walker]} ló` : 'Futószár, jártatógép, szolárium', tn)}
       ${tile('gear', 'saddle', 'Felszerelés', `${M.sadN(S)} nyereg, ${Object.values(S.pads).reduce((q, n) => q + n, 0)} alátét`)}
       ${tile('stud', 'crown', 'Törzskönyv', `${S.lines.length ? S.lines.length + ' vérvonal, ' : ''}${M.K.coatN(S)}/${M.K.COATS.length} szín`)}
+      ${tile('rang', 'crown', 'Rangsor', O.st.rang?.hely ? `${O.st.rang.hely}. hely a játékosok között` : 'Minden játékos, pénz szerint')}
       ${tile('titok', 'mail', 'A tanya titka', S.titok.c > 7 ? 'Napsugár hazatért' : S.titok.st === 1 ? 'Pista bácsi vár' : S.titok.st === 2 ? M.titokText(S, M.titokCh(S), 'fel') : S.titok.c ? 'Holnap folytatódik' : 'Még semmi különös', M.titokTodo(S) ? '!' : 0)}</div>
       <p class="sml mut" style="margin-top:14px">Az épületeidet a tanyán éred el: koppints rájuk. Az Építés lapon is ott van mind.</p>`;
     } },
