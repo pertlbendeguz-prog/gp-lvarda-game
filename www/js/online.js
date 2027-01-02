@@ -8,7 +8,7 @@ const K = 'lovarda2_online', GAP = 24e4, nat = () => window.Capacitor?.isNativeP
 const AW = ['Fürge|Swift', 'Bátor|Brave', 'Vidám|Merry', 'Szelíd|Gentle', 'Aranyos|Golden', 'Ezüstös|Silver', 'Vágtázó|Galloping', 'Ügető|Trotting', 'Büszke|Proud', 'Huncut|Cheeky', 'Csillogó|Shiny', 'Mezei|Meadow', 'Hajnali|Dawn', 'Holdfényes|Moonlit', 'Napos|Sunny', 'Szeles|Windy', 'Havas|Snowy', 'Tavaszi|Spring', 'Őszi|Autumn', 'Nyári|Summer', 'Téli|Winter', 'Pöttyös|Dappled', 'Éber|Alert', 'Türelmes|Patient', 'Kíváncsi|Curious', 'Jókedvű|Cheerful', 'Rettenthetetlen|Fearless', 'Nyugodt|Calm', 'Ügyes|Clever', 'Szorgos|Busy', 'Messzi|Faraway', 'Híres|Famous'].map(x => x.split('|'));
 const BW = ['Csikó|Foal', 'Póni|Pony', 'Patkó|Horseshoe', 'Nyereg|Saddle', 'Sörény|Mane', 'Csikós|Herder', 'Kengyel|Stirrup', 'Lovas|Rider', 'Lovász|Groom', 'Kokárda|Rosette', 'Kantár|Bridle', 'Zabla|Bit', 'Pata|Hoof', 'Rét|Meadow', 'Istálló|Stable', 'Karám|Paddock', 'Zab|Oats', 'Répa|Carrot', 'Alma|Apple', 'Fecske|Swallow', 'Gólya|Stork', 'Szellő|Breeze', 'Patak|Brook', 'Puszta|Prairie', 'Kocsis|Coachman', 'Tölgy|Oak', 'Vándor|Wanderer', 'Bajnok|Champion', 'Ugrató|Jumper', 'Galopp|Gallop', 'Hátas|Mount', 'Lucerna|Clover'].map(x => x.split('|'));
 export const on = !!SZERVER, rnd = () => ({ a: Math.random() * 32 | 0, b: Math.random() * 32 | 0, n: 10 + (Math.random() * 90 | 0) });
-export const nick = o => { const i = lang === 'en' ? 1 : 0; return `${AW[o.a]?.[i] || '?'} ${BW[o.b]?.[i] || '?'} ${o.n}`; };
+export const nick = o => { if (o.s) return o.s; const i = lang === 'en' ? 1 : 0; return `${AW[o.a]?.[i] || '?'} ${BW[o.b]?.[i] || '?'} ${o.n}`; };
 // A: a belépett játékos (kulcs, kod, nev, rev: a legutóbb egyeztetett mentés, at és nap: annak ideje és játéknapja, het: az elküldött heti eredmény)
 export const st = { a: null, uj: null, baj: '', most: false, het: null }; let hear = () => {}, kesz = false, utolso = 0;
 const keep = () => { const s = JSON.stringify(st.a); try { st.a ? localStorage.setItem(K, s) : localStorage.removeItem(K); } catch {} if (nat()) window.Capacitor.nativePromise('Preferences', st.a ? 'set' : 'remove', st.a ? { key: K, value: s } : { key: K }).catch(() => {}); };
@@ -18,12 +18,14 @@ async function call(m, p, b, k = st.a?.kulcs) {
   try { r = await fetch(SZERVER + '/v1/' + p, { method: m, signal: c.signal, headers: { ...(k ? { authorization: 'Bearer ' + k } : {}), ...(b ? { 'content-type': 'application/json' } : {}) }, body: b ? JSON.stringify(b) : undefined }); o = await r.json(); } catch { throw Object.assign(new Error('net'), { h: 'net' }); } finally { clearTimeout(t); }
   if (!r.ok) throw Object.assign(new Error(o.hiba), { h: o.hiba, o }); return o;
 }
-export const why = e => ({ net: 'Most nem érem el a szervert. Próbáld meg később.', kulcs: 'Ez a belépőkód nem jó', sok: 'Várj egy percet, aztán próbáld újra', nincs: 'Ilyen barátkód nincs', sajat: 'Ez a saját barátkódod', regi: 'Az online mentés nem olvasható. Frissítsd a játékot, és próbáld újra.' }[e?.h] || 'Most nem sikerült. Próbáld meg később.');
+export const why = e => ({ net: 'Most nem érem el a szervert. Próbáld meg később.', kulcs: 'Ez a belépőkód nem jó', sok: 'Várj egy percet, aztán próbáld újra', nincs: 'Ilyen barátkód nincs', sajat: 'Ez a saját barátkódod', nevrossz: 'A becenév 3–16 betű lehet, legfeljebb 4 számmal', nevtilos: 'Ezt a nevet nem lehet használni', nevfoglalt: 'Ez a név már foglalt', regi: 'Az online mentés nem olvasható. Frissítsd a játékot, és próbáld újra.' }[e?.h] || 'Most nem sikerült. Próbáld meg később.');
 /* ---------- csomagolás ---------- */
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); }, pipe = (u, T) => new Response(new Blob([u]).stream().pipeThrough(new T('gzip')));
 const pack = async s => typeof CompressionStream === 'undefined' ? 'j' + s : 'g' + b64(new Uint8Array(await (await pipe(s, CompressionStream)).arrayBuffer()));
 const unpack = async s => s[0] === 'j' ? s.slice(1) : (await pipe(Uint8Array.from(atob(s.slice(1)), c => c.charCodeAt(0)), DecompressionStream)).text();
 /* ---------- belépés ---------- */
+// a beírt név; ha a játékos a véletlen nevet hagyta benne, azt két szóként küldjük, hogy angolul is jó legyen
+export const irt = (o, v) => { const t = String(v ?? '').replace(/\s+/g, ' ').trim(), { a, b, n } = o; return !t || t === nick({ a, b, n }) ? { a, b, n } : { a, b, n, s: t }; };
 const enter = (k, r) => { st.a = { kulcs: k, kod: r.kod, nev: r.nev, rev: 0, at: 0, nap: 0, het: null }; st.baj = ''; st.uj = r.ment; utolso = 0; keep(); hear(); };
 export async function join(nev) { const r = await call('POST', 'uj', nev, null); enter(r.kulcs, r); }
 export async function login(code) { const k = String(code).toUpperCase().replace(/[^0-9A-Z]/g, ''); if (!/^[2-9A-HJ-NP-Z]{16}$/.test(k)) throw Object.assign(new Error('kulcs'), { h: 'kulcs' }); enter(k, await call('GET', 'en', null, k)); }
