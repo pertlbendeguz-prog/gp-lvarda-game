@@ -41,7 +41,7 @@ A játék nem személyre szabott (`npa`), gyermekbarát beállítással kér rek
 ## 4. Az App Store-adatlap
 
 - **Adatvédelmi URL**: https://pertlbendeguz-prog.github.io/gp-lvarda-game/adatvedelem.html . Olvasd át, és írd bele a saját kapcsolattartási adatodat. Nem jogi tanács, közzététel előtt érdemes szakemberrel megnézetni.
-- **App Privacy**: a Google hirdetési SDK miatt a reklámhoz kötődő adatokat be kell jelölni a Google AdMob útmutatója szerint. A játék maga semmit nem gyűjt.
+- **App Privacy**: a Google hirdetési SDK miatt a reklámhoz kötődő adatokat be kell jelölni a Google AdMob útmutatója szerint. 3.13.0-tól a bekapcsolható online rész miatt a Gameplay Content és a User ID is bejelölendő (App Functionality, követés nélkül).
 - **Kategória**: Játék, Szimuláció. Ne a Gyerekek (Kids) kategóriát válaszd, ott harmadik fél reklámjára külön, szigorú szabályok vannak.
 - **Korhatár-kérdőív**: jelöld be, hogy van benne reklám és vásárlás. Szimulált szerencsejáték: **nincs**, mert a futamokra fogadás az appban ki van kapcsolva (`CFG.betApp` a `www/js/monetization.js`-ben). Ha bekapcsolod, ezt is jelölnöd kell, és magasabb lesz a korhatár. Ha zsákmányládára (loot box) kérdez rá: **igen**, mert a munkatársládák véletlen lapokat adnak, és a boltban vásárolt arany patkóért is vehetők. Az Apple előírja, hogy az esélyek vásárlás előtt látszódjanak: ez megvan (Emberek, Kártyák, „Ládát veszek, esélyek”). Belgiumban a pénzért vehető zsákmányláda szerencsejátéknak számít, ezt az országot a kiadásnál érdemes kihagyni, és más országok szabályait is nézd meg előtte.
 

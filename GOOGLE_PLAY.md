@@ -81,7 +81,7 @@ Play Console, **Irányelvek és programok**, **Alkalmazástartalom**. Mindegyike
 | Alkalmazás-hozzáférés | Minden funkció elérhető bejelentkezés nélkül |
 | Tartalombesorolás | Játék. Erőszak, ijesztő tartalom, szexualitás, káromkodás, drog, szerencsejáték: mind nem. Nincs csevegés, helymegosztás és digitális vásárlás. A lóárverésen csak játékpénz van. A webes változatban lehet játékpénzzel fogadni a futamokra, az appban ez ki van kapcsolva (`CFG.betApp` a `www/js/monetization.js`-ben). Ha bekapcsolod, a kérdőívben szimulált szerencsejátékot kell jelölnöd, ami magasabb korhatárral jár. A munkatársládák véletlen lapokat adnak, arany patkóért is vehetők: ha a kérdőív véletlen jutalomra kérdez rá, jelöld be, hogy van ilyen. Az androidos változatban patkót nem lehet pénzért venni, az esélyek a játékban látszanak. Ha egyszer vásárlás kerül bele, ezt a választ át kell írni. |
 | Célközönség és tartalom | 9–12, 13–15, 16–17, 18 és felette |
-| Adatbiztonság | Nem gyűjt és nem oszt meg felhasználói adatot |
+| Adatbiztonság | 3.13.0-tól az online rész miatt: gyűjt adatot, de csak ha a játékos bekapcsolja. Alkalmazástevékenység (játékállás, heti eredmény) és felhasználói azonosító; titkosítva megy, törölhető, harmadik félnek nem adjuk át |
 | Hirdetésazonosító | Nem használja |
 | Hírek, állami app, pénzügyi funkciók, egészség | Egyik sem |
 

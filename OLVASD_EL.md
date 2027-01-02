@@ -46,6 +46,7 @@ Az App Store-hoz szükséges lépések (termékek, AdMob, adatlap): `APP_STORE.m
 - Helyi próba: `npx serve www`.
 - Az építési idők az árból jönnek: `EPIT` a `www/js/data.js`-ben (első épület ideje, növekedés, leghosszabb idő, patkóár), a napi reklámos vagy ingyenes befejezések száma `CFG.limit.epit` a `www/js/monetization.js`-ben.
 - Teljesítmény: a `latoter.js` válogatja ki minden kép előtt, mi látszik, és minek az árnyéka ér be a képre (fű, fák, talaj, lovak, emberek), ez darabolja fel a nagy hálókat, és ez dönti el, változott-e valami szünetben; a lap mögötti kép sávja és a szünet a `main.js` `draw` függvényében van. A kép ettől nem változhat: ha ezekhez nyúlsz, vesd össze a régi és az új képet képpontonként.
+- Online rész: a szerver a `szerver` mappában van (leírása: `szerver/OLVASD_EL.md`), a játékbeli fele az `online.js` (belépés, mentés, ranglista) és az `onlineui.js` (lapok). A szerver címe a `data.js` elején a `SZERVER`; ha üres, a játék az online részek nélkül fut.
 - Új verziónál növeld a verziószámot a `www/sw.js` elején, a `www/js/data.js` elején (`VER`, ez látszik a Beállítások alján) és a `package.json`-ban, írd be a változásokat magyarul és angolul a `www/js/frissitesek.js` elejére (ezt mutatja a Beállítások, Frissítések lap), új fájlnál pedig vedd fel az ottani listába is, különben internet nélkül nem indul a játék.
 - Androidra helyben: `npm ci && npx cap sync android`, majd az `android` mappában `./gradlew assembleDebug` (JDK 21 és Android SDK kell hozzá).
 
